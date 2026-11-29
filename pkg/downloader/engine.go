@@ -101,6 +101,14 @@ type Engine struct {
 	throttleMu   sync.Mutex
 	bytesSince   int64
 	throttleTime time.Time
+
+	// Control de la reserva mínima de disco: se guarda cuándo se consultó el
+	// espacio libre por última vez y si estaba por debajo de la reserva, para
+	// no repetir la llamada al sistema en cada bloque.
+	diskCheckMu     sync.Mutex
+	diskCheckTime   time.Time
+	diskLow         bool
+	diskCheckFailed bool
 }
 
 func NewEngine(cm *telegram.ClientManager, st *storage.Storage, cfg config.Config) *Engine {

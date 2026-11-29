@@ -171,6 +171,13 @@ func (e *Engine) executeDownload(ctx context.Context, itemID string) error {
 		return fmt.Errorf("error creando directorio de destino %s: %w", destination, err)
 	}
 
+	// Reserva de disco: si ya no queda el espacio mínimo configurado, la tarea
+	// no llega ni a crear el temporal. Se devuelve el centinela para que el
+	// motor la deje en pausa en vez de marcarla como fallida.
+	if err := e.checkDiskReserve(true); err != nil {
+		return err
+	}
+
 	e.mu.Lock()
 	cachedMsg := e.messageCache[itemID]
 	e.mu.Unlock()

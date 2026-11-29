@@ -1,10 +1,14 @@
 package downloader
 
 import (
+	"errors"
 	"math"
 	"path/filepath"
+	"time"
 
 	"tgdown/pkg/config"
+	"tgdown/pkg/i18n"
+	"tgdown/pkg/logbus"
 	"tgdown/pkg/storage"
 )
 
@@ -72,4 +76,84 @@ func GetDiskUsage(path string, activeDownloads ...storage.DownloadItem) (*DiskIn
 		Percent:          percent,
 		Status:           status,
 	}, nil
+}
+
+// errDiskReserve corta la escritura de una descarga cuando el disco libre baja
+// del espacio mínimo reservado en Ajustes. No es un fallo de la descarga: la
+// tarea queda en pausa y se puede reanudar cuando el usuario libere espacio.
+var errDiskReserve = errors.New("free disk space below the configured reserve")
+
+// diskReserveCheckInterval limita cada cuánto se consulta el espacio libre.
+// Comprobarlo en cada bloque descargado serían cientos de llamadas al sistema
+// por segundo sin ganar precisión: entre dos comprobaciones solo pueden entrar
+// los bloques que ya estaban en vuelo, que es el margen pequeño aceptado.
+const diskReserveCheckInterval = time.Second
+
+// diskReserveBytes devuelve la reserva mínima configurada, en bytes. 0
+// significa que el ajuste está desactivado.
+func (e *Engine) diskReserveBytes() int64 {
+	e.mu.RLock()
+	limit := e.config.MinFreeSpace
+	e.mu.RUnlock()
+	return limit.Bytes()
+}
+
+// checkDiskReserve comprueba que en el volumen de descargas quede al menos el
+// espacio reservado en Ajustes. Devuelve errDiskReserve cuando el disco ya está
+// por debajo. Con force se ignora la caché de un segundo, que es lo que hace la
+// comprobación previa al arrancar cada descarga.
+func (e *Engine) checkDiskReserve(force bool) error {
+	reserve := e.diskReserveBytes()
+	if reserve <= 0 {
+		return nil
+	}
+
+	e.diskCheckMu.Lock()
+	if !force && !e.diskCheckTime.IsZero() && time.Since(e.diskCheckTime) < diskReserveCheckInterval {
+		low := e.diskLow
+		e.diskCheckMu.Unlock()
+		if low {
+			return errDiskReserve
+		}
+		return nil
+	}
+	e.diskCheckTime = time.Now()
+	e.diskCheckMu.Unlock()
+
+	e.mu.RLock()
+	folder := e.config.DownloadFolder
+	e.mu.RUnlock()
+
+	free, _, err := getPlatformDiskSpace(folder)
+	if err != nil {
+		// Sin poder consultar el disco no se bloquea la descarga: la reserva es
+		// una salvaguarda, no un requisito para descargar. Se avisa solo la
+		// primera vez de cada racha, para no llenar el registro cada segundo.
+		e.diskCheckMu.Lock()
+		wasFailed := e.diskCheckFailed
+		e.diskCheckFailed = true
+		e.diskCheckMu.Unlock()
+		if !wasFailed {
+			logbus.Warn(logbus.CatDownloads,
+				i18n.T("downloads.diskCheckFailed"), err.Error())
+		}
+		return nil
+	}
+
+	low := free < reserve
+	e.diskCheckMu.Lock()
+	wasLow := e.diskLow
+	e.diskLow = low
+	e.diskCheckFailed = false
+	e.diskCheckMu.Unlock()
+
+	if low && !wasLow {
+		logbus.Warn(logbus.CatDownloads,
+			i18n.T("downloads.diskReserveReached", config.FormatBytes(float64(reserve))),
+			i18n.T("downloads.diskReserveReachedDetail", config.FormatBytes(float64(free))))
+	}
+	if low {
+		return errDiskReserve
+	}
+	return nil
 }

@@ -399,13 +399,16 @@ export default {
     saving: 'Guardando…',
     autosaved: 'Auto-guardado',
     downloadsTitle: 'Configuración de descarga',
-    downloadsSub: 'Simultáneas, partes, límite de velocidad y carpeta',
+    downloadsSub: 'Simultáneas, partes, velocidad, espacio reservado y carpeta',
     concurrent: 'Descargas simultáneas',
     chunks: 'Partes simultáneas',
     chunksSub: 'Acelera cada archivo usando varios bloques.',
     workers: 'Workers por archivo',
     speedLimit: 'Límite global de velocidad',
     speedHint: 'Usa 0 para quitar el límite.',
+    minFreeSpace: 'Espacio mínimo libre en disco',
+    minFreeSpaceHint:
+      'Al llegar a este espacio libre, las descargas se pausan para no llenar el disco. Usa 0 para desactivarlo.',
     organizeByChat: 'Carpeta por chat (escucha)',
     organizeByChatSub:
       'Lo que baje de un chat vigilado va a una subcarpeta con su nombre; si el nombre no se puede escribir en disco, se usa su ID.',

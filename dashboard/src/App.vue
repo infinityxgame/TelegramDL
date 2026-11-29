@@ -125,6 +125,7 @@ const settings = reactive({
   parallel_chunks: true,
   chunk_workers: 8,
   speed_limit: { value: 0, unit: 'MB' },
+  min_free_space: { value: 0, unit: 'GB' },
   color_id: getStoredThemeId() ?? 5,
   loader_color_id: 5,
   download_folder: '',
@@ -288,6 +289,9 @@ const syncSettings = async (nextSettings) => {
   }
   if (!settings.speed_limit) {
     settings.speed_limit = { value: 0, unit: 'MB' }
+  }
+  if (!settings.min_free_space) {
+    settings.min_free_space = { value: 0, unit: 'GB' }
   }
   await nextTick()
   syncingSettings = false

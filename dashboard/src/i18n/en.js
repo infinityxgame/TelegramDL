@@ -388,13 +388,16 @@ export default {
     saving: 'Saving…',
     autosaved: 'Auto-saved',
     downloadsTitle: 'Download settings',
-    downloadsSub: 'Concurrent, parts, speed limit and folder',
+    downloadsSub: 'Concurrent, parts, speed, reserved space and folder',
     concurrent: 'Concurrent downloads',
     chunks: 'Simultaneous parts',
     chunksSub: 'Speeds up each file using several blocks.',
     workers: 'Workers per file',
     speedLimit: 'Global speed limit',
     speedHint: 'Use 0 to remove the limit.',
+    minFreeSpace: 'Minimum free disk space',
+    minFreeSpaceHint:
+      'When free space drops to this value, downloads are paused so the disk does not fill up. Use 0 to disable it.',
     organizeByChat: 'Folder per chat (listener)',
     organizeByChatSub:
       "Whatever comes from a watched chat goes into a subfolder with its name; if the name can't be written to disk, its ID is used.",

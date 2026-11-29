@@ -182,11 +182,13 @@ var messagesES = map[string]string{
 	"settings.changeOrganize":       "Carpeta por chat en la escucha: %s → %s",
 	"settings.changeMinimizeToTray": "Minimizar a la bandeja del sistema: %s",
 	"settings.changeSpeed":          "Límite de velocidad: %s → %s",
+	"settings.changeMinFreeSpace":   "Espacio mínimo libre en disco: %s → %s",
 	"settings.changeColor":          "Tema de color cambiado",
 	"settings.changeLoaderColor":    "Color del indicador de carga cambiado",
 	"settings.changeLanguage":       "Idioma: %s → %s",
 	"settings.selectFolderTitle":    "Seleccionar carpeta de descargas",
 	"settings.speedUnlimited":       "sin límite",
+	"settings.minFreeSpaceNone":     "sin reserva",
 	"settings.on":                   "activada",
 	"settings.off":                  "desactivada",
 
@@ -246,6 +248,12 @@ var messagesES = map[string]string{
 	"downloads.errPerm":            "sin permisos para escribir en la carpeta de descargas",
 	"downloads.errFileRef":         "la referencia del archivo caducó; hay que reintentar",
 	"downloads.errInterrupted":     "la descarga se interrumpió de forma inesperada",
+
+	// Reserva mínima de disco (ajuste «Espacio mínimo libre en disco»)
+	"downloads.pausedDiskReserve":        "En pausa: el disco libre está por debajo del espacio reservado en Ajustes (%s)",
+	"downloads.diskReserveReached":       "Descargas en pausa: el disco bajó del espacio reservado (%s)",
+	"downloads.diskReserveReachedDetail": "Espacio libre actual: %s",
+	"downloads.diskCheckFailed":          "No se pudo comprobar el espacio libre del disco",
 
 	// Motor de descarga, trazas internas (tags [DOWNLOADER]/[ENGINE])
 	"downloader.saveStateError":      "error guardando estado de descarga en BD: %v",

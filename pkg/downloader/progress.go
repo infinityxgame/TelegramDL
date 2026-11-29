@@ -107,6 +107,13 @@ type progressWriterAt struct {
 }
 
 func (pw *progressWriterAt) WriteAt(p []byte, off int64) (int, error) {
+	// Antes de cada bloque se comprueba (como mucho una vez por segundo) que el
+	// disco siga por encima del espacio reservado. Al bajarse de la reserva se
+	// corta aquí y el motor deja la tarea en pausa; el margen que se pasa es,
+	// como mucho, el de los bloques que ya venían en vuelo.
+	if err := pw.engine.checkDiskReserve(false); err != nil {
+		return 0, err
+	}
 	n, err := pw.file.WriteAt(p, off)
 	if n == len(p) && err == nil {
 		pw.engine.onProgress(pw.itemID, int64(n), pw.total, off)

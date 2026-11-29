@@ -314,6 +314,11 @@ func (e *Engine) startDownloadJob(itemID string) (relaunch bool) {
 		}
 		return false
 	}
+
+	// La reserva de disco se lee ANTES de tomar el candado: diskReserveBytes
+	// usa el RLock del motor y el tramo siguiente lo retiene en escritura.
+	reserveText := config.FormatBytes(float64(e.diskReserveBytes()))
+
 	e.mu.Lock()
 
 	curItem, ok := e.downloads[itemID]
@@ -346,6 +351,23 @@ func (e *Engine) startDownloadJob(itemID string) (relaunch bool) {
 			curItem.Status = "cancelled"
 		}
 		curItem.Error = "" // Limpiar error si fue cancelado/pausado
+	} else if errors.Is(err, errDiskReserve) {
+		// El disco llegó al espacio mínimo reservado en Ajustes. No es un fallo:
+		// la tarea queda en pausa con el motivo, lista para reanudarse cuando el
+		// usuario libere espacio.
+		curItem.Status = "paused"
+		curItem.Speed = "0 B/s"
+		curItem.Error = i18n.T("downloads.pausedDiskReserve", reserveText)
+		curItem.UpdatedAt = float64(time.Now().Unix())
+		cp = *curItem
+		e.mu.Unlock()
+		if e.storage != nil {
+			if err := e.storage.SaveDownload(cp); err != nil {
+				log.Printf("[DOWNLOADER] %s", i18n.T("downloader.saveStateError", err))
+			}
+		}
+		e.notifyState(cp)
+		return false
 	} else if err != nil {
 		if errors.Is(err, errDownloadAlreadyExists) {
 			curItem.Status = "duplicate"

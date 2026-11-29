@@ -112,6 +112,10 @@ func logConfigChanges(before, after config.Config) {
 		changes = append(changes, i18n.T("settings.changeSpeed",
 			describeSpeedLimit(before.SpeedLimit), describeSpeedLimit(after.SpeedLimit)))
 	}
+	if before.MinFreeSpace != after.MinFreeSpace {
+		changes = append(changes, i18n.T("settings.changeMinFreeSpace",
+			describeMinFreeSpace(before.MinFreeSpace), describeMinFreeSpace(after.MinFreeSpace)))
+	}
 	if !sameIntPtr(before.ColorID, after.ColorID) {
 		changes = append(changes, i18n.T("settings.changeColor"))
 	}
@@ -254,6 +258,15 @@ func describeSpeedLimit(limit config.SpeedLimit) string {
 		return i18n.T("settings.speedUnlimited")
 	}
 	return fmt.Sprintf("%g %s/s", limit.Value, limit.Unit)
+}
+
+// describeMinFreeSpace describe la reserva de disco para el registro de
+// ajustes. Aquí «0» no es un límite sino la ausencia de reserva.
+func describeMinFreeSpace(limit config.SpeedLimit) string {
+	if limit.Value <= 0 {
+		return i18n.T("settings.minFreeSpaceNone")
+	}
+	return fmt.Sprintf("%g %s", limit.Value, limit.Unit)
 }
 
 func onOff(v bool) string {

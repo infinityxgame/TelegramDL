@@ -567,6 +567,10 @@ func (s *Storage) LoadConfig(defaults config.Config, legacyPath string) (config.
 						_ = s.setConfigKey("speed_value", fmt.Sprintf("%v", sp["value"]))
 						_ = s.setConfigKey("speed_unit", fmt.Sprintf("%v", sp["unit"]))
 					}
+					if mf, ok := raw["min_free_space"].(map[string]any); ok {
+						_ = s.setConfigKey("min_free_value", fmt.Sprintf("%v", mf["value"]))
+						_ = s.setConfigKey("min_free_unit", fmt.Sprintf("%v", mf["unit"]))
+					}
 					// Releer
 					if r2, err := s.db.Query("SELECT key, value FROM app_config"); err == nil {
 						for r2.Next() {
@@ -635,6 +639,14 @@ func (s *Storage) LoadConfig(defaults config.Config, legacyPath string) (config.
 	}
 	if val, ok := kv["speed_unit"]; ok && val != "" {
 		cfg.SpeedLimit.Unit = val
+	}
+	if val, ok := kv["min_free_value"]; ok {
+		if f, err := strconv.ParseFloat(val, 64); err == nil {
+			cfg.MinFreeSpace.Value = f
+		}
+	}
+	if val, ok := kv["min_free_unit"]; ok && val != "" {
+		cfg.MinFreeSpace.Unit = val
 	}
 	if val, ok := kv["language"]; ok && val != "" {
 		cfg.Language, _ = i18n.LangFromString(val)
@@ -806,6 +818,8 @@ func (s *Storage) SaveConfig(cfg config.Config) error {
 		"close_when_done":          strconv.FormatBool(cfg.CloseWhenDone),
 		"speed_value":              fmt.Sprintf("%f", cfg.SpeedLimit.Value),
 		"speed_unit":               cfg.SpeedLimit.Unit,
+		"min_free_value":           fmt.Sprintf("%f", cfg.MinFreeSpace.Value),
+		"min_free_unit":            cfg.MinFreeSpace.Unit,
 		"language":                 cfg.Language.String(),
 		"notification_bot_enabled": strconv.FormatBool(cfg.NotificationBotEnabled),
 		"notification_bot_token":   cfg.NotificationBotToken,

@@ -181,11 +181,13 @@ var messagesEN = map[string]string{
 	"settings.changeOrganize":       "Folder per chat in the listener: %s → %s",
 	"settings.changeMinimizeToTray": "Minimize to system tray: %s",
 	"settings.changeSpeed":          "Speed limit: %s → %s",
+	"settings.changeMinFreeSpace":   "Minimum free disk space: %s → %s",
 	"settings.changeColor":          "Color theme changed",
 	"settings.changeLoaderColor":    "Loader color changed",
 	"settings.changeLanguage":       "Language: %s → %s",
 	"settings.selectFolderTitle":    "Select downloads folder",
 	"settings.speedUnlimited":       "unlimited",
+	"settings.minFreeSpaceNone":     "no reserve",
 	"settings.on":                   "on",
 	"settings.off":                  "off",
 
@@ -245,6 +247,12 @@ var messagesEN = map[string]string{
 	"downloads.errPerm":            "no permission to write to the downloads folder",
 	"downloads.errFileRef":         "the file reference expired; a retry is needed",
 	"downloads.errInterrupted":     "the download was interrupted unexpectedly",
+
+	// Minimum disk reserve ("Minimum free disk space" setting)
+	"downloads.pausedDiskReserve":        "Paused: free disk space is below the reserve set in Settings (%s)",
+	"downloads.diskReserveReached":       "Downloads paused: disk went below the reserved space (%s)",
+	"downloads.diskReserveReachedDetail": "Current free space: %s",
+	"downloads.diskCheckFailed":          "Could not check the free disk space",
 
 	// Download engine, internal traces ([DOWNLOADER]/[ENGINE] tags)
 	"downloader.saveStateError":      "error saving download state to the DB: %v",

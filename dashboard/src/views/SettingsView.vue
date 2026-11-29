@@ -1094,6 +1094,43 @@ const sendTestNotification = async () => {
                   <small>{{ t('settings.speedHint') }}</small>
                 </div>
 
+                <div class="speed-setting">
+                  <label class="setting-label compact">
+                    {{ t('settings.minFreeSpace') }}
+                  </label>
+                  <div class="speed-row">
+                    <input
+                      :value="props.settings.min_free_space.value"
+                      type="number"
+                      min="0"
+                      step="1"
+                      @input="
+                        patch({
+                          min_free_space: {
+                            ...props.settings.min_free_space,
+                            value: Number($event.target.value)
+                          }
+                        })
+                      "
+                    />
+                    <select
+                      :value="props.settings.min_free_space.unit"
+                      @change="
+                        patch({
+                          min_free_space: {
+                            ...props.settings.min_free_space,
+                            unit: $event.target.value
+                          }
+                        })
+                      "
+                    >
+                      <option>MB</option>
+                      <option>GB</option>
+                    </select>
+                  </div>
+                  <small>{{ t('settings.minFreeSpaceHint') }}</small>
+                </div>
+
                 <FolderPicker
                   :model-value="props.settings.download_folder"
                   @update:model-value="patch({ download_folder: $event })"

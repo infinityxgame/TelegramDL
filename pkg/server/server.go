@@ -2950,6 +2950,18 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 			cfg.SpeedLimit.Unit = unit
 		}
 	}
+	if v, ok := raw["min_free_space"].(map[string]any); ok {
+		if val, ok := v["value"]; ok && val != nil {
+			if f, ok := val.(float64); ok {
+				cfg.MinFreeSpace.Value = f
+			} else {
+				cfg.MinFreeSpace.Value = float64(config.ParseInt64(val))
+			}
+		}
+		if unit, ok := v["unit"].(string); ok && strings.TrimSpace(unit) != "" {
+			cfg.MinFreeSpace.Unit = unit
+		}
+	}
 	if v, ok := raw["listener_enabled"]; ok && v != nil {
 		if b, ok := v.(bool); ok {
 			cfg.ListenerEnabled = b
