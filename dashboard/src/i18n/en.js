@@ -107,6 +107,9 @@ export default {
     resumeAll: 'Resume all',
     cancelAll: 'Cancel all',
     diskLabel: 'Total/Free: ({total} / {free})',
+    diskReserveTitle: 'Free space below the minimum',
+    diskReserveText:
+      'Downloads were paused because free disk space reached the minimum reserve configured in Settings ({reserve}). Free up space on the disk and press Resume on the paused downloads to continue.',
     tasksPill: '{n} tasks',
     emptyTitle: 'No active downloads',
     emptySub: 'New tasks will appear here.',

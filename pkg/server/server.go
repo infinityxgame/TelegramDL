@@ -1706,6 +1706,10 @@ func (s *Server) buildStateSnapshot() map[string]any {
 	// cuenta atrás, sin fiarse del reloj del dispositivo que lo mira.
 	snap["shutdown_pending_at"] = shutdownPendingAt
 
+	// Aviso de reserva de disco: el panel abre un modal informativo cuando las
+	// descargas se pausan por quedarse sin el espacio mínimo configurado.
+	snap["disk_reserve_low"] = s.downloader.DiskReserveLow()
+
 	var floodWaitUntil float64
 	if until := s.downloader.GetFloodWaitUntil(); !until.IsZero() {
 		floodWaitUntil = float64(until.Unix())

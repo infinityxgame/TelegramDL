@@ -110,6 +110,9 @@ export default {
     resumeAll: 'Reanudar todo',
     cancelAll: 'Cancelar todo',
     diskLabel: 'Total/Libre: ({total} / {free})',
+    diskReserveTitle: 'Espacio libre por debajo del mínimo',
+    diskReserveText:
+      'Las descargas se pausaron porque el disco libre llegó al mínimo reservado en Ajustes ({reserve}). Libera espacio en el disco y pulsa Reanudar en las descargas pausadas para continuar.',
     tasksPill: '{n} tareas',
     emptyTitle: 'No hay descargas activas',
     emptySub: 'Las nuevas tareas aparecerán aquí.',

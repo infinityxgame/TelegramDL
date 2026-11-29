@@ -245,6 +245,23 @@ const formatSize = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
+// Reserva mínima configurada en Ajustes, en texto legible, para el aviso de
+// pausa por falta de espacio. El ajuste guarda valor y unidad por separado.
+const formatMinFreeSpace = () => {
+  const limit = settings.min_free_space || { value: 0, unit: 'GB' }
+  const multipliers = {
+    B: 1,
+    KB: 1024,
+    MB: 1024 ** 2,
+    GB: 1024 ** 3,
+    TB: 1024 ** 4
+  }
+  const bytes =
+    Number(limit.value) *
+    (multipliers[String(limit.unit || 'GB').toUpperCase()] || 1)
+  return formatSize(bytes)
+}
+
 const parseSpeed = (speedStr) => {
   if (!speedStr || typeof speedStr !== 'string') return 0
   const match = speedStr.match(/^([\d.]+)\s*([A-Za-z]+)\/s$/)
@@ -883,6 +900,7 @@ const totalSpeed = computed(() => {
 })
 
 const wasSpaceCritical = ref(false)
+const diskReserveNotified = ref(false)
 const trackedQueueIds = new Set()
 let queueNotificationArmed = false
 
@@ -1142,6 +1160,26 @@ const handleStateUpdate = (data) => {
       syncSettings(data.settings)
     }
     checkProxyNoticeModal()
+  }
+  // El backend marca esta bandera cuando una descarga se pausa porque el disco
+  // libre llegó al mínimo reservado en Ajustes. Se avisa una sola vez por
+  // episodio; la bandera se limpia cuando el disco vuelve a estar por encima.
+  if (data.disk_reserve_low === true) {
+    if (!diskReserveNotified.value && !modal.show) {
+      diskReserveNotified.value = true
+      openConfirm({
+        title: t('downloads.diskReserveTitle'),
+        message: t('downloads.diskReserveText', {
+          reserve: formatMinFreeSpace()
+        }),
+        confirmText: t('common.understood'),
+        cancelText: '',
+        type: 'danger',
+        action: () => {}
+      })
+    }
+  } else if (data.disk_reserve_low === false) {
+    diskReserveNotified.value = false
   }
 }
 

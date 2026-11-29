@@ -98,6 +98,15 @@ func (e *Engine) diskReserveBytes() int64 {
 	return limit.Bytes()
 }
 
+// DiskReserveLow indica si la última comprobación encontró el disco por debajo
+// de la reserva mínima. El panel lo usa para explicar por qué se pausaron las
+// descargas, sin depender del texto del error, que cambia con el idioma.
+func (e *Engine) DiskReserveLow() bool {
+	e.diskCheckMu.Lock()
+	defer e.diskCheckMu.Unlock()
+	return e.diskLow
+}
+
 // checkDiskReserve comprueba que en el volumen de descargas quede al menos el
 // espacio reservado en Ajustes. Devuelve errDiskReserve cuando el disco ya está
 // por debajo. Con force se ignora la caché de un segundo, que es lo que hace la
@@ -105,6 +114,14 @@ func (e *Engine) diskReserveBytes() int64 {
 func (e *Engine) checkDiskReserve(force bool) error {
 	reserve := e.diskReserveBytes()
 	if reserve <= 0 {
+		// Con la reserva desactivada se limpia el aviso para que el panel no
+		// siga mostrando el modal de pausa por disco bajo.
+		e.diskCheckMu.Lock()
+		if e.diskLow || e.diskCheckFailed {
+			e.diskLow = false
+			e.diskCheckFailed = false
+		}
+		e.diskCheckMu.Unlock()
 		return nil
 	}
 
