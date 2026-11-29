@@ -5591,7 +5591,11 @@ func (s *Server) botHistoryPage(offset int) (string, map[string]any) {
 		return "<b>Historial de descargas</b>\n\nNo hay descargas completadas, canceladas o fallidas.", map[string]any{"inline_keyboard": [][]map[string]string{}}
 	}
 	lines := make([]string, 0, end-offset)
-	rows := make([][]map[string]string, 0, end-offset+2)
+	// Los números se agrupan en filas de cinco para que el teclado muestre una
+	// cuadrícula compacta en lugar de un botón por fila.
+	const numbersPerRow = 5
+	rows := make([][]map[string]string, 0, (end-offset)/numbersPerRow+3)
+	numberRow := make([]map[string]string, 0, numbersPerRow)
 	for i := offset; i < end; i++ {
 		item := items[i]
 		status := "cancelado"
@@ -5605,13 +5609,25 @@ func (s *Server) botHistoryPage(offset int) (string, map[string]any) {
 			name = item.ID
 		}
 		lines = append(lines, fmt.Sprintf("%d. %s (%s)", i+1, html.EscapeString(name), status))
-		rows = append(rows, []map[string]string{{"text": fmt.Sprintf("%d", i+1), "callback_data": fmt.Sprintf("hist:select:%d:%d", offset, i-offset)}})
+		numberRow = append(numberRow, map[string]string{"text": fmt.Sprintf("%d", i+1), "callback_data": fmt.Sprintf("hist:select:%d:%d", offset, i-offset)})
+		if len(numberRow) == numbersPerRow {
+			rows = append(rows, numberRow)
+			numberRow = make([]map[string]string, 0, numbersPerRow)
+		}
+	}
+	if len(numberRow) > 0 {
+		rows = append(rows, numberRow)
+	}
+	// Navegación: ambas acciones comparten fila cuando existen las dos.
+	navRow := make([]map[string]string, 0, 2)
+	if offset > 0 {
+		navRow = append(navRow, map[string]string{"text": "Anterior", "callback_data": fmt.Sprintf("hist:page:%d", offset-10)})
 	}
 	if end < len(items) {
-		rows = append(rows, []map[string]string{{"text": "Siguiente", "callback_data": fmt.Sprintf("hist:page:%d", end)}})
+		navRow = append(navRow, map[string]string{"text": "Siguiente", "callback_data": fmt.Sprintf("hist:page:%d", end)})
 	}
-	if offset > 0 {
-		rows = append(rows, []map[string]string{{"text": "Anterior", "callback_data": fmt.Sprintf("hist:page:%d", offset-10)}})
+	if len(navRow) > 0 {
+		rows = append(rows, navRow)
 	}
 	return fmt.Sprintf("<b>Historial de descargas</b> (%d–%d de %d)\n\n%s", offset+1, end, len(items), strings.Join(lines, "\n")), map[string]any{"inline_keyboard": rows}
 }
