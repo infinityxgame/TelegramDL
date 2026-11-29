@@ -112,6 +112,12 @@ func (e *Engine) DiskReserveLow() bool {
 // por debajo. Con force se ignora la caché de un segundo, que es lo que hace la
 // comprobación previa al arrancar cada descarga.
 func (e *Engine) checkDiskReserve(force bool) error {
+	return e.checkDiskReserveNeeded(0, force)
+}
+
+// checkDiskReserveNeeded comprueba que en el volumen de descargas quede al menos el
+// espacio reservado en Ajustes más los neededBytes adicionales requeridos.
+func (e *Engine) checkDiskReserveNeeded(neededBytes int64, force bool) error {
 	reserve := e.diskReserveBytes()
 	if reserve <= 0 {
 		// Con la reserva desactivada se limpia el aviso para que el panel no
@@ -157,7 +163,7 @@ func (e *Engine) checkDiskReserve(force bool) error {
 		return nil
 	}
 
-	low := free < reserve
+	low := free < reserve || (neededBytes > 0 && free < reserve+neededBytes)
 	e.diskCheckMu.Lock()
 	wasLow := e.diskLow
 	e.diskLow = low

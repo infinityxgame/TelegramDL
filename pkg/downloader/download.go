@@ -276,6 +276,24 @@ func (e *Engine) executeDownload(ctx context.Context, itemID string) error {
 	e.notifyState(cp)
 
 	tempPath := finalPath + ".temp"
+
+	// Comprobar la reserva de disco considerando el tamaño del archivo antes
+	// de crear/abrir el archivo temporal (.temp) en el sistema de archivos.
+	var neededBytes int64
+	if mediaInfo.FileSize > 0 {
+		neededBytes = mediaInfo.FileSize
+		if stat, statErr := os.Stat(tempPath); statErr == nil {
+			if stat.Size() <= mediaInfo.FileSize {
+				neededBytes -= stat.Size()
+			} else {
+				neededBytes = 0
+			}
+		}
+	}
+	if err := e.checkDiskReserveNeeded(neededBytes, true); err != nil {
+		return err
+	}
+
 	tempFile, err := os.OpenFile(tempPath, os.O_CREATE|os.O_RDWR, 0666)
 	if err != nil {
 		return fmt.Errorf("error opening temporary file: %w", err)
