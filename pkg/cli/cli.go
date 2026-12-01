@@ -115,6 +115,13 @@ func RunCLIMode(url string) int {
 	msgCount := parsed.EndMsgID - parsed.StartMsgID + 1
 	fmt.Print(i18n.T("cli.creatingTasks", msgCount))
 
+	source := "manual"
+	filePrefix := "mensaje_"
+	if parsed.IsStory {
+		source = "story"
+		filePrefix = "historia_"
+	}
+
 	itemIDs := make([]string, 0, msgCount)
 	for msgID := parsed.StartMsgID; msgID <= parsed.EndMsgID; msgID++ {
 		item := storage.DownloadItem{
@@ -123,8 +130,8 @@ func RunCLIMode(url string) int {
 			MessageID: int64(msgID),
 			ChatID:    chatID,
 			Status:    "queued",
-			Source:    "manual",
-			FileName:  fmt.Sprintf("mensaje_%d", msgID),
+			Source:    source,
+			FileName:  fmt.Sprintf("%s%d", filePrefix, msgID),
 		}
 		eng.QueueItem(item)
 		itemIDs = append(itemIDs, item.ID)

@@ -191,3 +191,68 @@ func TestParseURLTopicRangeTooLargeStillFails(t *testing.T) {
 		t.Fatal("message limit should still apply with topics")
 	}
 }
+
+func TestParseURLUsernameStory(t *testing.T) {
+	res, err := ParseURL("https://t.me/durov/s/12")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !res.IsStory {
+		t.Fatal("expected IsStory = true")
+	}
+	if res.ChatUsername != "durov" {
+		t.Fatalf("incorrect username: got %q, want %q", res.ChatUsername, "durov")
+	}
+	if res.StartMsgID != 12 || res.EndMsgID != 12 {
+		t.Fatalf("incorrect range: start=%d end=%d", res.StartMsgID, res.EndMsgID)
+	}
+}
+
+func TestParseURLUsernameStoryRange(t *testing.T) {
+	res, err := ParseURL("https://t.me/durov/s/12-15")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !res.IsStory {
+		t.Fatal("expected IsStory = true")
+	}
+	if res.ChatUsername != "durov" || res.StartMsgID != 12 || res.EndMsgID != 15 {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+}
+
+func TestParseURLChannelStory(t *testing.T) {
+	res, err := ParseURL("https://t.me/c/2121902112/s/31449")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !res.IsStory || !res.IsChannelID {
+		t.Fatalf("expected IsStory and IsChannelID = true, got %+v", res)
+	}
+	if res.ChatID != -1002121902112 {
+		t.Fatalf("incorrect ChatID: got %d, want -1002121902112", res.ChatID)
+	}
+	if res.StartMsgID != 31449 || res.EndMsgID != 31449 {
+		t.Fatalf("incorrect range: start=%d end=%d", res.StartMsgID, res.EndMsgID)
+	}
+}
+
+func TestParseURLParamStory(t *testing.T) {
+	res, err := ParseURL("https://t.me/durov?story=5")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !res.IsStory || res.ChatUsername != "durov" || res.StartMsgID != 5 {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+}
+
+func TestParseURLTGSchemeStory(t *testing.T) {
+	res, err := ParseURL("tg://story?peer=durov&id=7")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !res.IsStory || res.ChatUsername != "durov" || res.StartMsgID != 7 {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+}

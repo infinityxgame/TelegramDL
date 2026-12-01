@@ -1496,7 +1496,8 @@ const cancelBack = () => {
    aplicaba a sus campos y terminaba pegando el banner, inputs y botones. */
 /* Aplicar el apilado solo a los contenedores de cada paso. Los bloques
    .step-intro deben conservar su distribución horizontal (icono + textos). */
-.step-content > div:not(.step-intro):not(.auth-method-switch):not(.qr-login-panel) {
+.step-content
+  > div:not(.step-intro):not(.auth-method-switch):not(.qr-login-panel) {
   display: flex;
   flex-direction: column;
   gap: 12px;

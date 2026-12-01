@@ -90,12 +90,13 @@ export default {
     heroKicker: 'NUEVA TAREA',
     heroTitle: 'Descarga contenido de Telegram',
     heroText:
-      'Pega uno o varios enlaces (separados por espacio o Enter) o un rango para comenzar.',
+      'Pega uno o varios enlaces de mensajes o historias (ej. https://t.me/usuario/s/12) o un rango para comenzar.',
+    inputPlaceholder: 'https://t.me/c/... o https://t.me/usuario/s/12',
     inputAria: 'Enlace de Telegram',
     start: 'Iniciar descarga',
     adding: 'Añadiendo…',
     rangeHint:
-      'Para rangos de mensajes (ej: .../100-250), el máximo permitido es de 500 mensajes por tarea.',
+      'Para rangos de mensajes o historias (ej: .../100-250 o .../s/1-10), el máximo permitido es de 500 por tarea.',
     statActive: 'ACTIVAS',
     statActiveSub: 'de {n} permitidas',
     statQueued: 'EN COLA',

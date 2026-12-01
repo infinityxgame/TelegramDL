@@ -87,12 +87,13 @@ export default {
     heroKicker: 'NEW TASK',
     heroTitle: 'Download Telegram content',
     heroText:
-      'Paste one or multiple links (separated by space or Enter) or a range to get started.',
+      'Paste one or multiple message or story links (e.g. https://t.me/user/s/12) or a range to get started.',
+    inputPlaceholder: 'https://t.me/c/... or https://t.me/user/s/12',
     inputAria: 'Telegram link',
     start: 'Start download',
     adding: 'Adding…',
     rangeHint:
-      'For message ranges (e.g.: .../100-250), the maximum allowed is 500 messages per task.',
+      'For message or story ranges (e.g.: .../100-250 or .../s/1-10), the maximum allowed is 500 per task.',
     statActive: 'ACTIVE',
     statActiveSub: 'of {n} allowed',
     statQueued: 'QUEUED',

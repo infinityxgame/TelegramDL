@@ -54,6 +54,14 @@ type DownloadItem struct {
 	ETA string `json:"eta"`
 }
 
+// IsStory informa si la descarga corresponde a una historia de Telegram.
+func (item *DownloadItem) IsStory() bool {
+	if item == nil {
+		return false
+	}
+	return item.Source == "story" || strings.HasPrefix(item.Source, "story") || strings.HasPrefix(strings.ToLower(item.FileName), "historia_")
+}
+
 type Storage struct {
 	dbPath string
 	db     *sql.DB

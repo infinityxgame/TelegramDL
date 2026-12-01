@@ -322,9 +322,9 @@ const allActivePaused = computed(() => {
       <div class="download-form">
         <input
           v-model="inputUrl"
-          @keyup.enter="handleStart"
-          placeholder="https://t.me/c/..."
+          :placeholder="t('downloads.inputPlaceholder')"
           :aria-label="t('downloads.inputAria')"
+          @keyup.enter="handleStart"
         />
 
         <AppButton

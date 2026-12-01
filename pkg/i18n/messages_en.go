@@ -100,7 +100,7 @@ var messagesEN = map[string]string{
 	"parser.endLessThanStart":           "End message cannot be smaller than start message",
 	"parser.rangeExceedsMax":            "Maximum range is %d messages",
 	"parser.emptyURL":                   "Empty URL",
-	"parser.invalidURLFormat":           "Invalid URL format. Supported formats: https://t.me/c/CHAT/MESSAGE, https://t.me/c/CHAT/TOPIC/MESSAGE or https://t.me/username/MESSAGE",
+	"parser.invalidURLFormat":           "Invalid URL format. Supported formats: https://t.me/c/CHAT/MSG, https://t.me/user/MSG or stories (https://t.me/user/s/ID)",
 	"downloads.etaLessThanSec":          "less than 1s",
 	"downloads.etaMoreThanDay":          "more than 1d",
 	"config.topicFallbackName":          "Topic %d",

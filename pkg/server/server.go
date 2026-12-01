@@ -2348,6 +2348,12 @@ func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
 	}
 
 	jobID := config.NewID()
+	source := "manual"
+	filePrefix := "mensaje_"
+	if parsed.IsStory {
+		source = "story"
+		filePrefix = "historia_"
+	}
 	for msgID := parsed.StartMsgID; msgID <= parsed.EndMsgID; msgID++ {
 		item := storage.DownloadItem{
 			ID:        config.NewID(),
@@ -2355,8 +2361,8 @@ func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
 			MessageID: int64(msgID),
 			ChatID:    chatID,
 			Status:    "queued",
-			Source:    "manual",
-			FileName:  fmt.Sprintf("mensaje_%d", msgID),
+			Source:    source,
+			FileName:  fmt.Sprintf("%s%d", filePrefix, msgID),
 		}
 		// "" = rechazado por techo de cola (SEC-21). Se corta el rango aquí:
 		// el caller decide la respuesta HTTP. El broadcast va antes de salir

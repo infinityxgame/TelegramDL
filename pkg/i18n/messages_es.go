@@ -101,7 +101,7 @@ var messagesES = map[string]string{
 	"parser.endLessThanStart":           "El mensaje final no puede ser menor que el inicial",
 	"parser.rangeExceedsMax":            "El rango máximo es de %d mensajes",
 	"parser.emptyURL":                   "URL vacía",
-	"parser.invalidURLFormat":           "URL no válida. Formatos soportados: https://t.me/c/CHAT/MENSAJE, https://t.me/c/CHAT/TEMA/MENSAJE o https://t.me/usuario/MENSAJE",
+	"parser.invalidURLFormat":           "URL no válida. Formatos soportados: https://t.me/c/CHAT/MENSAJE, https://t.me/usuario/MENSAJE o historias (https://t.me/usuario/s/ID)",
 	"downloads.etaLessThanSec":          "menos de 1 s",
 	"downloads.etaMoreThanDay":          "más de 1 día",
 	"config.topicFallbackName":          "Tema %d",
