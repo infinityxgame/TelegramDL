@@ -325,6 +325,24 @@ footer.sl-flex,
   font-weight: 600 !important;
 }
 
+/* En claro vuelve al rosa suave de la marca, con texto oscuro legible. */
+[data-theme='light'] .hero .actions .primary {
+  background: var(--sl-color-accent) !important;
+  border-color: var(--sl-color-accent) !important;
+  color: #000000 !important;
+}
+
+[data-theme='light'] .hero .actions .primary:hover {
+  background: var(--sl-color-accent-high) !important;
+  border-color: var(--sl-color-accent-high) !important;
+  color: #000000 !important;
+}
+
+[data-theme='light'] .hero .actions .primary :is(span, svg) {
+  color: #000000 !important;
+  fill: #000000 !important;
+}
+
 /* Bypass Starlight CSS layer and specific compound classes */
 :root[data-theme='light'] .hero .action.primary,
 :root[data-theme='light'] .hero .action.primary *,
@@ -464,7 +482,6 @@ body:has(.download-page-container) .content-panel::before {
   border: 1px solid var(--sl-color-accent);
   border-radius: 16px;
   background-color: var(--sl-color-bg-nav);
-  box-shadow: 0 16px 32px -24px var(--sl-color-accent);
 }
 
 .detected-icon {
@@ -540,28 +557,31 @@ body:has(.download-page-container) .content-panel::before {
   }
 }
 
-/* Download page: collapsed list with the remaining platforms */
+/* Download page: secondary platforms toggle */
 .download-all {
-  margin-top: 1rem !important;
+  margin-top: 1.1rem !important;
   padding: 0 !important;
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 14px;
-  background-color: var(--sl-color-bg-nav);
-  overflow: hidden;
+  border: none !important;
+  background: transparent !important;
+  overflow: visible;
 }
 
 .download-all > summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.8rem 1.1rem;
+  justify-content: center;
+  gap: 0.45rem;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
   cursor: pointer;
   list-style: none;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--sl-color-white);
-  transition: background-color 0.2s ease;
+  color: var(--sl-color-gray-2);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .download-all > summary::-webkit-details-marker {
@@ -570,8 +590,7 @@ body:has(.download-page-container) .content-panel::before {
 
 /* Starlight añade su propio indicador y desplazamiento a los summary de markdown. */
 .sl-markdown-content .download-all > summary {
-  margin-inline-start: 0 !important;
-  margin-bottom: 0 !important;
+  margin: 0 auto !important;
 }
 
 .sl-markdown-content .download-all > summary::before {
@@ -580,27 +599,44 @@ body:has(.download-page-container) .content-panel::before {
 }
 
 .download-all > summary:hover {
+  color: var(--sl-color-white);
+  border-color: var(--sl-color-accent);
   background-color: var(--sl-color-accent-low);
 }
 
 .download-all > summary::after {
   content: "";
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.4rem;
+  height: 0.4rem;
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
+  transform: rotate(45deg) translateY(-1px);
   transition: transform 0.2s ease;
   flex-shrink: 0;
 }
 
+.download-all[open] > summary {
+  color: var(--sl-color-white);
+  border-color: var(--sl-color-accent);
+}
+
 .download-all[open] > summary::after {
-  transform: rotate(-135deg);
+  transform: rotate(-135deg) translateY(-1px);
+}
+
+.download-all .download-label-more,
+.download-all[open] .download-label-less {
+  display: inline;
+}
+
+.download-all .download-label-less,
+.download-all[open] .download-label-more {
+  display: none;
 }
 
 .download-all .download-grid {
-  margin-top: 0 !important;
-  padding: 0 1rem 1rem;
+  margin-top: 1.2rem !important;
+  padding: 0;
 }
 
 .download-card {
