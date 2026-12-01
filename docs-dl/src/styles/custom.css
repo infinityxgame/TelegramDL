@@ -639,6 +639,29 @@ body:has(.download-page-container) .content-panel::before {
   padding: 0;
 }
 
+/* Aparición suave al desplegar las plataformas en lugar de un salto seco. */
+.download-all[open] .download-grid {
+  animation: download-platforms-in 0.3s ease both;
+}
+
+@keyframes download-platforms-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .download-all[open] .download-grid {
+    animation: none;
+  }
+}
+
 .download-card {
   background-color: var(--sl-color-bg-nav);
   border: 1px solid var(--sl-color-gray-5);
