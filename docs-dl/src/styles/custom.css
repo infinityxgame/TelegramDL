@@ -639,26 +639,29 @@ body:has(.download-page-container) .content-panel::before {
   padding: 0;
 }
 
-/* Aparición suave al desplegar las plataformas en lugar de un salto seco. */
-.download-all[open] .download-grid {
-  animation: download-platforms-in 0.3s ease both;
+/* Despliegue tipo acordeón: la altura del contenido crece desde cero. */
+.download-all {
+  interpolate-size: allow-keywords;
 }
 
-@keyframes download-platforms-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
+.download-all::details-content {
+  block-size: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    block-size 0.3s ease,
+    opacity 0.18s ease,
+    content-visibility 0.3s allow-discrete;
+}
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.download-all[open]::details-content {
+  block-size: auto;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .download-all[open] .download-grid {
-    animation: none;
+  .download-all::details-content {
+    transition: none;
   }
 }
 
