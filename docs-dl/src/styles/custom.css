@@ -362,12 +362,12 @@ footer.sl-flex,
   z-index: 1;
 }
 
-/* Center, move up and remove hairline dividing border on splash pages */
-[data-template='splash'] .main-pane {
+/* Download page: center the title and strip splash-panel borders */
+body:has(.download-page-container) .main-pane {
   padding-top: 0 !important;
 }
 
-[data-template='splash'] .content-panel {
+body:has(.download-page-container) .content-panel {
   border: none !important;
   border-top: none !important;
   border-bottom: none !important;
@@ -377,44 +377,35 @@ footer.sl-flex,
   margin-bottom: 0 !important;
 }
 
-[data-template='splash'] .content-panel + .content-panel {
+body:has(.download-page-container) .content-panel + .content-panel {
   border-top: none !important;
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
 
-[data-template='splash'] .sl-container {
+body:has(.download-page-container) .content-panel .sl-container {
   max-width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
   text-align: center !important;
 }
 
-[data-template='splash'] h1#_top,
-[data-template='splash'] h1 {
+body:has(.download-page-container) h1#_top {
   text-align: center !important;
+  width: 100% !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  justify-content: center !important;
-  align-self: center !important;
-  width: 100% !important;
+  margin-top: 0 !important;
+  margin-bottom: 1rem !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
   border: none !important;
   border-bottom: none !important;
   border-top: none !important;
-  padding-bottom: 0 !important;
-  padding-top: 0 !important;
-  margin-top: 0 !important;
-  margin-bottom: 0.2rem !important;
-  font-size: 2.3rem !important;
   box-shadow: none !important;
 }
 
-[data-template='splash'] h1#_top::after,
-[data-template='splash'] h1::after,
-[data-template='splash'] .content-panel::after,
-[data-template='splash'] .content-panel::before {
+body:has(.download-page-container) h1#_top::after,
+body:has(.download-page-container) .content-panel::after,
+body:has(.download-page-container) .content-panel::before {
   display: none !important;
   content: none !important;
   border: none !important;
@@ -440,13 +431,13 @@ footer.sl-flex,
 
 .download-grid {
   display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 1.2rem !important;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 1.1rem !important;
   align-items: stretch !important;
   margin-top: 0.3rem !important;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .download-grid {
     grid-template-columns: 1fr !important;
   }
@@ -488,16 +479,16 @@ footer.sl-flex,
 }
 
 .download-card:hover .os-icon-wrapper {
-  transform: scale(1.06);
-  border-color: var(--sl-color-accent);
+  transform: scale(1.04);
 }
 
 .download-card .os-icon-wrapper svg {
   width: 24px;
   height: 24px;
   color: var(--sl-color-white);
-  fill: none !important;
-  stroke: currentColor !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  display: block;
 }
 
 [data-theme='light'] .download-card .os-icon-wrapper svg {
@@ -564,9 +555,19 @@ footer.sl-flex,
   color: #000000 !important;
 }
 
+.download-btn p {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.2;
+  font-size: inherit;
+  color: inherit;
+}
+
 .download-btn svg {
   width: 15px;
   height: 15px;
+  flex-shrink: 0;
+  display: block;
   fill: none !important;
   stroke: currentColor !important;
 }
