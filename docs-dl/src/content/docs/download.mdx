@@ -6,10 +6,37 @@ template: splash
 
 <div class="download-page-container">
   <div class="download-page-header">
-    <p>Elige tu sistema operativo para descargar directamente el ejecutable oficial de la última versión.</p>
+    <p>Descarga la última versión oficial. Hemos preseleccionado la opción para tu equipo y puedes ver el resto de plataformas cuando quieras.</p>
   </div>
 
-  <div class="download-grid">
+  <section
+    class="download-detected"
+    id="detected-download"
+    data-label-windows="Descargar para Windows"
+    data-label-linux="Descargar para Linux"
+    data-label-macos="Descargar para macOS"
+    data-detail-windows="Windows 10 / 11 (64 bits)"
+    data-detail-linux="Linux x86_64 (Ubuntu, Debian, Fedora o Arch)"
+    data-detail-macos="macOS 11+ (Intel y Apple Silicon)"
+    data-mobile-hint="TelegramDL es una aplicación de escritorio. Abre esta página en tu PC para ver la descarga recomendada."
+  >
+    <div class="detected-icon" id="detected-os-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3a1 1 0 0 1 1 1v8.6l2.3-2.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4l2.3 2.3V4a1 1 0 0 1 1-1Zm-7 15a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
+    </div>
+    <div class="detected-copy">
+      <span class="detected-kicker">Descarga recomendada</span>
+      <p class="detected-line">Sistema operativo detectado: <strong id="detected-os-name">tu equipo</strong></p>
+      <p class="detected-detail" id="detected-os-detail">Elige la versión que corresponda a tu sistema.</p>
+    </div>
+    <a id="dl-detected-btn" class="download-btn download-btn-detected" href="https://github.com/infinityxgame/TelegramDL/releases/latest" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span id="detected-download-label">Descargar TelegramDL</span>
+    </a>
+  </section>
+
+  <details class="download-all">
+    <summary>Ver todas las plataformas</summary>
+    <div class="download-grid">
     <div class="download-card">
       <div class="os-icon-wrapper">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -60,7 +87,8 @@ template: splash
         </a>
       </div>
     </div>
-  </div>
+    </div>
+  </details>
 
   <section class="download-steps">
     <h2>Primeros pasos</h2>

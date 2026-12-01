@@ -74,6 +74,61 @@ const enPath = cleanPath ? `${baseUrl}/en/${cleanPath}` : `${baseUrl}/en`;
         });
     }
 
+    type DesktopOS = 'windows' | 'linux' | 'macos';
+
+    // Los móviles no pueden instalar la app de escritorio, así que no se recomienda un binario.
+    function detectDesktopOS(): DesktopOS | null {
+        const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+        const probe = `${nav.userAgentData?.platform || navigator.platform || ''} ${navigator.userAgent}`.toLowerCase();
+
+        if (/android|iphone|ipad|ipod/.test(probe)) return null;
+        if (probe.includes('win')) return 'windows';
+        if (probe.includes('mac') || probe.includes('darwin')) return 'macos';
+        if (probe.includes('linux') || probe.includes('x11')) return 'linux';
+        return null;
+    }
+
+    // Rellena el panel de descarga recomendada reutilizando el icono de su tarjeta
+    // para no duplicar los SVG en el HTML de la página de descargas.
+    function initDetectedDownload(): DesktopOS | null {
+        const panel = document.getElementById('detected-download');
+        const button = document.getElementById('dl-detected-btn') as HTMLAnchorElement | null;
+        if (!panel || !button) return null;
+
+        const os = detectDesktopOS();
+        const detail = document.getElementById('detected-os-detail');
+
+        if (!os) {
+            if (detail && panel.dataset.mobileHint) detail.textContent = panel.dataset.mobileHint;
+            return null;
+        }
+
+        const names: Record<DesktopOS, string> = { windows: 'Windows', linux: 'Linux', macos: 'macOS' };
+        const keys: Record<DesktopOS, string> = { windows: 'Windows', linux: 'Linux', macos: 'Macos' };
+        const key = keys[os];
+
+        panel.dataset.os = os;
+
+        const nameEl = document.getElementById('detected-os-name');
+        const labelEl = document.getElementById('detected-download-label');
+        const iconHolder = document.getElementById('detected-os-icon');
+
+        if (nameEl) nameEl.textContent = names[os];
+        if (detail && panel.dataset[`detail${key}`]) detail.textContent = panel.dataset[`detail${key}`] as string;
+        if (labelEl && panel.dataset[`label${key}`]) labelEl.textContent = panel.dataset[`label${key}`] as string;
+
+        const cardIds: Record<DesktopOS, string> = { windows: 'dl-win-btn', linux: 'dl-linux-btn', macos: 'dl-mac-btn' };
+        const card = document.getElementById(cardIds[os]) || document.getElementById(`${cardIds[os]}-en`);
+        const cardIcon = card?.closest('.download-card')?.querySelector('.os-icon-wrapper svg');
+        if (cardIcon && iconHolder) iconHolder.replaceChildren(cardIcon.cloneNode(true));
+        card?.closest('.download-card')?.classList.add('download-card--current');
+
+        return os;
+    }
+
+    // La detección es síncrona: el panel ya muestra el sistema antes de pedir la release.
+    const detectedOs = initDetectedDownload();
+
     // Obtener la última versión de GitHub y enlaces directos de descarga
     async function fetchLatestVersion() {
         const versionText = document.getElementById('version-text');
@@ -98,6 +153,8 @@ const enPath = cleanPath ? `${baseUrl}/en/${cleanPath}` : `${baseUrl}/en`;
                 }
 
                 if (data.assets && Array.isArray(data.assets)) {
+                    let detectedAssetUrl: string | null = null;
+
                     for (const asset of data.assets) {
                         const name = (asset.name || '').toLowerCase();
                         const url = asset.browser_download_url;
@@ -105,11 +162,19 @@ const enPath = cleanPath ? `${baseUrl}/en/${cleanPath}` : `${baseUrl}/en`;
 
                         if (winBtn && (name.endsWith('.exe') || name.includes('win') || name.includes('windows'))) {
                             winBtn.href = url;
+                            if (detectedOs === 'windows') detectedAssetUrl = url;
                         } else if (linuxBtn && (name.includes('linux') || name.endsWith('.tar.gz') || name.endsWith('.appimage'))) {
                             linuxBtn.href = url;
+                            if (detectedOs === 'linux') detectedAssetUrl = url;
                         } else if (macBtn && (name.includes('darwin') || name.includes('mac') || name.endsWith('.dmg') || name.endsWith('.zip'))) {
                             macBtn.href = url;
+                            if (detectedOs === 'macos') detectedAssetUrl = url;
                         }
+                    }
+
+                    const detectedBtn = document.getElementById('dl-detected-btn') as HTMLAnchorElement | null;
+                    if (detectedBtn && detectedAssetUrl) {
+                        detectedBtn.href = detectedAssetUrl;
                     }
                 }
             } else {
