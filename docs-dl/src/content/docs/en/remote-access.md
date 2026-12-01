@@ -38,12 +38,20 @@ If you are away from your PC and opening the web dashboard from your smartphone:
 
 ## Local Network Access (LAN / Wi-Fi)
 
-On new installations, TelegramDL binds to `127.0.0.1` by default (local machine only); existing installations keep whatever address they already have. To let any device on your home Wi-Fi access the panel, bind to `0.0.0.0`:
+On new installations, TelegramDL binds to `127.0.0.1` by default (local machine only); existing installations keep whatever address they already have.
+
+To let any device on your home Wi-Fi access the panel, enable the **«Allow access from the network»** switch under **Settings ➔ Remote Access**. Enabling it stores `0.0.0.0` as the listening address; disabling it restores `127.0.0.1`. The panel shows a notice telling you to **restart TelegramDL** to apply the change.
+
+If you prefer to set the address from the environment (for example, on a headless server), use these variables:
 
 ```env
 TGDL_BIND_HOST=0.0.0.0
 TGDL_PORT=8000
 ```
+
+:::note
+The `TGDL_BIND_HOST` (or `BIND_HOST`) environment variable takes precedence over the Settings switch; while it is set, changes from the panel are rejected to avoid conflicts.
+:::
 
 To connect from your phone or secondary computer:
 
@@ -52,7 +60,7 @@ To connect from your phone or secondary computer:
 3. Provide your Access Token when prompted.
 
 :::warning
-If you are connected to a public network (university, office, coffee shop), keep or set `bind_host` (a configuration key in the `app_config` table) — or the `TGDL_BIND_HOST` environment variable — to `127.0.0.1` so that the port only responds to requests from the local machine.
+If you are connected to a public network (university, office, coffee shop), disable **«Allow access from the network»** in Settings or keep `bind_host` (a configuration key in the `app_config` table) — or the `TGDL_BIND_HOST` environment variable — at `127.0.0.1` so that the port only responds to requests from the local machine. Remember to restart the application after the change.
 :::
 
 ---

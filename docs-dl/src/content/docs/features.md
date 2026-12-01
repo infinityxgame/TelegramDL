@@ -29,10 +29,21 @@ TelegramDL cuenta con un analizador sintáctico inteligente (`pkg/downloader/par
 | `https://t.me/c/2121902112/31449-31455` | **Rango de mensajes** | Encola todos los mensajes desde el `31449` hasta el `31455` |
 | `https://t.me/nombrecanal/1234` | Canal o supergrupo público | Descarga el mensaje `1234` del canal público |
 | `https://t.me/c/2121902112/450/455` | Mensaje en subtema (topic) | Descarga el mensaje `455` perteneciente al tema `450` |
+| `https://t.me/nombrecanal/s/1234` | Historia (story) pública | Descarga la historia `1234` del usuario o canal |
+| `https://t.me/c/2121902112/s/1234` | Historia en canal privado | Descarga la historia `1234` del canal privado |
+| `https://t.me/nombrecanal/s/100-110` | **Rango de historias** | Encola las historias desde la `100` hasta la `110` |
 | `https://t.me/...1 https://t.me/...2` | **Descarga en Lote (Batch)** | Procesa múltiples enlaces separados por espacio en orden secuencial |
 
 ### Descarga en Lote de Múltiples Enlaces
 El formulario principal de descargas permite pegar varios enlaces a la vez en una sola entrada, separándolos mediante **espacios**, **saltos de línea (Enter)**, **comas** o **puntos y comas**. El sistema los extrae encolándolos y procesándolos respetando de forma estricta el **orden secuencial** de entrada (el primer enlace ingresado se procesa primero).
+
+### Descarga de Historias (Stories)
+Además de los mensajes, TelegramDL puede descargar las **historias de Telegram** de usuarios, canales y supergrupos a los que tengas acceso:
+
+- Se aceptan los formatos `https://t.me/usuario/s/ID`, `https://t.me/c/CHAT/s/ID`, las variantes con parámetro `?story=ID` (`https://t.me/usuario?story=ID` y `https://t.me/c/CHAT?story=ID`) y el esquema `tg://story?peer=usuario&id=ID`.
+- Puedes indicar una historia suelta o un rango (`.../s/100-110`). Los rangos respetan el mismo límite de **500 elementos por tarea** que los mensajes.
+- Cada historia se encola como una tarea independiente, con el mismo control de pausa, reanudación, cancelación y progreso que cualquier descarga.
+- Si una historia del rango ya no está disponible o no tienes permiso para verla, se descarta y el motivo queda registrado en el **Registro de Actividad** sin detener el resto del lote.
 
 ---
 
@@ -85,6 +96,19 @@ Desde la interfaz o a través de la API REST, puedes controlar cualquier tarea e
 - **Abrir archivo**: Abre el archivo descargado directamente con la aplicación predeterminada de tu sistema operativo.
 - **Abrir carpeta**: Abre el explorador de archivos del sistema (Explorador de Windows, macOS Finder o gestor de archivos de Linux) directo en la carpeta donde se descargó el archivo.
 - **Limpiar Historial**: Limpia los registros completados, fallidos o cancelados sin tocar los archivos descargados.
+
+---
+
+## Protección de Espacio en Disco
+
+El ajuste **Espacio mínimo libre en disco** (en **Ajustes ➔ Configuración de Descarga**) reserva una cantidad de espacio que TelegramDL nunca ocupa. Su objetivo es evitar que las descargas llenen por completo el disco del sistema:
+
+- Se configura con un **valor** y una **unidad** (`MB` o `GB`). El valor `0` desactiva la reserva.
+- Antes de iniciar una descarga se comprueba que quepan la reserva configurada y el tamaño estimado del archivo. Durante la transferencia también se vigila el espacio libre.
+- Si el disco baja del mínimo reservado, las descargas **no fallan**: se **pausan** y el motivo aparece en la propia tarea.
+- El panel muestra un **modal informativo** una sola vez por episodio, explicando que las descargas se pausaron, cuánto espacio hay reservado y qué hacer. No se repite mientras el disco siga por debajo del mínimo.
+- Cuando liberes espacio, pulsa **Reanudar** en las descargas pausadas. Los fragmentos ya descargados se conservan, así que la transferencia continúa donde se quedó.
+- Si el sistema no permite consultar el espacio libre, la descarga continúa y se registra un aviso en el **Registro de Actividad**; la reserva es una salvaguarda, no un requisito para descargar.
 
 ---
 

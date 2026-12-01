@@ -30,6 +30,19 @@ There are **three independent notification channels**:
 | :--- | :--- |
 | `/start` or `/help` | Displays the welcome message and initial usage instructions. |
 | `/status` | Displays live download progress and status. Updates every 5s for 60s and auto-deletes. |
+| `/history` | Opens the paginated history of finished downloads, with buttons to view details, retry, or delete each entry. |
+| `/skip` | Skips the current download; if none is active, discards the first queued one. |
+| `/pause` | Pauses the entire active queue. If there are no active downloads but some paused ones, it resumes them. |
+| `/cancel` | Cancels all active, queued, and paused downloads. It also accepts the `/cancelall` and `/cancel_all` aliases. |
+
+**Control command details:**
+
+- Commands may include a bot suffix (for example, `/pause@MyDownloadBot`) and are case-insensitive.
+- **`/history`** shows only **completed, cancelled, or failed** downloads, ten per page, with numbered buttons. Opening an entry displays its status and three actions:
+  - **Retry**: Queues the download again.
+  - **Delete**: For a completed download, removes the history record **without deleting the file**; for a failed or cancelled download, it also removes partial remnants.
+  - **Back**: Returns to the history page.
+- **`/skip`**, **`/pause`**, and **`/cancel`** act on the global queue, not only on downloads started from the bot.
 
 ### How to configure
 

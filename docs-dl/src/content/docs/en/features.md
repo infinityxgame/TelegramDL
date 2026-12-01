@@ -29,10 +29,21 @@ TelegramDL features an intelligent URL parser (`pkg/downloader/parser.go`) that 
 | `https://t.me/c/2121902112/31449-31455` | **Message Range** | Queues all messages from `31449` to `31455` |
 | `https://t.me/publicchannel/1234` | Public channel or supergroup | Downloads message `1234` from public channel |
 | `https://t.me/c/2121902112/450/455` | Topic message | Downloads message `455` within topic `450` |
+| `https://t.me/publicchannel/s/1234` | Public story | Downloads story `1234` from the user or channel |
+| `https://t.me/c/2121902112/s/1234` | Private channel story | Downloads story `1234` from the private channel |
+| `https://t.me/publicchannel/s/100-110` | **Story range** | Queues stories from `100` through `110` |
 | `https://t.me/...1 https://t.me/...2` | **Batch Download** | Processes multiple links separated by space in sequential order |
 
 ### Batch Download of Multiple Links
 The main download box supports pasting multiple links simultaneously in a single entry, separated by **spaces**, **newlines (Enter)**, **commas**, or **semicolons**. The system parses and queues them preserving their strict **sequential order** (the first link entered is queued and processed first).
+
+### Story Download
+In addition to messages, TelegramDL can download **Telegram stories** from users, channels, and supergroups you have access to:
+
+- Supported formats: `https://t.me/user/s/ID`, `https://t.me/c/CHAT/s/ID`, the `?story=ID` variants (`https://t.me/user?story=ID` and `https://t.me/c/CHAT?story=ID`), and the `tg://story?peer=user&id=ID` scheme.
+- You can request a single story or a range (`.../s/100-110`). Ranges obey the same **500 items per task** limit as messages.
+- Each story is queued as an independent task with the same pause, resume, cancel, and progress controls as any download.
+- If a story in the range is no longer available or you lack permission to view it, it is discarded and the reason is recorded in the **Activity Log** without stopping the rest of the batch.
 
 ---
 
@@ -85,6 +96,19 @@ From either the UI or the REST API, you can control any task at any time:
 - **Open File**: Opens the downloaded file directly with your system's default application.
 - **Open Folder**: Opens your system file manager (Windows Explorer, macOS Finder, or Linux file manager) in the destination directory where the file was saved.
 - **Clear History**: Purges completed, failed, or cancelled records while preserving downloaded files.
+
+---
+
+## Disk Space Protection
+
+The **Minimum free disk space** setting (under **Settings ➔ Download Configuration**) reserves an amount of space that TelegramDL will never consume. Its purpose is to keep downloads from completely filling the system drive:
+
+- Configure a **value** and a **unit** (`MB` or `GB`). A value of `0` disables the reserve.
+- Before starting a download, TelegramDL checks that both the configured reserve and the estimated file size fit. Free space is also monitored during the transfer.
+- If free space drops below the reserve, downloads **do not fail**: they are **paused**, and the reason is shown on the task itself.
+- The panel shows an **informational modal** once per episode, explaining that downloads were paused, how much space is reserved, and what to do. It is not shown again while the disk remains below the minimum.
+- After freeing up space, press **Resume** on the paused downloads. Already downloaded chunks are preserved, so the transfer continues where it left off.
+- If the system cannot report free space, the download continues and a warning is written to the **Activity Log**; the reserve is a safeguard, not a requirement to download.
 
 ---
 

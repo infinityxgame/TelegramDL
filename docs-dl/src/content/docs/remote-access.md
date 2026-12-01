@@ -38,12 +38,20 @@ Si intentas acceder a TelegramDL desde tu smartphone fuera del ordenador y no re
 
 ## Acceso en Red Local (LAN / Wi-Fi)
 
-En las instalaciones nuevas, TelegramDL enlaza por defecto a `127.0.0.1` (solo el propio equipo); las instalaciones existentes conservan la dirección que ya tuvieran. Para que cualquier dispositivo de tu red Wi-Fi doméstica acceda al panel, enlaza a `0.0.0.0`:
+En las instalaciones nuevas, TelegramDL enlaza por defecto a `127.0.0.1` (solo el propio equipo); las instalaciones existentes conservan la dirección que ya tuvieran.
+
+Para que cualquier dispositivo de tu red Wi-Fi doméstica acceda al panel, activa el interruptor **«Permitir acceso desde la red»** en **Ajustes ➔ Acceso remoto**. Al activarlo, TelegramDL guarda `0.0.0.0` como dirección de escucha; al desactivarlo, vuelve a `127.0.0.1`. El panel mostrará un aviso indicando que debes **reiniciar TelegramDL** para aplicar el cambio.
+
+Si prefieres fijar la dirección desde el entorno (por ejemplo, en un servidor headless), usa las variables:
 
 ```env
 TGDL_BIND_HOST=0.0.0.0
 TGDL_PORT=8000
 ```
+
+:::note
+La variable de entorno `TGDL_BIND_HOST` (o `BIND_HOST`) tiene prioridad sobre el interruptor de Ajustes; mientras esté definida, el cambio desde el panel se rechaza para no entrar en conflicto.
+:::
 
 Para conectarte desde tu móvil o portátil:
 
@@ -52,7 +60,7 @@ Para conectarte desde tu móvil o portátil:
 3. Introduce el Token de acceso cuando te lo solicite.
 
 :::warning
-Si estás conectado a una red pública (universidad, oficina, cafetería), mantén o cambia `bind_host` (clave de la configuración, tabla `app_config`) —o la variable de entorno `TGDL_BIND_HOST`— a `127.0.0.1` para que el puerto solo responda a peticiones del propio equipo.
+Si estás conectado a una red pública (universidad, oficina, cafetería), desactiva **«Permitir acceso desde la red»** en Ajustes o mantén `bind_host` (clave de la configuración, tabla `app_config`) —o la variable de entorno `TGDL_BIND_HOST`— en `127.0.0.1` para que el puerto solo responda a peticiones del propio equipo. Recuerda reiniciar la aplicación tras el cambio.
 :::
 
 ---

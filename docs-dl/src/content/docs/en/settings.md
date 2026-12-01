@@ -17,6 +17,7 @@ Controls network engine performance and file organization on disk:
 - **Parallel Chunks**: Enables parallel chunked downloading in 512 KB segments directly over the MTProto protocol.
 - **Workers per file**: Number of concurrent parallel threads assigned to each download (from 1 to 8, default 4). Increasing this saturates bandwidth for large files.
 - **Global speed limit**: Sets a maximum total download rate in `KB/s`, `MB/s`, or `GB/s`. Enter `0` to disable speed limiting.
+- **Minimum free disk space**: Space reserve that TelegramDL will not consume, expressed in `MB` or `GB`. When free space reaches that value, downloads are paused instead of filling the drive; the estimated file size is also checked before starting. Use `0` to disable the reserve. When it triggers, the panel shows an informational modal and paused tasks can be resumed after you free up space.
 - **Download folder**: System destination directory where completed files are saved. Includes an interactive folder picker.
 - **Subfolder per chat (Listener)**: When enabled, files downloaded from the **Listener** tab are automatically organized in subfolders named after the source chat or channel (or its numeric ID if non-printable characters are present).
 - **Minimize to System Tray**: When minimizing the main desktop application window, it hides in the system notification area (near the taskbar clock) to keep downloads running in the background. Shows a native toast with panel audio when the queue completes.
@@ -79,6 +80,7 @@ Allows controlling TelegramDL from other devices (smartphones, tablets, or other
   - **Copy**: Copies token directly to your clipboard.
   - **Regenerate token**: Invalidates the existing token and generates a new one.
   - **Send to my Telegram**: Sends a copy of the token directly to your Telegram **Saved Messages** chat with a single click, allowing easy copying on your mobile device.
+  - **Allow access from the network**: Switch that changes the listening address between `127.0.0.1` (this computer only) and `0.0.0.0` (all network interfaces). After saving, the panel warns that you must **restart TelegramDL** to apply the new address. If the address is fixed by the `TGDL_BIND_HOST` or `BIND_HOST` environment variable, the switch cannot change it.
 
 :::tip[Security Recommendation]
 Do not expose TelegramDL's IP and port directly to the public internet without protection. Use a VPN mesh like [Tailscale](https://tailscale.com) or a secure tunnel like Cloudflare Tunnel for safe remote access.
@@ -140,9 +142,16 @@ sequenceDiagram
   - When sending Telegram links or uploading/forwarding media files (videos, audio, documents, photos) to your bot, it adds them to the download queue.
   - In **Manual** mode, if the file includes a caption, the bot sends an interactive message with two buttons (`Original name` and `Caption`) so you can select which name to save it as.
 
-#### Step 6: Live Download Status Monitoring (`/status`)
-- Send `/status` to your bot chat at any time to monitor active or queued download progress.
-- The bot replies with a visual progress bar, speed, estimated time remaining (ETA), and remaining task counter. The message updates live every 5 seconds for 1 minute (60 seconds) and automatically deletes when finished to keep your chat history clean.
+#### Step 6: Control Downloads from the Bot
+In addition to adding links, the bot can manage the queue and show the history from the chat itself:
+
+- **`/status`**: Shows a visual progress bar, speed, estimated time remaining (ETA), and remaining task counter. The message updates live every 5 seconds for 1 minute (60 seconds) and automatically deletes when finished to keep your chat history clean.
+- **`/history`**: Opens the paginated history of finished downloads, with a detail card and buttons to retry or delete each entry.
+- **`/skip`**: Skips the current download (or the first queued one if none is active).
+- **`/pause`**: Pauses the entire active queue; if there are no active downloads but some paused ones, it resumes them.
+- **`/cancel`**: Cancels all active, queued, and paused downloads.
+
+See the [Notifications System](/TelegramDL/en/notifications) guide for details on each command.
 
 #### Quick Toggle from Sidebar
 Once configured, you can turn automatic alerts on or off at any time using the **«Bot alerts»** button (bot icon) in the left sidebar.

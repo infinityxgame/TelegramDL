@@ -17,6 +17,7 @@ Controla el rendimiento del motor de red y la organización de archivos en disco
 - **Partes simultáneas (Parallel Chunks)**: Activa la fragmentación paralela de archivos en bloques de 512 KB directamente sobre el protocolo MTProto.
 - **Workers por archivo**: Cantidad de hilos paralelos por cada descarga (de 1 a 8, por defecto 4). Aumentar este valor acelera archivos grandes saturando el ancho de banda.
 - **Límite global de velocidad**: Establece una velocidad máxima de descarga global en `KB/s`, `MB/s` o `GB/s`. Introduce `0` para quitar el límite de velocidad.
+- **Espacio mínimo libre en disco**: Reserva de espacio que TelegramDL no ocupará, expresada en `MB` o `GB`. Cuando el disco libre llega a ese valor, las descargas se pausan en lugar de llenarlo; además se comprueba el tamaño estimado antes de empezar. Usa `0` para desactivar la reserva. Cuando la reserva entra en juego, el panel muestra un modal informativo y las tareas pausadas se pueden reanudar después de liberar espacio.
 - **Carpeta de descargas**: Ruta del sistema donde se guardarán los archivos completados. Incluye un explorador integrado de carpetas.
 - **Carpeta por chat (escucha)**: Al activar esta opción, los archivos descargados desde la pestaña **Escucha** se organizan automáticamente en subcarpetas nombradas según el chat o canal de origen (o su ID numérico si contiene caracteres no válidos para el sistema de archivos).
 - **Minimizar al System Tray**: Al minimizar la ventana principal en la aplicación de escritorio, esta se oculta en la bandeja del sistema (área de notificación junto al reloj) para continuar las descargas en segundo plano. Si la cola de trabajo finaliza mientras está minimizada, enviará una notificación nativa con el sonido del panel.
@@ -79,6 +80,7 @@ Permite controlar TelegramDL desde otros dispositivos (smartphones, tablets u ot
   - **Copiar**: Copia el token directamente al portapapeles.
   - **Regenerar token**: Invalida el token anterior y genera uno nuevo.
   - **Enviármelo a Telegram**: Envía una copia del token directamente a la conversación de **Mensajes guardados** de tu cuenta de Telegram con un solo clic, permitiéndote copiarlo cómodamente desde tu móvil.
+  - **Permitir acceso desde la red**: Interruptor que cambia la dirección de escucha entre `127.0.0.1` (solo este equipo) y `0.0.0.0` (todas las interfaces de red). Al guardar, el panel avisa de que debes **reiniciar TelegramDL** para aplicar la nueva dirección. Si la dirección está fijada con la variable de entorno `TGDL_BIND_HOST` o `BIND_HOST`, el interruptor no puede modificarla.
 
 :::tip[Recomendación de Seguridad]
 No expongas la IP y puerto de TelegramDL directamente a internet sin protección. Utiliza una red VPN como [Tailscale](https://tailscale.com) o un túnel seguro como Cloudflare Tunnel para un acceso remoto protegido.
@@ -140,9 +142,16 @@ sequenceDiagram
   - Al enviarle enlaces de Telegram o subir/reenviar archivos multimedia (vídeos, audios, documentos, fotos) a tu bot, este los añadirá a la cola de descargas.
   - En modo **Manual**, si el archivo incluye un pie de foto (*caption*), el bot te enviará un mensaje interactivo con dos botones (`Nombre original` y `Caption`) para que elijas con cuál guardarlo.
 
-#### Paso 6: Consultar Estado de Descargas en Vivo (`/status`)
-- En cualquier momento puedes enviar el comando `/status` al chat de tu bot para monitorear el progreso de tus descargas activas o en cola.
-- El bot responderá con una barra visual de progreso, velocidad, tiempo estimado (ETA) y contador de tareas. El mensaje se actualiza en tiempo real cada 5 segundos durante 1 minuto y luego se borra automáticamente para mantener limpio el historial del chat.
+#### Paso 6: Controlar las Descargas desde el Bot
+Además de añadir enlaces, el bot permite gestionar la cola y consultar el historial desde el propio chat:
+
+- **`/status`**: Muestra una barra visual de progreso, velocidad, tiempo estimado (ETA) y contador de tareas. El mensaje se actualiza en tiempo real cada 5 segundos durante 1 minuto y luego se borra automáticamente para mantener limpio el historial del chat.
+- **`/history`**: Abre el historial paginado de descargas terminadas, con una ficha por entrada y botones para reintentar o eliminar.
+- **`/skip`**: Omite la descarga en curso (o la primera en cola si no hay ninguna activa).
+- **`/pause`**: Pausa toda la cola activa; si no hay descargas activas y sí pausadas, las reanuda.
+- **`/cancel`**: Cancela todas las descargas activas, en cola y pausadas.
+
+Consulta la guía del [Sistema de Notificaciones](/TelegramDL/notifications) para el detalle de cada comando.
 
 #### Control Rápido desde la Barra Lateral
 Una vez configurado el bot en Ajustes, puedes activar o desactivar el envío de alertas automáticas en cualquier momento presionando el botón **«Avisos del bot»** (icono de bot) en la barra lateral izquierda del panel.

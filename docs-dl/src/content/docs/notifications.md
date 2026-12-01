@@ -30,6 +30,19 @@ Existen **tres canales independientes de notificación**:
 | :--- | :--- |
 | `/start` o `/help` | Muestra el mensaje de bienvenida e instrucciones iniciales de uso del bot. |
 | `/status` | Muestra la barra de progreso y estado en vivo de las descargas. Se actualiza cada 5s durante 60s y se auto-elimina. |
+| `/history` | Abre el historial paginado de descargas terminadas, con botones para ver el detalle, reintentar o eliminar. |
+| `/skip` | Omite la descarga en curso; si no hay ninguna activa, descarta la primera de la cola. |
+| `/pause` | Pausa toda la cola activa. Si no hay descargas activas y sí pausadas, las reanuda. |
+| `/cancel` | Cancela todas las descargas activas, en cola y pausadas. También acepta los alias `/cancelall` y `/cancel_all`. |
+
+**Detalles de los comandos de control:**
+
+- Los comandos se pueden enviar con sufijo de bot (por ejemplo, `/pause@MiBotDeDescargas`) y no distinguen mayúsculas de minúsculas.
+- **`/history`** muestra solo descargas **completadas, canceladas o fallidas**, de diez en diez y con botones numerados. Al abrir una entrada verás su estado y tres acciones:
+  - **Reintentar**: vuelve a encolar la descarga.
+  - **Eliminar**: si la descarga estaba completada, quita el registro del historial **sin borrar el archivo**; si estaba fallida o cancelada, elimina también los restos parciales.
+  - **Atrás**: regresa a la página del historial.
+- **`/skip`**, **`/pause`** y **`/cancel`** actúan sobre la cola global, no solo sobre las descargas iniciadas desde el bot.
 
 ### ¿Cómo se configura?
 

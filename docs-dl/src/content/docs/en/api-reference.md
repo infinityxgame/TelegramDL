@@ -152,7 +152,7 @@ The QR token is never returned: only the PNG image and its expiry. `expires_at` 
 ## Configuration & System
 
 - **`GET /api/settings`**: Fetch current application settings.
-- **`POST /api/settings`**: Update download directory, max concurrency, etc.
+- **`POST /api/settings`**: Update download directory, max concurrency, minimum free disk space (`min_free_space`), etc.
 - **`POST /api/settings/speed`**: Update global speed limit dynamically `{ "limit_kb": 1024 }`.
 - **`POST /api/settings/speed-limit`**: Alias for `/api/settings/speed`.
 
@@ -181,6 +181,7 @@ The QR token is never returned: only the PNG image and its expiry. `expires_at` 
 - **`GET /api/system/info`**: OS platform, memory usage, and application version.
 - **`GET /api/server/info`**: Alias for `/api/system/info`.
 - **`GET /api/system/disk`**: Available and total storage on the download volume.
+- **`POST /api/system/binding`**: Changes the panel listening address with `{ "remote_enabled": true }` (`0.0.0.0`) or `{ "remote_enabled": false }` (`127.0.0.1`). Requires an application restart and returns `409` if `TGDL_BIND_HOST` or `BIND_HOST` fixes the address from the environment.
 
 ---
 

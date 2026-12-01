@@ -151,7 +151,7 @@ El token del código QR nunca se devuelve: solo la imagen PNG y su caducidad. `e
 ## Configuración y Sistema
 
 - **`GET /api/settings`**: Obtiene la configuración general actual.
-- **`POST /api/settings`**: Actualiza rutas de guardado, workers de descarga, etc.
+- **`POST /api/settings`**: Actualiza rutas de guardado, workers de descarga, espacio mínimo libre (`min_free_space`), etc.
 - **`POST /api/settings/speed`**: Modifica el límite global de velocidad en tiempo real `{ "limit_kb": 1024 }`.
 - **`POST /api/settings/speed-limit`**: Alias para `/api/settings/speed`.
 
@@ -180,6 +180,7 @@ El token del código QR nunca se devuelve: solo la imagen PNG y su caducidad. `e
 - **`GET /api/system/info`**: Información del sistema operativo, versión de la app y uso de memoria.
 - **`GET /api/server/info`**: Alias para `/api/system/info`.
 - **`GET /api/system/disk`**: Espacio disponible y total en el disco de descargas.
+- **`POST /api/system/binding`**: Cambia la dirección de escucha del panel con `{ "remote_enabled": true }` (`0.0.0.0`) o `{ "remote_enabled": false }` (`127.0.0.1`). Requiere reiniciar la aplicación y responde `409` si `TGDL_BIND_HOST` o `BIND_HOST` fijan la dirección desde el entorno.
 
 ---
 
