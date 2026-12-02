@@ -87,7 +87,7 @@ The QR token is never returned: only the PNG image and its expiry. `expires_at` 
 - **`POST /api/downloads/open-folder`**: Open the destination folder in the system file manager.
 - **`DELETE /api/downloads/{id}`**: Delete a specific download by ID. Supports `?delete_file=true` parameter to also delete the physical file.
 
-### 3. Add Download (or Range)
+### 3. Add Download (Message, Range, or Stories)
 
 - **Method**: `POST`
 - **Route**: `/api/download`
@@ -101,6 +101,8 @@ The QR token is never returned: only the PNG image and its expiry. `expires_at` 
 ```
 
 *Also accepts range links such as `https://t.me/c/2121902112/31449-31455`.*
+
+To download all active stories from a user or channel without knowing their IDs, send the `@user/s` shortcut, the `https://t.me/user/s` form, or `https://t.me/c/CHAT/s` for private channels. The `/stories` variants and the `tg://stories?peer=user` scheme are also accepted. The operation resolves when queued: one task is created per active story, and the request is rejected if the peer has no live stories.
 
 ### 4. Individual Task Controls
 

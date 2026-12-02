@@ -32,6 +32,9 @@ TelegramDL cuenta con un analizador sintáctico inteligente (`pkg/downloader/par
 | `https://t.me/nombrecanal/s/1234` | Historia (story) pública | Descarga la historia `1234` del usuario o canal |
 | `https://t.me/c/2121902112/s/1234` | Historia en canal privado | Descarga la historia `1234` del canal privado |
 | `https://t.me/nombrecanal/s/100-110` | **Rango de historias** | Encola las historias desde la `100` hasta la `110` |
+| `@nombrecanal/s` | **Todas las historias activas** | Encola todas las historias vigentes del usuario o canal sin necesidad de conocer sus IDs |
+| `https://t.me/nombrecanal/s` | **Todas las historias activas** | Equivalente al atajo anterior; también se acepta la variante `/stories` |
+| `https://t.me/c/2121902112/s` | **Todas las historias de un canal privado** | Encola todas las historias activas visibles del canal privado |
 | `https://t.me/...1 https://t.me/...2` | **Descarga en Lote (Batch)** | Procesa múltiples enlaces separados por espacio en orden secuencial |
 
 ### Descarga en Lote de Múltiples Enlaces
@@ -42,8 +45,10 @@ Además de los mensajes, TelegramDL puede descargar las **historias de Telegram*
 
 - Se aceptan los formatos `https://t.me/usuario/s/ID`, `https://t.me/c/CHAT/s/ID`, las variantes con parámetro `?story=ID` (`https://t.me/usuario?story=ID` y `https://t.me/c/CHAT?story=ID`) y el esquema `tg://story?peer=usuario&id=ID`.
 - Puedes indicar una historia suelta o un rango (`.../s/100-110`). Los rangos respetan el mismo límite de **500 elementos por tarea** que los mensajes.
-- Cada historia se encola como una tarea independiente, con el mismo control de pausa, reanudación, cancelación y progreso que cualquier descarga.
-- Si una historia del rango ya no está disponible o no tienes permiso para verla, se descarta y el motivo queda registrado en el **Registro de Actividad** sin detener el resto del lote.
+- **Si no tienes el enlace de una historia concreta**, pide todas las historias activas del peer con el atajo `@usuario/s` o con su forma de enlace `https://t.me/usuario/s`. En canales privados usa `https://t.me/c/CHAT/s`. También se admiten las variantes `/stories` (`@usuario/stories`, `https://t.me/usuario/stories`, `https://t.me/c/CHAT/stories`) y el esquema `tg://stories?peer=usuario` (o `tg://stories?peer=<id>` en canales privados).
+- Al procesar cualquiera de esos enlaces, TelegramDL consulta a Telegram las historias vigentes del usuario o canal y encola **una tarea por cada historia activa**; no es necesario indicar ningún ID. Solo se descargan las historias activas: las caducadas, archivadas o sin permiso de visualización quedan fuera. Si el peer no tiene historias activas, la operación se rechaza con un mensaje de error y no se crea ninguna tarea.
+- Cada historia se encola como una tarea independiente, con el mismo control de pausa, reanudación, cancelación y progreso que cualquier descarga. Los archivos se guardan con el prefijo `historia_`.
+- Si una historia del rango o del lote de activas ya no está disponible o no tienes permiso para verla, se descarta y el motivo queda registrado en el **Registro de Actividad** sin detener el resto del lote.
 
 ---
 

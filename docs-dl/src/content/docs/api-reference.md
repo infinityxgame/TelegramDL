@@ -87,7 +87,7 @@ El token del código QR nunca se devuelve: solo la imagen PNG y su caducidad. `e
 - **`POST /api/downloads/open-folder`**: Abre la carpeta de destino en el explorador de archivos del sistema.
 - **`DELETE /api/downloads/{id}`**: Elimina una descarga específica por ID. Soporta parámetro `?delete_file=true` para borrar también el archivo físico.
 
-### 3. Añadir Descarga (o Rango)
+### 3. Añadir Descarga (Mensaje, Rango o Historias)
 
 - **Método**: `POST`
 - **Ruta**: `/api/download`
@@ -102,6 +102,8 @@ El token del código QR nunca se devuelve: solo la imagen PNG y su caducidad. `e
 ```
 
 *Soporta también rangos como `https://t.me/c/2121902112/31449-31455`.*
+
+Para descargar todas las historias activas de un usuario o canal sin conocer sus IDs, envía el atajo `@usuario/s`, la forma `https://t.me/usuario/s` o, en canales privados, `https://t.me/c/CHAT/s`. También se aceptan las variantes `/stories` y el esquema `tg://stories?peer=usuario`. La operación se resuelve al encolar: se crea una tarea por cada historia activa y se rechaza si el peer no tiene historias vigentes.
 
 ### 4. Control Individual de Tareas
 

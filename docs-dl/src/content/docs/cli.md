@@ -42,6 +42,12 @@ TelegramDL.exe https://t.me/nombre_canal/123
 
 # Ejemplo con canal privado y rango de mensajes
 TelegramDL.exe https://t.me/c/1794593738/30502-30505
+
+# Todas las historias activas de un usuario o canal (sin conocer sus IDs)
+TelegramDL.exe https://t.me/nombre_canal/s
+
+# Atajo equivalente, útil si no tienes el enlace de una historia concreta
+TelegramDL.exe @nombre_canal/s
 ```
 
 ### Comportamiento Inteligente
@@ -57,6 +63,9 @@ Si prefieres realizar una descarga puntual sin abrir la ventana nativa ni manten
 
 ```bash
 TelegramDL.exe --download https://t.me/nombre_canal/123
+
+# Descargar todas las historias activas de un usuario o canal
+TelegramDL.exe --download @nombre_canal/s
 ```
 
 En este modo:

@@ -32,6 +32,9 @@ TelegramDL features an intelligent URL parser (`pkg/downloader/parser.go`) that 
 | `https://t.me/publicchannel/s/1234` | Public story | Downloads story `1234` from the user or channel |
 | `https://t.me/c/2121902112/s/1234` | Private channel story | Downloads story `1234` from the private channel |
 | `https://t.me/publicchannel/s/100-110` | **Story range** | Queues stories from `100` through `110` |
+| `@publicchannel/s` | **All active stories** | Queues every active story from the user or channel without knowing individual IDs |
+| `https://t.me/publicchannel/s` | **All active stories** | Equivalent to the shortcut above; the `/stories` variant is also accepted |
+| `https://t.me/c/2121902112/s` | **All active stories in a private channel** | Queues every active story visible in the private channel |
 | `https://t.me/...1 https://t.me/...2` | **Batch Download** | Processes multiple links separated by space in sequential order |
 
 ### Batch Download of Multiple Links
@@ -42,8 +45,10 @@ In addition to messages, TelegramDL can download **Telegram stories** from users
 
 - Supported formats: `https://t.me/user/s/ID`, `https://t.me/c/CHAT/s/ID`, the `?story=ID` variants (`https://t.me/user?story=ID` and `https://t.me/c/CHAT?story=ID`), and the `tg://story?peer=user&id=ID` scheme.
 - You can request a single story or a range (`.../s/100-110`). Ranges obey the same **500 items per task** limit as messages.
-- Each story is queued as an independent task with the same pause, resume, cancel, and progress controls as any download.
-- If a story in the range is no longer available or you lack permission to view it, it is discarded and the reason is recorded in the **Activity Log** without stopping the rest of the batch.
+- **If you don't have the link to a specific story**, request all active stories from the peer with the `@user/s` shortcut or its URL form `https://t.me/user/s`. For private channels use `https://t.me/c/CHAT/s`. The `/stories` variants are also accepted (`@user/stories`, `https://t.me/user/stories`, `https://t.me/c/CHAT/stories`) as well as the `tg://stories?peer=user` scheme (`tg://stories?peer=<id>` for private channels).
+- When any of these links is processed, TelegramDL queries Telegram for the peer's live stories and queues **one task per active story**; no ID is needed. Only active stories are downloaded: expired, archived, or inaccessible ones are left out. If the peer has no active stories, the operation is rejected with an error message and no task is created.
+- Each story is queued as an independent task with the same pause, resume, cancel, and progress controls as any download. Files are saved with the `historia_` prefix.
+- If a story in the range or in the active-stories batch is no longer available or you lack permission to view it, it is discarded and the reason is recorded in the **Activity Log** without stopping the rest of the batch.
 
 ---
 

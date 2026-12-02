@@ -42,6 +42,12 @@ TelegramDL.exe https://t.me/channel_name/123
 
 # Example with a private channel and message range
 TelegramDL.exe https://t.me/c/1794593738/30502-30505
+
+# All active stories from a user or channel (no IDs needed)
+TelegramDL.exe https://t.me/channel_name/s
+
+# Equivalent shortcut, useful when you don't have a specific story link
+TelegramDL.exe @channel_name/s
 ```
 
 ### Smart Instance Behavior
@@ -57,6 +63,9 @@ If you want to perform a one-off download without launching the graphical window
 
 ```bash
 TelegramDL.exe --download https://t.me/channel_name/123
+
+# Download all active stories from a user or channel
+TelegramDL.exe --download @channel_name/s
 ```
 
 In this mode:
