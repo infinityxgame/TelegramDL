@@ -22,11 +22,18 @@ type ParsedURL struct {
 	StartMsgID int
 	EndMsgID   int
 	IsStory    bool
+	AllStories bool
 }
 
 // Expresiones regulares para la detección de mensajes e historias de Telegram.
 var (
-	// Historias (stories) de Telegram. Se evalúan antes que los mensajes.
+	// Historias todas activas de un canal/usuario
+	channelAllStoriesRegex    = regexp.MustCompile(`^https://t\.me/c/(\d+)/(?:s|stories)(?:/)?(?:[?#].*)?$`)
+	usernameAllStoriesRegex   = regexp.MustCompile(`^https://t\.me/([A-Za-z0-9_]{1,64})/(?:s|stories)(?:/)?(?:[?#].*)?$`)
+	usernameAtAllStoriesRegex = regexp.MustCompile(`^@?([A-Za-z0-9_]{1,64})/(?:s|stories)(?:/)?$`)
+	tgAllStoriesRegex         = regexp.MustCompile(`^tg://stories\?peer=([A-Za-z0-9_]{1,64})$`)
+
+	// Historias (stories) individuales o por rango de Telegram.
 	channelStoryRegex       = regexp.MustCompile(`^https://t\.me/c/(\d+)/s/(\d+)(?:-(\d+))?(?:/)?(?:[?#].*)?$`)
 	usernameStoryRegex      = regexp.MustCompile(`^https://t\.me/([A-Za-z0-9_]{1,64})/s/(\d+)(?:-(\d+))?(?:/)?(?:[?#].*)?$`)
 	channelParamStoryRegex  = regexp.MustCompile(`^https://t\.me/c/(\d+)(?:/)?\?story=(\d+)(?:-(\d+))?(?:[&#].*)?$`)
@@ -75,14 +82,68 @@ func ParseURL(url string) (*ParsedURL, error) {
 		return nil, errors.New(i18n.T("parser.emptyURL"))
 	}
 
+	if strings.HasPrefix(clean, "@") {
+		clean = "https://t.me/" + strings.TrimPrefix(clean, "@")
+	}
 	clean = strings.Replace(clean, "http://telegram.me/", "https://t.me/", 1)
 	clean = strings.Replace(clean, "https://telegram.me/", "https://t.me/", 1)
 	clean = strings.Replace(clean, "telegram.me/", "https://t.me/", 1)
+	clean = strings.Replace(clean, "https://t.me/@", "https://t.me/", 1)
 
 	if strings.HasPrefix(clean, "http://") {
 		clean = "https://" + strings.TrimPrefix(clean, "http://")
 	} else if !strings.HasPrefix(clean, "https://") && !strings.HasPrefix(clean, "tg://") {
 		clean = "https://" + clean
+	}
+
+	// 0a. Todas las historias activas de un canal privado: https://t.me/c/12345/s
+	if match := channelAllStoriesRegex.FindStringSubmatch(clean); match != nil {
+		tgChatID, _ := strconv.ParseInt(fmt.Sprintf("-100%s", match[1]), 10, 64)
+		return &ParsedURL{
+			ChatID:      tgChatID,
+			IsChannelID: true,
+			IsStory:     true,
+			AllStories:  true,
+		}, nil
+	}
+
+	// 0b. Todas las historias activas por username: https://t.me/username/s o @username/s
+	if match := usernameAllStoriesRegex.FindStringSubmatch(clean); match != nil {
+		return &ParsedURL{
+			ChatUsername: match[1],
+			IsChannelID:  false,
+			IsStory:     true,
+			AllStories:  true,
+		}, nil
+	}
+
+	if match := usernameAtAllStoriesRegex.FindStringSubmatch(clean); match != nil {
+		return &ParsedURL{
+			ChatUsername: match[1],
+			IsChannelID:  false,
+			IsStory:     true,
+			AllStories:  true,
+		}, nil
+	}
+
+	// 0c. Esquema tg://stories?peer=target
+	if match := tgAllStoriesRegex.FindStringSubmatch(clean); match != nil {
+		peer := match[1]
+		res := &ParsedURL{
+			IsStory:    true,
+			AllStories: true,
+		}
+		if chatIDNum, numErr := strconv.ParseInt(peer, 10, 64); numErr == nil {
+			if !strings.HasPrefix(peer, "-100") && chatIDNum > 0 {
+				res.ChatID, _ = strconv.ParseInt(fmt.Sprintf("-100%s", peer), 10, 64)
+			} else {
+				res.ChatID = chatIDNum
+			}
+			res.IsChannelID = true
+		} else {
+			res.ChatUsername = peer
+		}
+		return res, nil
 	}
 
 	// 1. Historias en canal privado: https://t.me/c/12345/s/67[-70]

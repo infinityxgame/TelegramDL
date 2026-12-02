@@ -256,3 +256,29 @@ func TestParseURLTGSchemeStory(t *testing.T) {
 		t.Fatalf("unexpected result: %+v", res)
 	}
 }
+
+func TestParseURLAllStories(t *testing.T) {
+	res, err := ParseURL("https://t.me/durov/s")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !res.IsStory || !res.AllStories || res.ChatUsername != "durov" {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+
+	resAt, errAt := ParseURL("@durov/s")
+	if errAt != nil {
+		t.Fatalf("unexpected error: %v", errAt)
+	}
+	if !resAt.IsStory || !resAt.AllStories || resAt.ChatUsername != "durov" {
+		t.Fatalf("unexpected result: %+v", resAt)
+	}
+
+	resChan, errChan := ParseURL("https://t.me/c/2121902112/s")
+	if errChan != nil {
+		t.Fatalf("unexpected error: %v", errChan)
+	}
+	if !resChan.IsStory || !resChan.AllStories || resChan.ChatID != -1002121902112 {
+		t.Fatalf("unexpected result: %+v", resChan)
+	}
+}

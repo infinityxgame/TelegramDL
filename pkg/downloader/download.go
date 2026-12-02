@@ -548,6 +548,42 @@ func (e *Engine) FetchStory(ctx context.Context, chatID int64, storyID int) (*tg
 	return e.fetchStory(ctx, chatID, storyID)
 }
 
+// FetchPeerStoryIDs obtiene los IDs de todas las historias activas de un usuario o canal.
+func (e *Engine) FetchPeerStoryIDs(ctx context.Context, chatID int64) ([]int, error) {
+	raw := e.clientMgr.RawClient()
+	if raw == nil {
+		return nil, errors.New("client not connected")
+	}
+
+	peer, err := e.getInputPeer(ctx, chatID)
+	if err != nil {
+		return nil, err
+	}
+
+	res, err := raw.StoriesGetPeerStories(ctx, peer)
+	if err != nil {
+		log.Printf("[STORY PEER FETCH ERROR] chatID=%d err=%v", chatID, err)
+		return nil, fmt.Errorf("StoriesGetPeerStories error: %w", err)
+	}
+
+	if res == nil || len(res.Stories.Stories) == 0 {
+		return nil, errors.New("no active stories found")
+	}
+
+	var ids []int
+	for _, item := range res.Stories.Stories {
+		if story, ok := item.(*tg.StoryItem); ok {
+			ids = append(ids, story.ID)
+		}
+	}
+
+	if len(ids) == 0 {
+		return nil, errors.New("no active stories found")
+	}
+
+	return ids, nil
+}
+
 func (e *Engine) fetchStory(ctx context.Context, chatID int64, storyID int) (*tg.StoryItem, error) {
 	raw := e.clientMgr.RawClient()
 	if raw == nil {

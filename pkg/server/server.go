@@ -2347,6 +2347,22 @@ func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
 		chatID = resolvedID
 	}
 
+	storyIDs := []int{}
+	if parsed.IsStory && parsed.AllStories {
+		if err := s.clientMgr.WaitReady(ctx); err != nil {
+			return fmt.Errorf("Telegram client not ready: %w", err)
+		}
+		ids, err := s.downloader.FetchPeerStoryIDs(ctx, chatID)
+		if err != nil {
+			return fmt.Errorf("could not fetch stories for chat: %w", err)
+		}
+		storyIDs = ids
+	} else {
+		for id := parsed.StartMsgID; id <= parsed.EndMsgID; id++ {
+			storyIDs = append(storyIDs, id)
+		}
+	}
+
 	jobID := config.NewID()
 	source := "manual"
 	filePrefix := "mensaje_"
@@ -2354,7 +2370,7 @@ func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
 		source = "story"
 		filePrefix = "historia_"
 	}
-	for msgID := parsed.StartMsgID; msgID <= parsed.EndMsgID; msgID++ {
+	for _, msgID := range storyIDs {
 		item := storage.DownloadItem{
 			ID:        config.NewID(),
 			JobID:     jobID,
