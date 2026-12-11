@@ -8,6 +8,10 @@ Todas las novedades de TelegramDL se documentan en este archivo.
 ### English
 
 #### Added
+- **Telegram Stories downloads:** Added support for downloading individual stories, story ranges, and all currently active stories from a user or channel.
+  - Supports story links such as `https://t.me/username/s/12` and private-channel links such as `https://t.me/c/12345/s/12`.
+  - Supports story ranges (for example, `/s/1-10`) and links to all active stories (for example, `https://t.me/username/s`).
+  - Story media is added to the download queue and handled like other Telegram downloads.
 - **Bot speed command:** Added `/speed` to check and change TelegramDL's global download speed limit directly from the Telegram bot.
   - `/speed` displays the current limit.
   - `/speed 5MB` sets the global limit to 5 MB/s.
@@ -27,6 +31,10 @@ Todas las novedades de TelegramDL se documentan en este archivo.
 ### Español
 
 #### Añadido
+- **Descarga de historias de Telegram:** Se añadió la posibilidad de descargar historias individuales, rangos de historias y todas las historias activas de un usuario o canal.
+  - Admite enlaces de historias como `https://t.me/usuario/s/12` y enlaces de canales privados como `https://t.me/c/12345/s/12`.
+  - Admite rangos de historias (por ejemplo, `/s/1-10`) y enlaces para descargar todas las historias activas (por ejemplo, `https://t.me/usuario/s`).
+  - Los archivos multimedia de las historias se incorporan a la cola y se procesan como las demás descargas de Telegram.
 - **Comando de velocidad del bot:** Se añadió `/speed` para consultar y modificar el límite global de velocidad de descarga de TelegramDL directamente desde el bot de Telegram.
   - `/speed` muestra el límite actual.
   - `/speed 5MB` establece el límite global en 5 MB/s.
