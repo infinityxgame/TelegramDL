@@ -13,6 +13,12 @@ Todas las novedades de TelegramDL se documentan en este archivo.
   - `/speed 5MB` sets the global limit to 5 MB/s.
   - `/speed 0` removes the limit and restores unlimited downloads.
   - Supported units: `B`, `KB`, `MB`, and `GB`.
+  - Example:
+    ```text
+    /speed
+    /speed 5MB
+    /speed 0
+    ```
 - **In-app release notes:** TelegramDL now displays release notes inside the application, in English or Spanish according to the selected interface language.
 
 #### Improved
@@ -26,6 +32,12 @@ Todas las novedades de TelegramDL se documentan en este archivo.
   - `/speed 5MB` establece el límite global en 5 MB/s.
   - `/speed 0` elimina el límite y restablece las descargas sin restricciones.
   - Unidades admitidas: `B`, `KB`, `MB` y `GB`.
+  - Ejemplo:
+    ```text
+    /speed
+    /speed 5MB
+    /speed 0
+    ```
 - **Novedades dentro del programa:** TelegramDL ahora muestra las notas de cada versión dentro de la aplicación, en inglés o español según el idioma seleccionado en la interfaz.
 
 #### Mejorado
