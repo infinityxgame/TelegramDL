@@ -126,7 +126,8 @@ export function useUpdater({ api, showMessage, openConfirm }) {
       if (data.changelog) {
         releaseNotes.value = {
           version: data.latest || data.current,
-          body: data.changelog
+          body: data.changelog,
+          text: localizedNotes(data.changelog)
         }
       }
 
