@@ -362,8 +362,8 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v version="$VERSION" '
-            $0 ~ "^## \\[" version "\\]" { found=1; print; next }
-            found && /^## \\[/ { exit }
+            index($0, "## [" version "]") == 1 { found=1; print; next }
+            found && index($0, "## [") == 1 { exit }
             found { print }
           ' CHANGELOG.md > release_notes.md
 
