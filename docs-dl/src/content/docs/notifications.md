@@ -30,6 +30,7 @@ Existen **tres canales independientes de notificación**:
 | :--- | :--- |
 | `/start` o `/help` | Muestra el mensaje de bienvenida e instrucciones iniciales de uso del bot. |
 | `/status` | Muestra la barra de progreso y estado en vivo de las descargas. Se actualiza cada 5s durante 60s y se auto-elimina. |
+| `/speed` | Consulta el límite global de velocidad; admite `/speed 250KB`, `/speed 10MB`, `/speed 1GB` y `/speed 0` para quitar el límite. |
 | `/history` | Abre el historial paginado de descargas terminadas, con botones para ver el detalle, reintentar o eliminar. |
 | `/skip` | Omite la descarga en curso; si no hay ninguna activa, descarta la primera de la cola. |
 | `/pause` | Pausa toda la cola activa. Si no hay descargas activas y sí pausadas, las reanuda. |
@@ -42,6 +43,7 @@ Existen **tres canales independientes de notificación**:
   - **Reintentar**: vuelve a encolar la descarga.
   - **Eliminar**: si la descarga estaba completada, quita el registro del historial **sin borrar el archivo**; si estaba fallida o cancelada, elimina también los restos parciales.
   - **Atrás**: regresa a la página del historial.
+- **`/speed`** modifica el mismo límite global de velocidad de TelegramDL que aparece en la barra de estado y en Ajustes. Acepta las unidades B, KB, MB y GB (sin distinguir mayúsculas/minúsculas); `/speed 0` elimina el límite. El cambio se guarda en SQLite y se refleja inmediatamente en la interfaz.
 - **`/skip`**, **`/pause`** y **`/cancel`** actúan sobre la cola global, no solo sobre las descargas iniciadas desde el bot.
 
 ### ¿Cómo se configura?

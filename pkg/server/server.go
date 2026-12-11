@@ -965,8 +965,8 @@ func (s *Server) Start(port int) error {
 	// Comprobación de actualización inmediata al iniciar
 	go func() {
 		time.Sleep(1 * time.Second)
-		rel, _, err := s.updater.CheckForUpdate()
-		if err == nil && rel != nil {
+		rel, asset, err := s.updater.CheckForUpdate()
+		if err == nil && rel != nil && asset != nil {
 			s.mu.Lock()
 			s.latestRel = rel
 			s.mu.Unlock()
@@ -4364,21 +4364,41 @@ func (s *Server) handleCheckUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if rel != nil && asset != nil {
+	if rel != nil {
+		if asset != nil {
+			s.mu.Lock()
+			s.latestRel = rel
+			s.mu.Unlock()
+			s.jsonResponse(w, http.StatusOK, map[string]any{
+				"update_available": true,
+				"latest":           rel.TagName,
+				"version":          rel.TagName,
+				"current":          config.AppVersion,
+				"size_bytes":       asset.Size,
+				"changelog":        rel.Body,
+			})
+			return
+		}
+
+		// Mantener las notas visibles aunque esta instalación ya esté al día.
+		// Nunca conservar un asset anterior: el endpoint de instalación no debe
+		// reutilizar una actualización obsoleta.
 		s.mu.Lock()
-		s.latestRel = rel
+		s.latestRel = nil
 		s.mu.Unlock()
 		s.jsonResponse(w, http.StatusOK, map[string]any{
-			"update_available": true,
+			"update_available": false,
 			"latest":           rel.TagName,
-			"version":          rel.TagName,
 			"current":          config.AppVersion,
-			"size_bytes":       asset.Size,
+			"size_bytes":       0,
 			"changelog":        rel.Body,
 		})
 		return
 	}
 
+	s.mu.Lock()
+	s.latestRel = nil
+	s.mu.Unlock()
 	s.jsonResponse(w, http.StatusOK, map[string]any{
 		"update_available": false,
 		"latest":           nil,
@@ -4401,10 +4421,11 @@ func (s *Server) handleInstallUpdate(w http.ResponseWriter, r *http.Request) {
 	rel := s.latestRel
 	s.mu.RUnlock()
 
+	var asset *updater.ReleaseAsset
 	var err error
 	if rel == nil {
-		rel, _, err = s.updater.CheckForUpdate()
-		if err != nil || rel == nil {
+		rel, asset, err = s.updater.CheckForUpdate()
+		if err != nil || rel == nil || asset == nil {
 			s.errorResponse(w, http.StatusBadRequest, i18n.T("server.noUpdatesAvailable"))
 			return
 		}
@@ -5109,6 +5130,11 @@ func (s *Server) runBotListener(ctx context.Context, token string, authorizedCha
 				} else if err != nil {
 					log.Printf("[BOT LISTENER] %s", i18n.T("notifier.sendError", err))
 				}
+				continue
+			}
+
+			if cmd == "/speed" {
+				s.handleBotSpeedCommand(ctx, n, fields[1:])
 				continue
 			}
 

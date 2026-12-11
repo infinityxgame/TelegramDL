@@ -131,6 +131,15 @@ func NewApp(assets fs.FS) (*App, error) {
 	})
 	app.server = srv
 
+	// Propagar a la ventana nativa los snapshots emitidos por el servidor,
+	// incluidos los cambios de configuración que no generan un evento del
+	// motor de descargas (por ejemplo, el comando /speed del bot).
+	srv.SetBroadcastCallback(func(snapshot map[string]any) {
+		if wailsApp := application.Get(); wailsApp != nil {
+			wailsApp.Event.Emit("tgdl:state", snapshot)
+		}
+	})
+
 	cm.SetOnProxyFailed(func(err error) {
 		srv.DisableProxyInConfig(err)
 	})

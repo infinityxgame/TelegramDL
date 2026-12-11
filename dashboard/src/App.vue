@@ -867,6 +867,7 @@ const openFolder = async (item) => {
 const {
   version,
   updateInfo,
+  releaseNotes,
   isUpdating,
   isUpdateForced,
   updateProgress,
@@ -1436,6 +1437,14 @@ onUnmounted(() => {
           {{ t('update.forcedText', { version: updateInfo.latest }) }}
         </p>
 
+        <section
+          v-if="releaseNotes?.text && !isUpdating"
+          class="update-release-notes"
+        >
+          <h3>{{ t('update.releaseNotesHeading') }}</h3>
+          <p>{{ releaseNotes.text }}</p>
+        </section>
+
         <div class="update-action-area" :class="{ 'is-loading': isUpdating }">
           <button
             v-if="!isUpdating"
@@ -1821,6 +1830,7 @@ onUnmounted(() => {
 
           <SettingsView
             v-show="activeView === 'settings'"
+            :release-notes="releaseNotes"
             :settings="settings"
             :saving="saving"
             :themeMap="themeMap"
@@ -2135,6 +2145,34 @@ onUnmounted(() => {
   justify-content: center;
   padding: 20px;
 }
+.update-release-notes {
+  width: 100%;
+  max-height: 30vh;
+  overflow-y: auto;
+  margin: 12px 0 18px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  text-align: left;
+  border: 1px solid var(--user-border);
+  border-radius: 12px;
+  background: var(--user-bg-base);
+}
+
+.update-release-notes h3 {
+  margin: 0 0 8px;
+  color: var(--user-text);
+  font-size: 0.88rem;
+}
+
+.update-release-notes p {
+  margin: 0;
+  color: var(--user-text-dim);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .update-card {
   background: var(--user-surface);
   border: 1px solid var(--user-border);

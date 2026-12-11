@@ -534,20 +534,28 @@ func (u *AppUpdater) CheckForUpdate() (*ReleaseInfo, *ReleaseAsset, error) {
 		return nil, nil, nil
 	}
 
+	// Las notas de la última versión también se necesitan cuando el usuario
+	// ya está actualizado. Por eso ReleaseInfo se devuelve incluso si no hay
+	// actualización disponible o no existe un asset para esta plataforma.
+	info := &ReleaseInfo{
+		TagName: rel.TagName,
+		Body:    rel.Body,
+	}
+
+	if compareVersions(rel.TagName, u.currentVersion) <= 0 {
+		u.routineLog(first, i18n.T("updater.upToDate", u.currentVersion), "")
+		return info, nil, nil
+	}
+
 	asset := assetForThisSystem(rel.Assets)
 	if asset == nil {
 		u.routineLog(first, i18n.T("updater.noAsset"),
 			i18n.T("updater.noAssetDetail", rel.TagName, len(rel.Assets)))
-		return nil, nil, nil
+		return info, nil, nil
 	}
 
 	u.routineLog(first, i18n.T("updater.latestRelease", rel.TagName),
 		i18n.T("updater.latestReleaseDetail", asset.Name))
-
-	if compareVersions(rel.TagName, u.currentVersion) <= 0 {
-		u.routineLog(first, i18n.T("updater.upToDate", u.currentVersion), "")
-		return nil, nil, nil
-	}
 
 	// La novedad se anuncia una sola vez por versión: la comprobación se repite
 	// cada pocos minutos y no tiene sentido repetir el aviso en cada ronda.
@@ -565,12 +573,8 @@ func (u *AppUpdater) CheckForUpdate() (*ReleaseInfo, *ReleaseAsset, error) {
 			i18n.T("updater.newVersionDetail", u.currentVersion))
 	}
 
-	info := &ReleaseInfo{
-		TagName: rel.TagName,
-		Body:    rel.Body,
-		Assets:  []ReleaseAsset{*asset},
-		asset:   *asset,
-	}
+	info.Assets = []ReleaseAsset{*asset}
+	info.asset = *asset
 	return info, &info.Assets[0], nil
 }
 

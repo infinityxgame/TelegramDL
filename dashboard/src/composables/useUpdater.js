@@ -1,14 +1,14 @@
 import { ref } from 'vue'
-import { t } from '../i18n'
+import { t, useI18n } from '../i18n'
 
 // Chequeo, aviso e instalacion de actualizaciones de la app. Se aisla del
-// resto de App.vue porque su ciclo (poll de progreso, dialogo de
-// confirmacion, posposicion) es independiente del estado de las descargas
-// o del websocket. Requiere que quien la use ya tenga listos api(),
-// showMessage() y openConfirm() (del composable useConfirmModal).
+// resto de App.vue porque su ciclo (poll de progreso, dialogo de confirmacion,
+// posposicion y notas de version) es independiente del estado de descargas.
 export function useUpdater({ api, showMessage, openConfirm }) {
+  const { locale } = useI18n()
   const version = ref('')
   const updateInfo = ref(null)
+  const releaseNotes = ref(null)
   const isUpdating = ref(false)
   const isUpdateForced = ref(false)
   const updatePostponedVersion = ref(null)
@@ -18,6 +18,79 @@ export function useUpdater({ api, showMessage, openConfirm }) {
     total: 0,
     percentage: 0
   })
+  let promptedChangelogVersion = ''
+
+  // El cuerpo del Release contiene las dos traducciones. Solo se extrae el
+  // bloque del idioma activo; si falta, se usa el otro como respaldo.
+  const localizedNotes = (body) => {
+    const lines = String(body || '').split(/\r?\n/)
+    const languages =
+      locale.value === 'en'
+        ? ['English', 'Español']
+        : ['Español', 'English']
+
+    for (const language of languages) {
+      const heading = '### ' + language
+      const start = lines.findIndex(
+        (line) => line.trim().toLowerCase() === heading.toLowerCase()
+      )
+      if (start < 0) continue
+
+      let end = start + 1
+      while (
+        end < lines.length &&
+        !/^###\s+/.test(lines[end]) &&
+        !/^##\s+\[/.test(lines[end])
+      ) {
+        end++
+      }
+
+      return lines
+        .slice(start + 1, end)
+        .join('\n')
+        .trim()
+        .replace(/^####\s+/gm, '')
+        .replace(/^\s*\x60{3}[^\n]*\n/gm, '')
+        .replace(/^\s*\x60{3}\s*$/gm, '')
+        .replace(/^\s*-\s+/gm, '• ')
+        .replace(/\x60([^\x60]+)\x60/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+    }
+    return lines.join('\n').trim()
+  }
+
+  const showInstalledChangelogOnce = (data) => {
+    const latestVersion = String(data.latest || '').replace(/^v/i, '')
+    const currentVersion = String(data.current || '').replace(/^v/i, '')
+    if (
+      data.update_available ||
+      !latestVersion ||
+      latestVersion !== currentVersion ||
+      !data.changelog ||
+      promptedChangelogVersion === currentVersion
+    ) {
+      return
+    }
+
+    const storageKey = `tgdl_changelog_seen_${currentVersion}`
+    try {
+      if (localStorage.getItem(storageKey) === '1') return
+      localStorage.setItem(storageKey, '1')
+    } catch {
+      // El control en memoria evita repetir el diálogo si el almacenamiento
+      // local no está disponible durante esta sesión.
+    }
+
+    promptedChangelogVersion = currentVersion
+    openConfirm({
+      title: t('update.whatsNewTitle', { version: data.current }),
+      message: localizedNotes(data.changelog),
+      confirmText: t('common.understood'),
+      cancelText: '',
+      type: 'primary',
+      action: () => {}
+    })
+  }
 
   const installUpdate = async () => {
     try {
@@ -52,6 +125,15 @@ export function useUpdater({ api, showMessage, openConfirm }) {
     try {
       const data = await api('/api/update/check')
       version.value = data.current
+
+      if (data.changelog) {
+        releaseNotes.value = {
+          version: data.latest || data.current,
+          body: data.changelog,
+          text: localizedNotes(data.changelog)
+        }
+      }
+
       if (data.update_available) {
         updateInfo.value = data
         if (force) {
@@ -60,9 +142,12 @@ export function useUpdater({ api, showMessage, openConfirm }) {
           !isUpdateForced.value &&
           updatePostponedVersion.value !== data.latest
         ) {
+          const notes = localizedNotes(data.changelog)
           openConfirm({
             title: t('update.availableTitle'),
-            message: t('update.availableText', { version: data.latest }),
+            message:
+              t('update.availableText', { version: data.latest }) +
+              (notes ? `\n\n${t('update.releaseNotesHeading')}\n${notes}` : ''),
             confirmText: t('update.updateNow'),
             cancelText: t('update.postpone'),
             type: 'primary',
@@ -75,6 +160,8 @@ export function useUpdater({ api, showMessage, openConfirm }) {
             }
           })
         }
+      } else {
+        showInstalledChangelogOnce(data)
       }
     } catch (err) {
       console.error(t('console.updateCheckError'), err)
@@ -84,6 +171,7 @@ export function useUpdater({ api, showMessage, openConfirm }) {
   return {
     version,
     updateInfo,
+    releaseNotes,
     isUpdating,
     isUpdateForced,
     updatePostponedVersion,

@@ -55,6 +55,8 @@ export default {
   },
 
   update: {
+    whatsNewTitle: 'What’s new in TelegramDL {version}',
+    releaseNotesHeading: 'What’s new in this version',
     forcedTitle: 'Required Update',
     forcedText:
       'A new version is available ({version}). You must update to continue.',
@@ -391,6 +393,10 @@ export default {
     title: 'General Settings',
     saving: 'Saving…',
     autosaved: 'Auto-saved',
+    changelogTitle: 'What’s new',
+    changelogSub: 'Changes in the published version, in your selected language',
+    changelogVersion: 'Version {version}',
+    changelogUnavailable: 'Release notes could not be loaded. Check your connection and try again.',
     downloadsTitle: 'Download settings',
     downloadsSub: 'Concurrent, parts, speed, reserved space and folder',
     concurrent: 'Concurrent downloads',

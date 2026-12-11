@@ -165,6 +165,14 @@ const emit = defineEmits(['confirm', 'cancel'])
   color: var(--user-text-dim);
   font-size: 14px;
   line-height: 1.6;
+  max-height: min(55vh, 520px);
+  overflow-y: auto;
+}
+
+.modal-body p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .modal-footer {
