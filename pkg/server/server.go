@@ -5112,6 +5112,11 @@ func (s *Server) runBotListener(ctx context.Context, token string, authorizedCha
 				continue
 			}
 
+			if cmd == "/speed" {
+				s.handleBotSpeedCommand(ctx, n, fields[1:])
+				continue
+			}
+
 			if cmd == "/skip" {
 				if s.downloader == nil {
 					n.SendMessage(ctx, i18n.T("notifier.statusNoDownloader"))
