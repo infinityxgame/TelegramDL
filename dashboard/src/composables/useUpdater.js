@@ -33,17 +33,17 @@ export function useUpdater({ api, showMessage, openConfirm }) {
       const escaped = language.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       const match = source.match(
         new RegExp(
-          `^###\\s+${escaped}\\s*$([\\s\\S]*?)(?=^###\\s+|^##\\s+\\[|$)`,
+          `^###\s+${escaped}\s*$([\s\\S]*?)(?=^###\s+|^##\s+\\[|$)`,
           'im'
         )
       )
       if (match) {
         return match[1]
           .trim()
-          .replace(/^####\\s+/gm, '')
-          .replace(/^`{3}[^\\n]*\\n/gm, '')
-          .replace(/^`{3}\\s*$/gm, '')
-          .replace(/^\\s*-\\s+/gm, '• ')
+          .replace(/^####\s+/gm, '')
+          .replace(/^`{3}[^\n]*\n/gm, '')
+          .replace(/^`{3}\s*$/gm, '')
+          .replace(/^\s*-\s+/gm, '• ')
           .replace(/`([^`]+)`/g, '$1')
       }
     }
@@ -135,7 +135,7 @@ export function useUpdater({ api, showMessage, openConfirm }) {
             title: t('update.availableTitle'),
             message:
               t('update.availableText', { version: data.latest }) +
-              (notes ? `\\n\\n${t('update.releaseNotesHeading')}\\n${notes}` : ''),
+              (notes ? `\n\n${t('update.releaseNotesHeading')}\n${notes}` : ''),
             confirmText: t('update.updateNow'),
             cancelText: t('update.postpone'),
             type: 'primary',
