@@ -60,14 +60,10 @@ const changelogSections = computed(() => {
   let localized = ''
 
   for (const language of languages) {
-    const escaped = language.replace(/[.*+?^${}()|[\]\\]/g, '\\const notifDescParts = computed(() =>
-  splitOn('settings.notificationsDesc', 'botfather')
-)
-')
     const match = body.match(
       new RegExp(
         '^###\\s+' +
-          escaped +
+          language +
           '\\s*$([\\s\\S]*?)(?=^###\\s+|^##\\s+\\[|$)',
         'im'
       )
@@ -87,24 +83,27 @@ const changelogSections = computed(() => {
 
   const flushCode = () => {
     if (codeLines.length && current) {
-      current.items.push({ type: 'code', text: codeLines.join('\\n') })
+      current.items.push({ type: 'code', text: codeLines.join('\n') })
     }
     codeLines = []
   }
 
-  for (const rawLine of localized.split(/\\r?\\n/)) {
+  const removeInlineCode = (value) =>
+    value.replace(/\x60([^\x60]+)\x60/g, '$1')
+
+  for (const rawLine of localized.split(/\r?\n/)) {
     const line = rawLine.trim()
-    if (line.startsWith('```')) {
+    if (line.startsWith(String.fromCharCode(96).repeat(3))) {
       if (inCode) flushCode()
       inCode = !inCode
       continue
     }
     if (inCode) {
-      codeLines.push(rawLine.replace(/^\\s{0,4}/, ''))
+      codeLines.push(rawLine.replace(/^\s{0,4}/, ''))
       continue
     }
 
-    const heading = line.match(/^####\\s+(.+)$/)
+    const heading = line.match(/^####\s+(.+)$/)
     if (heading) {
       current = { title: heading[1], items: [] }
       sections.push(current)
@@ -112,16 +111,16 @@ const changelogSections = computed(() => {
     }
     if (!current || !line) continue
 
-    const bullet = line.match(/^[-*]\\s+(.+)$/)
+    const bullet = line.match(/^[-*]\s+(.+)$/)
     if (bullet) {
       current.items.push({
         type: 'bullet',
-        text: bullet[1].replace(/`([^`]+)`/g, '$1')
+        text: removeInlineCode(bullet[1])
       })
     } else {
       current.items.push({
         type: 'text',
-        text: line.replace(/`([^`]+)`/g, '$1')
+        text: removeInlineCode(line)
       })
     }
   }
