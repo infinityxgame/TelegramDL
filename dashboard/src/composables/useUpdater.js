@@ -55,6 +55,8 @@ export function useUpdater({ api, showMessage, openConfirm }) {
         .replace(/^(\s*)-\s+/gm, '$1○ ')
         .replace(/\x60([^\x60]+)\x60/g, '$1')
         .replace(/\*\*([^*]+)\*\*/g, '$1')
+        // Normaliza los saltos de línea para evitar espacios verticales excesivos.
+        .replace(/\n{3,}/g, '\n\n')
     }
     return lines.join('\n').trim()
   }
