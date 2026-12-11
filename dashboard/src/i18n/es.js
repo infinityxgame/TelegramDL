@@ -58,6 +58,8 @@ export default {
   },
 
   update: {
+    whatsNewTitle: 'Novedades de TelegramDL {version}',
+    releaseNotesHeading: 'Novedades de esta versión',
     forcedTitle: 'Actualización Obligatoria',
     forcedText:
       'Hay una nueva versión disponible ({version}). Es necesario actualizar para continuar.',
@@ -402,6 +404,10 @@ export default {
     title: 'Configuración General',
     saving: 'Guardando…',
     autosaved: 'Auto-guardado',
+    changelogTitle: 'Novedades',
+    changelogSub: 'Cambios de la versión publicada, en el idioma seleccionado',
+    changelogVersion: 'Versión {version}',
+    changelogUnavailable: 'No se pudieron cargar las novedades. Comprueba tu conexión e inténtalo de nuevo.',
     downloadsTitle: 'Configuración de descarga',
     downloadsSub: 'Simultáneas, partes, velocidad, espacio reservado y carpeta',
     concurrent: 'Descargas simultáneas',
