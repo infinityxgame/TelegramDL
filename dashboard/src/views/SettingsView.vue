@@ -59,19 +59,24 @@ const changelogSections = computed(() => {
     locale.value === 'en' ? ['English', 'Español'] : ['Español', 'English']
   let localized = ''
 
+  const lines = body.split(/\r?\n/)
   for (const language of languages) {
-    const match = body.match(
-      new RegExp(
-        '^###\\s+' +
-          language +
-          '\\s*$([\\s\\S]*?)(?=^###\\s+|^##\\s+\\[|$)',
-        'im'
-      )
+    const heading = '### ' + language
+    const start = lines.findIndex(
+      (line) => line.trim().toLowerCase() === heading.toLowerCase()
     )
-    if (match) {
-      localized = match[1].trim()
-      break
+    if (start < 0) continue
+
+    let end = start + 1
+    while (
+      end < lines.length &&
+      !/^###\s+/.test(lines[end]) &&
+      !/^##\s+\[/.test(lines[end])
+    ) {
+      end++
     }
+    localized = lines.slice(start + 1, end).join('\n').trim()
+    break
   }
 
   if (!localized) localized = body.trim()
