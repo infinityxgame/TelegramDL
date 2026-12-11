@@ -51,6 +51,33 @@ const notifDescParts = computed(() =>
 // Selecciona solo el bloque del idioma activo del cuerpo publicado en GitHub.
 // El fallback mantiene las notas disponibles aunque una versión no incluya
 // accidentalmente una de las dos traducciones.
+const props = defineProps({
+  releaseNotes: {
+    type: Object,
+    default: null
+  },
+  settings: {
+    type: Object,
+    required: true
+  },
+  saving: {
+    type: Boolean,
+    default: false
+  },
+  themeMap: {
+    type: Object,
+    required: true
+  },
+  apiToken: {
+    type: String,
+    default: ''
+  },
+  notify: {
+    type: Function,
+    default: () => {}
+  }
+})
+
 const changelogSections = computed(() => {
   const body = String(props.releaseNotes?.body || '')
   if (!body) return []
@@ -134,33 +161,6 @@ const changelogSections = computed(() => {
 
   if (inCode) flushCode()
   return sections
-})
-
-const props = defineProps({
-  releaseNotes: {
-    type: Object,
-    default: null
-  },
-  settings: {
-    type: Object,
-    required: true
-  },
-  saving: {
-    type: Boolean,
-    default: false
-  },
-  themeMap: {
-    type: Object,
-    required: true
-  },
-  apiToken: {
-    type: String,
-    default: ''
-  },
-  notify: {
-    type: Function,
-    default: () => {}
-  }
 })
 
 const emit = defineEmits([
