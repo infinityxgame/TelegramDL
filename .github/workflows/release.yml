@@ -331,6 +331,11 @@ jobs:
       contents: write
       actions: write
     steps:
+      # Este job corre en un runner independiente: necesita el checkout
+      # para poder leer CHANGELOG.md al preparar las notas de la release.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
