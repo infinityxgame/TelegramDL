@@ -867,6 +867,7 @@ const openFolder = async (item) => {
 const {
   version,
   updateInfo,
+  releaseNotes,
   isUpdating,
   isUpdateForced,
   updateProgress,
@@ -1821,6 +1822,7 @@ onUnmounted(() => {
 
           <SettingsView
             v-show="activeView === 'settings'"
+            :release-notes="releaseNotes"
             :settings="settings"
             :saving="saving"
             :themeMap="themeMap"
