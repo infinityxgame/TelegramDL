@@ -4364,21 +4364,41 @@ func (s *Server) handleCheckUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if rel != nil && asset != nil {
+	if rel != nil {
+		if asset != nil {
+			s.mu.Lock()
+			s.latestRel = rel
+			s.mu.Unlock()
+			s.jsonResponse(w, http.StatusOK, map[string]any{
+				"update_available": true,
+				"latest":           rel.TagName,
+				"version":          rel.TagName,
+				"current":          config.AppVersion,
+				"size_bytes":       asset.Size,
+				"changelog":        rel.Body,
+			})
+			return
+		}
+
+		// Mantener las notas visibles aunque esta instalación ya esté al día.
+		// Nunca conservar un asset anterior: el endpoint de instalación no debe
+		// reutilizar una actualización obsoleta.
 		s.mu.Lock()
-		s.latestRel = rel
+		s.latestRel = nil
 		s.mu.Unlock()
 		s.jsonResponse(w, http.StatusOK, map[string]any{
-			"update_available": true,
+			"update_available": false,
 			"latest":           rel.TagName,
-			"version":          rel.TagName,
 			"current":          config.AppVersion,
-			"size_bytes":       asset.Size,
+			"size_bytes":       0,
 			"changelog":        rel.Body,
 		})
 		return
 	}
 
+	s.mu.Lock()
+	s.latestRel = nil
+	s.mu.Unlock()
 	s.jsonResponse(w, http.StatusOK, map[string]any{
 		"update_available": false,
 		"latest":           nil,
