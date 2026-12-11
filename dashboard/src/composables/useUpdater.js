@@ -23,31 +23,39 @@ export function useUpdater({ api, showMessage, openConfirm }) {
   // El cuerpo del Release contiene las dos traducciones. Solo se extrae el
   // bloque del idioma activo; si falta, se usa el otro como respaldo.
   const localizedNotes = (body) => {
-    const source = String(body || '')
+    const lines = String(body || '').split(/\r?\n/)
     const languages =
       locale.value === 'en'
         ? ['English', 'Español']
         : ['Español', 'English']
 
     for (const language of languages) {
-      const escaped = language.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      const match = source.match(
-        new RegExp(
-          '^###\\s+' + escaped + '\\s*$([\\s\\S]*?)(?=^###\\s+|^##\\s+\\[|$)',
-          'im'
-        )
+      const heading = '### ' + language
+      const start = lines.findIndex(
+        (line) => line.trim().toLowerCase() === heading.toLowerCase()
       )
-      if (match) {
-        return match[1]
-          .trim()
-          .replace(/^####\s+/gm, '')
-          .replace(/^\s*`{3}[^\n]*\n/gm, '')
-          .replace(/^\s*`{3}\s*$/gm, '')
-          .replace(/^\s*-\s+/gm, '• ')
-          .replace(/`([^`]+)`/g, '$1')
+      if (start < 0) continue
+
+      let end = start + 1
+      while (
+        end < lines.length &&
+        !/^###\s+/.test(lines[end]) &&
+        !/^##\s+\[/.test(lines[end])
+      ) {
+        end++
       }
+
+      return lines
+        .slice(start + 1, end)
+        .join('\n')
+        .trim()
+        .replace(/^####\s+/gm, '')
+        .replace(/^\s*\x60{3}[^\n]*\n/gm, '')
+        .replace(/^\s*\x60{3}\s*$/gm, '')
+        .replace(/^\s*-\s+/gm, '• ')
+        .replace(/\x60([^\x60]+)\x60/g, '$1')
     }
-    return source.trim()
+    return lines.join('\n').trim()
   }
 
   const showInstalledChangelogOnce = (data) => {
