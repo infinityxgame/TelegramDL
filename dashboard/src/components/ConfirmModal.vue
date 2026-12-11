@@ -16,6 +16,17 @@ const props = defineProps({
 
 // Las etiquetas por defecto van traducidas y reaccionan al idioma; quien abre
 // el modal casi siempre pasa ya sus textos.
+const messageLines = computed(() =>
+  String(props.message || '')
+    .split('\\n')
+    .map((line, index) => ({
+      id: index,
+      text: line.replace(/^\\s*○\\s*/, ''),
+      isBullet: /^\\s*○\\s+/.test(line),
+      isEmpty: !line.trim()
+    }))
+)
+
 const confirmLabel = computed(() => props.confirmText || t('common.confirm'))
 const cancelLabel = computed(() =>
   props.cancelText === undefined ? t('common.cancel') : props.cancelText
@@ -40,7 +51,17 @@ const emit = defineEmits(['confirm', 'cancel'])
             </button>
           </div>
           <div class="modal-body">
-            <p>{{ message }}</p>
+            <div class="modal-message">
+              <div
+                v-for="line in messageLines"
+                :key="line.id"
+                class="modal-message-line"
+                :class="{ bullet: line.isBullet, empty: line.isEmpty }"
+              >
+                <span v-if="line.isBullet" class="modal-message-bullet">○</span>
+                <span v-if="!line.isEmpty" class="modal-message-text">{{ line.text }}</span>
+              </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button
@@ -169,10 +190,34 @@ const emit = defineEmits(['confirm', 'cancel'])
   overflow-y: auto;
 }
 
-.modal-body p {
+.modal-message {
   margin: 0;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.modal-message-line {
+  min-height: 1.6em;
+  white-space: pre-wrap;
+}
+
+.modal-message-line.empty {
+  min-height: 0.8em;
+}
+
+.modal-message-line.bullet {
+  display: grid;
+  grid-template-columns: 1.1em minmax(0, 1fr);
+  column-gap: 0.35em;
+  white-space: normal;
+}
+
+.modal-message-bullet {
+  grid-column: 1;
+}
+
+.modal-message-text {
+  grid-column: 2;
+  min-width: 0;
 }
 
 .modal-footer {
