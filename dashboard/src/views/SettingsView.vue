@@ -94,7 +94,9 @@ const changelogSections = computed(() => {
   }
 
   const removeInlineCode = (value) =>
-    value.replace(/\x60([^\x60]+)\x60/g, '$1')
+    value
+      .replace(/\x60([^\x60]+)\x60/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
 
   for (const rawLine of localized.split(/\r?\n/)) {
     const line = rawLine.trim()
