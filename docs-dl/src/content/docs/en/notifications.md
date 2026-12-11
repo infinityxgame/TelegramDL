@@ -30,6 +30,7 @@ There are **three independent notification channels**:
 | :--- | :--- |
 | `/start` or `/help` | Displays the welcome message and initial usage instructions. |
 | `/status` | Displays live download progress and status. Updates every 5s for 60s and auto-deletes. |
+| `/speed` | Shows the global speed limit; accepts `/speed 250KB`, `/speed 10MB`, `/speed 1GB`, and `/speed 0` to remove the limit. |
 | `/history` | Opens the paginated history of finished downloads, with buttons to view details, retry, or delete each entry. |
 | `/skip` | Skips the current download; if none is active, discards the first queued one. |
 | `/pause` | Pauses the entire active queue. If there are no active downloads but some paused ones, it resumes them. |
@@ -42,6 +43,7 @@ There are **three independent notification channels**:
   - **Retry**: Queues the download again.
   - **Delete**: For a completed download, removes the history record **without deleting the file**; for a failed or cancelled download, it also removes partial remnants.
   - **Back**: Returns to the history page.
+- **`/speed`** changes the same global TelegramDL speed limit shown in the status bar and Settings. It accepts B, KB, MB, and GB (case-insensitive); `/speed 0` removes the limit. The change is saved in SQLite and reflected immediately in the interface.
 - **`/skip`**, **`/pause`**, and **`/cancel`** act on the global queue, not only on downloads started from the bot.
 
 ### How to configure
