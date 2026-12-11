@@ -354,10 +354,32 @@ jobs:
           sha256sum * > checksums.txt
           cat checksums.txt
 
+      # Extrae del CHANGELOG.md únicamente la versión asociada al tag.
+      # El Release conserva ambas traducciones; TelegramDL elige el idioma
+      # correspondiente a la configuración local del usuario.
+      - name: Prepare bilingual release notes
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v version="$VERSION" '
+            $0 ~ "^## \\[" version "\\]" { found=1; print; next }
+            found && /^## \\[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release_notes.md
+
+          if [ ! -s release_notes.md ]; then
+            echo "No CHANGELOG.md entry found for version $VERSION"
+            exit 1
+          fi
+
+          cat release_notes.md
+
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
         with:
           files: release_assets/*
+          body_path: release_notes.md
+          generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
