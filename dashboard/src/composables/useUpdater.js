@@ -49,10 +49,10 @@ export function useUpdater({ api, showMessage, openConfirm }) {
         .slice(start + 1, end)
         .join('\n')
         .trim()
-        .replace(/^####\s+(.+)$/gm, '\n▸ $1')
+        .replace(/^####\s+(.+)$/gm, '\n\n$1\n')
         .replace(/^\s*\x60{3}[^\n]*\n/gm, '')
         .replace(/^\s*\x60{3}\s*$/gm, '')
-        .replace(/^(\s*)-\s+/gm, '$1• ')
+        .replace(/^(\s*)-\s+/gm, '$1○ ')
         .replace(/\x60([^\x60]+)\x60/g, '$1')
         .replace(/\*\*([^*]+)\*\*/g, '$1')
     }
