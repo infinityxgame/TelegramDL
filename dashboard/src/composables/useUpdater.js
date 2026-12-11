@@ -41,8 +41,8 @@ export function useUpdater({ api, showMessage, openConfirm }) {
         return match[1]
           .trim()
           .replace(/^####\s+/gm, '')
-          .replace(/^`{3}[^\n]*\n/gm, '')
-          .replace(/^`{3}\s*$/gm, '')
+          .replace(/^\s*`{3}[^\n]*\n/gm, '')
+          .replace(/^\s*`{3}\s*$/gm, '')
           .replace(/^\s*-\s+/gm, '• ')
           .replace(/`([^`]+)`/g, '$1')
       }
