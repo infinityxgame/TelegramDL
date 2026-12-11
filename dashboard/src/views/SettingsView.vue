@@ -23,6 +23,7 @@ import {
   Loader2,
   Plus,
   Info,
+  ScrollText,
   Share2,
   Save,
   X
@@ -47,7 +48,93 @@ const notifDescParts = computed(() =>
   splitOn('settings.notificationsDesc', 'botfather')
 )
 
+// Selecciona solo el bloque del idioma activo del cuerpo publicado en GitHub.
+// El fallback mantiene las notas disponibles aunque una versión no incluya
+// accidentalmente una de las dos traducciones.
+const changelogSections = computed(() => {
+  const body = String(props.releaseNotes?.body || '')
+  if (!body) return []
+
+  const languages =
+    locale.value === 'en' ? ['English', 'Español'] : ['Español', 'English']
+  let localized = ''
+
+  for (const language of languages) {
+    const escaped = language.replace(/[.*+?^${}()|[\]\\]/g, '\\const notifDescParts = computed(() =>
+  splitOn('settings.notificationsDesc', 'botfather')
+)
+')
+    const match = body.match(
+      new RegExp(
+        '^###\\s+' +
+          escaped +
+          '\\s*$([\\s\\S]*?)(?=^###\\s+|^##\\s+\\[|$)',
+        'im'
+      )
+    )
+    if (match) {
+      localized = match[1].trim()
+      break
+    }
+  }
+
+  if (!localized) localized = body.trim()
+
+  const sections = []
+  let current = null
+  let inCode = false
+  let codeLines = []
+
+  const flushCode = () => {
+    if (codeLines.length && current) {
+      current.items.push({ type: 'code', text: codeLines.join('\\n') })
+    }
+    codeLines = []
+  }
+
+  for (const rawLine of localized.split(/\\r?\\n/)) {
+    const line = rawLine.trim()
+    if (line.startsWith('```')) {
+      if (inCode) flushCode()
+      inCode = !inCode
+      continue
+    }
+    if (inCode) {
+      codeLines.push(rawLine.replace(/^\\s{0,4}/, ''))
+      continue
+    }
+
+    const heading = line.match(/^####\\s+(.+)$/)
+    if (heading) {
+      current = { title: heading[1], items: [] }
+      sections.push(current)
+      continue
+    }
+    if (!current || !line) continue
+
+    const bullet = line.match(/^[-*]\\s+(.+)$/)
+    if (bullet) {
+      current.items.push({
+        type: 'bullet',
+        text: bullet[1].replace(/`([^`]+)`/g, '$1')
+      })
+    } else {
+      current.items.push({
+        type: 'text',
+        text: line.replace(/`([^`]+)`/g, '$1')
+      })
+    }
+  }
+
+  if (inCode) flushCode()
+  return sections
+})
+
 const props = defineProps({
+  releaseNotes: {
+    type: Object,
+    default: null
+  },
   settings: {
     type: Object,
     required: true
@@ -987,6 +1074,43 @@ const sendTestNotification = async () => {
         </div>
 
         <div class="settings-accordion">
+          <AppAccordion
+            :title="t('settings.changelogTitle')"
+            :description="t('settings.changelogSub')"
+            :model-value="openSection === 'changelog'"
+            @update:model-value="openSection = $event ? 'changelog' : ''"
+          >
+            <template #icon>
+              <ScrollText :size="15" />
+            </template>
+
+            <div v-if="changelogSections.length" class="changelog-content">
+              <div class="changelog-version">
+                {{ t('settings.changelogVersion', { version: props.releaseNotes?.version || '' }) }}
+              </div>
+              <section
+                v-for="(section, sectionIndex) in changelogSections"
+                :key="sectionIndex"
+                class="changelog-section"
+              >
+                <h4>{{ section.title }}</h4>
+                <div
+                  v-for="(item, itemIndex) in section.items"
+                  :key="itemIndex"
+                >
+                  <ul v-if="item.type === 'bullet'">
+                    <li>{{ item.text }}</li>
+                  </ul>
+                  <pre v-else-if="item.type === 'code'">{{ item.text }}</pre>
+                  <p v-else>{{ item.text }}</p>
+                </div>
+              </section>
+            </div>
+            <p v-else class="changelog-empty">
+              {{ t('settings.changelogUnavailable') }}
+            </p>
+          </AppAccordion>
+
           <AppAccordion
             :title="t('settings.downloadsTitle')"
             :description="t('settings.downloadsSub')"
@@ -2816,6 +2940,66 @@ const sendTestNotification = async () => {
 .share-btn:hover {
   border-color: var(--user-primary, #3b82f6) !important;
   background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.changelog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.changelog-version {
+  color: var(--user-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.changelog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.changelog-section h4 {
+  margin: 0;
+  color: var(--user-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.changelog-section ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--user-text-dim);
+  line-height: 1.6;
+}
+
+.changelog-section li {
+  padding-left: 3px;
+}
+
+.changelog-section p {
+  margin: 0;
+  color: var(--user-text-dim);
+  line-height: 1.6;
+}
+
+.changelog-section pre {
+  margin: 4px 0 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--user-border);
+  border-radius: 9px;
+  background: var(--user-bg-base);
+  color: var(--user-text);
+  font: 12px/1.6 'Cascadia Code', 'Consolas', monospace;
+}
+
+.changelog-empty {
+  margin: 0;
+  color: var(--user-text-dim);
+  font-size: 0.88rem;
 }
 
 .proxy-share-notice {
