@@ -49,14 +49,16 @@ export function useUpdater({ api, showMessage, openConfirm }) {
         .slice(start + 1, end)
         .join('\n')
         .trim()
-        .replace(/^####\s+(.+)$/gm, '\n$1\n')
+        // El título de cada sección queda seguido inmediatamente por su contenido.
+        .replace(/^####\s+(.+)\r?\n(?:[ \t]*\r?\n)?/gm, '$1\n')
         .replace(/^\s*\x60{3}[^\n]*\n/gm, '')
         .replace(/^\s*\x60{3}\s*$/gm, '')
         .replace(/^(\s*)-\s+/gm, '$1○ ')
         .replace(/\x60([^\x60]+)\x60/g, '$1')
         .replace(/\*\*([^*]+)\*\*/g, '$1')
-        // Mantiene una sola línea en blanco entre secciones.
+        // Conserva una sola línea en blanco entre Novedades y Mejoras.
         .replace(/\n{3,}/g, '\n\n')
+        .trim()
     }
     return lines.join('\n').trim()
   }
