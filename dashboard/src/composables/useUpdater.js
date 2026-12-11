@@ -54,6 +54,7 @@ export function useUpdater({ api, showMessage, openConfirm }) {
         .replace(/^\s*\x60{3}\s*$/gm, '')
         .replace(/^\s*-\s+/gm, '• ')
         .replace(/\x60([^\x60]+)\x60/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
     }
     return lines.join('\n').trim()
   }
