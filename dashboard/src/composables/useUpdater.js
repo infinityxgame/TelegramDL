@@ -33,7 +33,7 @@ export function useUpdater({ api, showMessage, openConfirm }) {
       const escaped = language.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       const match = source.match(
         new RegExp(
-          '^###\\\\s+' + escaped + '\\\\s*$([\\\\s\\\\S]*?)(?=^###\\\\s+|^##\\\\s+\\\\[|$)',
+          '^###\\s+' + escaped + '\\s*$([\\s\\S]*?)(?=^###\\s+|^##\\s+\\[|$)',
           'im'
         )
       )
