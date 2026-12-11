@@ -2178,7 +2178,9 @@ onUnmounted(() => {
   border: 1px solid var(--user-border);
   border-radius: 24px;
   padding: 40px;
-  max-width: 400px;
+  width: min(560px, 100%);
+  max-width: 560px;
+  box-sizing: border-box;
   text-align: center;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
