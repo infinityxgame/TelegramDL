@@ -60,17 +60,19 @@ export function useUpdater({ api, showMessage, openConfirm }) {
   }
 
   const showInstalledChangelogOnce = (data) => {
+    const latestVersion = String(data.latest || '').replace(/^v/i, '')
+    const currentVersion = String(data.current || '').replace(/^v/i, '')
     if (
       data.update_available ||
-      !data.latest ||
-      data.latest !== data.current ||
+      !latestVersion ||
+      latestVersion !== currentVersion ||
       !data.changelog ||
-      promptedChangelogVersion === data.current
+      promptedChangelogVersion === currentVersion
     ) {
       return
     }
 
-    const storageKey = `tgdl_changelog_seen_${data.current}`
+    const storageKey = `tgdl_changelog_seen_${currentVersion}`
     try {
       if (localStorage.getItem(storageKey) === '1') return
       localStorage.setItem(storageKey, '1')
@@ -79,7 +81,7 @@ export function useUpdater({ api, showMessage, openConfirm }) {
       // local no está disponible durante esta sesión.
     }
 
-    promptedChangelogVersion = data.current
+    promptedChangelogVersion = currentVersion
     openConfirm({
       title: t('update.whatsNewTitle', { version: data.current }),
       message: localizedNotes(data.changelog),
