@@ -965,8 +965,8 @@ func (s *Server) Start(port int) error {
 	// Comprobación de actualización inmediata al iniciar
 	go func() {
 		time.Sleep(1 * time.Second)
-		rel, _, err := s.updater.CheckForUpdate()
-		if err == nil && rel != nil {
+		rel, asset, err := s.updater.CheckForUpdate()
+		if err == nil && rel != nil && asset != nil {
 			s.mu.Lock()
 			s.latestRel = rel
 			s.mu.Unlock()
@@ -4421,10 +4421,11 @@ func (s *Server) handleInstallUpdate(w http.ResponseWriter, r *http.Request) {
 	rel := s.latestRel
 	s.mu.RUnlock()
 
+	var asset *updater.ReleaseAsset
 	var err error
 	if rel == nil {
-		rel, _, err = s.updater.CheckForUpdate()
-		if err != nil || rel == nil {
+		rel, asset, err = s.updater.CheckForUpdate()
+		if err != nil || rel == nil || asset == nil {
 			s.errorResponse(w, http.StatusBadRequest, i18n.T("server.noUpdatesAvailable"))
 			return
 		}
