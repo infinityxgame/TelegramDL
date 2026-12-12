@@ -2174,6 +2174,7 @@ const sendTestNotification = async () => {
                   href="https://github.com/infinityxgame/TelegramDL"
                   target="_blank"
                   rel="noopener noreferrer"
+                  @click="openExternal('https://github.com/infinityxgame/TelegramDL', $event)"
                 >github.com/infinityxgame/TelegramDL</a>
               </div>
               <p class="about-description">{{ t('settings.aboutDescription') }}</p>
