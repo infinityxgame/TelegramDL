@@ -1831,6 +1831,7 @@ onUnmounted(() => {
           <SettingsView
             v-show="activeView === 'settings'"
             :release-notes="releaseNotes"
+            :version="version"
             :settings="settings"
             :saving="saving"
             :themeMap="themeMap"
