@@ -56,6 +56,10 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  version: {
+    type: String,
+    default: ''
+  },
   settings: {
     type: Object,
     required: true
@@ -1080,42 +1084,7 @@ const sendTestNotification = async () => {
         </div>
 
         <div class="settings-accordion">
-          <AppAccordion
-            :title="t('settings.changelogTitle')"
-            :description="t('settings.changelogSub')"
-            :model-value="openSection === 'changelog'"
-            @update:model-value="openSection = $event ? 'changelog' : ''"
-          >
-            <template #icon>
-              <ScrollText :size="15" />
-            </template>
 
-            <div v-if="changelogSections.length" class="changelog-content">
-              <div class="changelog-version">
-                {{ t('settings.changelogVersion', { version: props.releaseNotes?.version || '' }) }}
-              </div>
-              <section
-                v-for="(section, sectionIndex) in changelogSections"
-                :key="sectionIndex"
-                class="changelog-section"
-              >
-                <h4>{{ section.title }}</h4>
-                <div
-                  v-for="(item, itemIndex) in section.items"
-                  :key="itemIndex"
-                >
-                  <ul v-if="item.type === 'bullet'">
-                    <li>{{ item.text }}</li>
-                  </ul>
-                  <pre v-else-if="item.type === 'code'">{{ item.text }}</pre>
-                  <p v-else>{{ item.text }}</p>
-                </div>
-              </section>
-            </div>
-            <p v-else class="changelog-empty">
-              {{ t('settings.changelogUnavailable') }}
-            </p>
-          </AppAccordion>
 
           <AppAccordion
             :title="t('settings.downloadsTitle')"
@@ -2180,6 +2149,73 @@ const sendTestNotification = async () => {
               </div>
             </div>
           </AppAccordion>
+          <AppAccordion
+            :title="t('settings.aboutTitle')"
+            :description="t('settings.aboutSub')"
+            :model-value="openSection === 'about'"
+            @update:model-value="openSection = $event ? 'about' : ''"
+          >
+            <template #icon>
+              <Info :size="15" />
+            </template>
+
+            <div class="about-content">
+              <div class="about-row">
+                <span>{{ t('settings.aboutApp') }}</span>
+                <strong>TelegramDL <span class="about-version">v{{ props.version || '—' }}</span></strong>
+              </div>
+              <div class="about-row">
+                <span>{{ t('settings.aboutDeveloper') }}</span>
+                <strong>InfinityxGame</strong>
+              </div>
+              <div class="about-row">
+                <span>{{ t('settings.aboutRepository') }}</span>
+                <a
+                  href="https://github.com/infinityxgame/TelegramDL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >github.com/infinityxgame/TelegramDL</a>
+              </div>
+              <p class="about-description">{{ t('settings.aboutDescription') }}</p>
+            </div>
+          </AppAccordion>
+
+          <AppAccordion
+            :title="t('settings.changelogTitle')"
+            :description="t('settings.changelogSub')"
+            :model-value="openSection === 'changelog'"
+            @update:model-value="openSection = $event ? 'changelog' : ''"
+          >
+            <template #icon>
+              <ScrollText :size="15" />
+            </template>
+
+            <div v-if="changelogSections.length" class="changelog-content">
+              <div class="changelog-version">
+                {{ t('settings.changelogVersion', { version: props.releaseNotes?.version || '' }) }}
+              </div>
+              <section
+                v-for="(section, sectionIndex) in changelogSections"
+                :key="sectionIndex"
+                class="changelog-section"
+              >
+                <h4>{{ section.title }}</h4>
+                <div
+                  v-for="(item, itemIndex) in section.items"
+                  :key="itemIndex"
+                >
+                  <ul v-if="item.type === 'bullet'">
+                    <li>{{ item.text }}</li>
+                  </ul>
+                  <pre v-else-if="item.type === 'code'">{{ item.text }}</pre>
+                  <p v-else>{{ item.text }}</p>
+                </div>
+              </section>
+            </div>
+            <p v-else class="changelog-empty">
+              {{ t('settings.changelogUnavailable') }}
+            </p>
+          </AppAccordion>
         </div>
       </aside>
     </div>
@@ -2946,6 +2982,67 @@ const sendTestNotification = async () => {
 .share-btn:hover {
   border-color: var(--user-primary, #3b82f6) !important;
   background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.about-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.about-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--user-border);
+  font-size: 0.88rem;
+}
+
+.about-row > span {
+  color: var(--user-text-dim);
+}
+
+.about-row strong {
+  color: var(--user-text);
+  text-align: right;
+}
+
+.about-version {
+  color: var(--user-primary);
+  margin-left: 4px;
+}
+
+.about-row a {
+  color: var(--user-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.about-row a:hover {
+  text-decoration: underline;
+}
+
+.about-description {
+  margin: 2px 0 0;
+  color: var(--user-text-dim);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 520px) {
+  .about-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .about-row strong,
+  .about-row a {
+    text-align: left;
+  }
 }
 
 .changelog-content {
