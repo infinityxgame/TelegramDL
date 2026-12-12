@@ -43,7 +43,7 @@ Existen **tres canales independientes de notificación**:
   - **Reintentar**: vuelve a encolar la descarga.
   - **Eliminar**: si la descarga estaba completada, quita el registro del historial **sin borrar el archivo**; si estaba fallida o cancelada, elimina también los restos parciales.
   - **Atrás**: regresa a la página del historial.
-- **`/speed`** modifica el mismo límite global de velocidad de TelegramDL que aparece en la barra de estado y en Ajustes. Acepta las unidades B, KB, MB y GB (sin distinguir mayúsculas/minúsculas); `/speed 0` elimina el límite. El cambio se guarda en SQLite y se refleja inmediatamente en la interfaz.
+- **`/speed`** consulta o modifica el límite global de velocidad de descarga. Sin argumentos muestra el límite actual. Para cambiarlo, envía un único valor con unidad, por ejemplo `/speed 250KB`, `/speed 10MB`, `/speed 1GB` o `/speed 512B`. Admite valores decimales (por ejemplo, `/speed 1.5MB`) y unidades `B`, `KB`, `MB` y `GB`, sin distinguir mayúsculas/minúsculas. Usa `/speed 0` para quitar el límite y volver a descargas ilimitadas. El cambio se guarda en la configuración local y se aplica inmediatamente al motor de descargas y al panel; si no se puede guardar, se conserva el límite anterior.
 - **`/skip`**, **`/pause`** y **`/cancel`** actúan sobre la cola global, no solo sobre las descargas iniciadas desde el bot.
 
 ### ¿Cómo se configura?
