@@ -80,6 +80,13 @@ export default defineConfig({
 					link: '/settings',
 				},
 				{
+					label: 'Comandos del Bot',
+					translations: {
+						en: 'Bot Commands',
+					},
+					link: '/bot-commands',
+				},
+				{
 					label: 'Notificaciones',
 					translations: {
 						en: 'Notifications',
