@@ -2178,43 +2178,31 @@ const sendTestNotification = async () => {
               </div>
               <p class="about-description">{{ t('settings.aboutDescription') }}</p>
             </div>
-          </AppAccordion>
 
-          <AppAccordion
-            :title="t('settings.changelogTitle')"
-            :description="t('settings.changelogSub')"
-            :model-value="openSection === 'changelog'"
-            @update:model-value="openSection = $event ? 'changelog' : ''"
-          >
-            <template #icon>
-              <ScrollText :size="15" />
-            </template>
-
-            <div v-if="changelogSections.length" class="changelog-content">
-              <div class="changelog-version">
-                {{ t('settings.changelogVersion', { version: props.releaseNotes?.version || '' }) }}
-              </div>
-              <section
-                v-for="(section, sectionIndex) in changelogSections"
-                :key="sectionIndex"
-                class="changelog-section"
-              >
-                <h4>{{ section.title }}</h4>
-                <div
-                  v-for="(item, itemIndex) in section.items"
-                  :key="itemIndex"
-                >
-                  <ul v-if="item.type === 'bullet'">
-                    <li>{{ item.text }}</li>
-                  </ul>
-                  <pre v-else-if="item.type === 'code'">{{ item.text }}</pre>
-                  <p v-else>{{ item.text }}</p>
+            <div class="about-changelog">
+              <h4>{{ t('settings.changelogTitle') }}</h4>
+              <p class="about-changelog-description">{{ t('settings.changelogSub') }}</p>
+              <div v-if="changelogSections.length" class="changelog-content">
+                <div class="changelog-version">
+                  {{ t('settings.changelogVersion', { version: props.releaseNotes?.version || '' }) }}
                 </div>
-              </section>
+                <section
+                  v-for="(section, sectionIndex) in changelogSections"
+                  :key="sectionIndex"
+                  class="changelog-section"
+                >
+                  <h4>{{ section.title }}</h4>
+                  <div v-for="(item, itemIndex) in section.items" :key="itemIndex">
+                    <ul v-if="item.type === 'bullet'"><li>{{ item.text }}</li></ul>
+                    <pre v-else-if="item.type === 'code'">{{ item.text }}</pre>
+                    <p v-else>{{ item.text }}</p>
+                  </div>
+                </section>
+              </div>
+              <p v-else class="changelog-empty">
+                {{ t('settings.changelogUnavailable') }}
+              </p>
             </div>
-            <p v-else class="changelog-empty">
-              {{ t('settings.changelogUnavailable') }}
-            </p>
           </AppAccordion>
         </div>
       </aside>
@@ -3043,6 +3031,28 @@ const sendTestNotification = async () => {
   .about-row a {
     text-align: left;
   }
+}
+
+.about-changelog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--user-border);
+}
+
+.about-changelog > h4 {
+  margin: 0;
+  color: var(--user-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.about-changelog-description {
+  margin: 0;
+  color: var(--user-text-dim);
+  font-size: 0.84rem;
 }
 
 .changelog-content {
