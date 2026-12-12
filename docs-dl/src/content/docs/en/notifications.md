@@ -43,7 +43,7 @@ There are **three independent notification channels**:
   - **Retry**: Queues the download again.
   - **Delete**: For a completed download, removes the history record **without deleting the file**; for a failed or cancelled download, it also removes partial remnants.
   - **Back**: Returns to the history page.
-- **`/speed`** changes the same global TelegramDL speed limit shown in the status bar and Settings. It accepts B, KB, MB, and GB (case-insensitive); `/speed 0` removes the limit. The change is saved in SQLite and reflected immediately in the interface.
+- **`/speed`** checks or changes the global download speed limit. With no argument, it displays the current limit. To change it, send one value with its unit, for example `/speed 250KB`, `/speed 10MB`, `/speed 1GB`, or `/speed 512B`. Decimal values are supported (for example, `/speed 1.5MB`), as are the `B`, `KB`, `MB`, and `GB` units, case-insensitively. Use `/speed 0` to remove the limit and restore unlimited downloads. The change is saved to the local configuration and applied immediately to the download engine and panel; if it cannot be saved, the previous limit remains active.
 - **`/skip`**, **`/pause`**, and **`/cancel`** act on the global queue, not only on downloads started from the bot.
 
 ### How to configure
