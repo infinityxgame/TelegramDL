@@ -1020,3 +1020,14 @@ body:has(.download-page-container) .content-panel::before {
 
 
 
+
+
+/* Release notes section icons: keep SVGs inline and aligned with heading text. */
+.release-section-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  flex: 0 0 auto;
+  color: currentColor;
+}
