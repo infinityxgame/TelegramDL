@@ -29,8 +29,8 @@ function extractLanguageSection(block, language) {
 
 function replaceSectionIcons(content, language) {
   const icons = {
-    features: '<svg class="release-section-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -3px; margin-right: .35rem;"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg>',
-    improvements: '<svg class="release-section-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -3px; margin-right: .35rem;"><path d="M3 17h4l3-8 4 12 3-8h4"/><path d="M17 5h4v4"/></svg>'
+    features: '<span class="release-section-icon" aria-hidden="true">✧</span>',
+    improvements: '<span class="release-section-icon" aria-hidden="true">↗</span>'
   };
 
   const featureHeading = language === 'English' ? 'New features' : 'Novedades';
