@@ -40,11 +40,11 @@ function replaceSectionIcons(content, language) {
   // them before inserting the documentation's inline SVG icons.
   return content
     .replace(
-      new RegExp('^####\\\\s*(?:✨\\\\s*)?' + featureHeading + '\\\\s*$', 'gm'),
+      new RegExp('^####\\s*(?:✨\\s*)?' + featureHeading + '\\s*$', 'gm'),
       '#### ' + icons.features + ' ' + featureHeading
     )
     .replace(
-      new RegExp('^####\\\\s*(?:🚀\\\\s*)?' + improvementHeading + '\\\\s*$', 'gm'),
+      new RegExp('^####\\s*(?:🚀\\s*)?' + improvementHeading + '\\s*$', 'gm'),
       '#### ' + icons.improvements + ' ' + improvementHeading
     );
 }
