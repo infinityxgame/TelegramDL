@@ -251,7 +251,7 @@ export default {
     addedToQueue: '{n} downloads added to the queue',
     clearModalTitle: 'Clear list',
     clearModalText:
-      'Are you sure you want to remove all detected items? This will not delete files already downloaded.',
+      'You are about to remove {count} detected items. Completed files will remain, but associated download records and temporary partial-download data will be removed, so those downloads can no longer be resumed.',
     clearModalConfirm: 'Clear list',
     alreadyEmpty: 'The list is already empty',
     listCleared: 'Listener list cleared',

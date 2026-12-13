@@ -14,7 +14,9 @@ import (
 )
 
 func (e *Engine) executeDownloadWithRetry(ctx context.Context, itemID string) error {
-	const maxAttempts = 2
+	// Un intento inicial y hasta tres reintentos. El backoff (2, 4 y 8 s)
+	// evita golpear Telegram continuamente cuando la conexión está inestable.
+	const maxAttempts = 4
 	var err error
 	for attempt := 1; attempt <= maxAttempts; attempt++ {
 		err = e.executeDownload(ctx, itemID)
@@ -22,7 +24,15 @@ func (e *Engine) executeDownloadWithRetry(ctx context.Context, itemID string) er
 			return err
 		}
 
-		backoff := time.Duration(1<<(attempt-1)) * time.Second
+		if isExpiredFileReference(err) {
+			// El mensaje en caché puede contener precisamente la referencia
+			// caducada. Forzar una nueva consulta en el siguiente intento.
+			e.mu.Lock()
+			delete(e.messageCache, itemID)
+			e.mu.Unlock()
+		}
+
+		backoff := time.Duration(2<<(attempt-1)) * time.Second
 		log.Printf("[DOWNLOAD] %s", i18n.T("downloads.retrying", itemID, backoff, attempt, maxAttempts-1, err))
 		timer := time.NewTimer(backoff)
 		select {
@@ -33,6 +43,15 @@ func (e *Engine) executeDownloadWithRetry(ctx context.Context, itemID string) er
 		}
 	}
 	return err
+}
+
+func isExpiredFileReference(err error) bool {
+	if err == nil {
+		return false
+	}
+	message := strings.ToUpper(err.Error())
+	return strings.Contains(message, "FILE_REFERENCE_EXPIRED") ||
+		strings.Contains(message, "FILE REFERENCE EXPIRED")
 }
 
 func isRetryableDownloadError(err error) bool {

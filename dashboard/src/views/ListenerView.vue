@@ -478,7 +478,7 @@ const clearAll = async () => {
 
   openConfirm({
     title: t('listener.clearModalTitle'),
-    message: t('listener.clearModalText'),
+    message: t('listener.clearModalText', { count: items.value.length }),
     confirmText: t('listener.clearModalConfirm'),
     type: 'danger',
     action: async () => {

@@ -257,7 +257,7 @@ export default {
     addedToQueue: '{n} descargas añadidas a la cola',
     clearModalTitle: 'Limpiar lista',
     clearModalText:
-      '¿Estás seguro de que quieres eliminar todos los elementos detectados? Esta acción no borrará los archivos ya descargados.',
+      'Vas a eliminar {count} elementos detectados. No se borrarán los archivos completos, pero sí los registros asociados y los datos temporales de descargas parciales; esas descargas ya no podrán reanudarse.',
     clearModalConfirm: 'Limpiar lista',
     alreadyEmpty: 'La lista ya está vacía',
     listCleared: 'Lista de escucha limpiada',

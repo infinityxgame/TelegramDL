@@ -3729,9 +3729,15 @@ func (s *Server) handleListenerDownload(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *Server) handleListenerClear(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed"))
+		return
+	}
 	removed := len(s.listener.GetItems())
 	s.listener.ClearItems()
-	logbus.Warn(logbus.CatListener, i18n.T("listener.trayCleared", removed), "")
+	logbus.Warn(logbus.CatListener,
+		i18n.T("listener.trayCleared", removed),
+		fmt.Sprintf("source=dashboard method=%s", r.Method))
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 

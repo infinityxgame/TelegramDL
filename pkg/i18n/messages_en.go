@@ -321,6 +321,8 @@ var messagesEN = map[string]string{
 	"listener.mkdirError":        "could not create the folder %s: %v",
 	"listener.writeFileError":    "could not write %s: %v",
 	"listener.downloadFromTray":  "Downloading from the tray with the name: '%s'",
+	"listener.engineUnavailable":   "The download engine is not available. The item was kept in the listener tray.",
+	"listener.queueRejected":       "The download queue rejected this item (it may be full or could not be saved). The item was kept in the listener tray.",
 	"listener.nameChanged":       "Name changed: '%s' -> '%s'",
 	"listener.filteredOut":       "File skipped by filters: %s",
 	"listener.filteredOutDetail": "Chat: %s · Message: %d · Type: %s disabled",

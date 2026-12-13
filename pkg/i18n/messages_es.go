@@ -322,6 +322,8 @@ var messagesES = map[string]string{
 	"listener.mkdirError":        "no se pudo crear la carpeta %s: %v",
 	"listener.writeFileError":    "no se pudo escribir %s: %v",
 	"listener.downloadFromTray":  "Descargando desde la bandeja con el nombre: '%s'",
+	"listener.engineUnavailable":   "El motor de descargas no está disponible. El elemento se conservó en la bandeja de escucha.",
+	"listener.queueRejected":       "La cola rechazó este elemento (puede estar llena o no se pudo guardar). El elemento se conservó en la bandeja de escucha.",
 	"listener.nameChanged":       "Nombre cambiado: '%s' -> '%s'",
 	"listener.filteredOut":       "Archivo omitido por filtros: %s",
 	"listener.filteredOutDetail": "Chat: %s · Mensaje: %d · Tipo: %s desactivado",

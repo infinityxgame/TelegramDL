@@ -796,35 +796,24 @@ func (le *ListenerEngine) HandleMessage(ctx context.Context, entities tg.Entitie
 }
 
 func (le *ListenerEngine) DownloadItem(itemID string) error {
-	le.mu.Lock()
+	le.mu.RLock()
 	item, ok := le.items[itemID]
-	if ok {
-		// Al añadirlo a descargas, deja de ser un elemento pendiente de la
-		// bandeja. El progreso continúa visible en el monitor de descargas.
-		delete(le.items, itemID)
-
-		// Copia dentro del candado: fuera, UpdateItemFileName puede escribir
-		// FileName mientras aquí se leen los campos del mismo struct.
+	if ok && item != nil {
+		// No retirar el elemento de la bandeja hasta que el motor confirme que
+		// aceptó la tarea. QueueItem devuelve una cadena vacía si la cola está
+		// llena o si no pudo persistir el estado.
 		cp := *item
-		le.mu.Unlock()
+		le.mu.RUnlock()
 
-		log.Printf("[LISTENER] %s", i18n.T("listener.downloadFromTray", cp.FileName))
-
-		go le.prepareFolder(cp.SubFolder, config.ListenerChat{
-			ID:        cp.ChatID,
-			Name:      cp.GroupName,
-			TopicID:   config.TopicPointer(cp.TopicID),
-			TopicName: cp.TopicName,
-		})
+		if le.engine == nil {
+			return errors.New(i18n.T("listener.engineUnavailable"))
+		}
 
 		now := float64(time.Now().UnixNano()) / 1e9
-		// cp, no item: ya se soltó el candado y UpdateItemFileName puede estar
-		// escribiendo sobre el struct original (SEC-17).
 		created := cp.CreatedAt
 		if created <= 0 {
 			created = now
 		}
-
 		dlItem := storage.DownloadItem{
 			ID:               cp.ID,
 			JobID:            fmt.Sprintf("listener:%d", cp.ChatID),
@@ -843,32 +832,41 @@ func (le *ListenerEngine) DownloadItem(itemID string) error {
 			UpdatedAt:        now,
 		}
 
-		if le.storage != nil {
-			if err := le.storage.SaveDownload(dlItem); err != nil {
-				log.Printf("[LISTENER] %s", i18n.T("downloader.saveStateError", err))
-			}
+		queuedID := le.engine.QueueItem(dlItem)
+		if queuedID == "" {
+			return errors.New(i18n.T("listener.queueRejected"))
 		}
-		if le.engine != nil {
-			le.engine.QueueItem(dlItem)
+
+		le.mu.Lock()
+		if _, stillInTray := le.items[itemID]; stillInTray {
+			delete(le.items, itemID)
 		}
+		le.mu.Unlock()
+
+		log.Printf("[LISTENER] %s", i18n.T("listener.downloadFromTray", cp.FileName))
+		go le.prepareFolder(cp.SubFolder, config.ListenerChat{
+			ID:        cp.ChatID,
+			Name:      cp.GroupName,
+			TopicID:   config.TopicPointer(cp.TopicID),
+			TopicName: cp.TopicName,
+		})
 		return nil
 	}
-	le.mu.Unlock()
+	le.mu.RUnlock()
 
-	// Si no está en items pero está en SQLite
+	// Recuperar un elemento persistido de la bandeja (por ejemplo, después de
+	// reiniciar) siguiendo la misma confirmación de aceptación de la cola.
 	if le.storage != nil {
 		if saved, err := le.storage.LoadDownloads(""); err == nil {
-			if dl, exists := saved[itemID]; exists {
-				// Usar el nombre de archivo que ya está en la base de datos
-				// (puede haber sido actualizado por UpdateItemFileName)
-				log.Printf("[LISTENER] %s", i18n.T("listener.downloadFromTray", dl.FileName))
+			if dl, exists := saved[itemID]; exists && dl.Source == "listener" {
+				if le.engine == nil {
+					return errors.New(i18n.T("listener.engineUnavailable"))
+				}
 				dl.Status = "queued"
-				if err := le.storage.SaveDownload(dl); err != nil {
-					log.Printf("[LISTENER] %s", i18n.T("downloader.saveStateError", err))
+				if le.engine.QueueItem(dl) == "" {
+					return errors.New(i18n.T("listener.queueRejected"))
 				}
-				if le.engine != nil {
-					le.engine.QueueItem(dl)
-				}
+				log.Printf("[LISTENER] %s", i18n.T("listener.downloadFromTray", dl.FileName))
 				return nil
 			}
 		}

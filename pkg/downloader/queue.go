@@ -158,6 +158,18 @@ func (e *Engine) QueueItem(item storage.DownloadItem) string {
 	if e.storage != nil {
 		if err := e.storage.SaveDownload(cp); err != nil {
 			log.Printf("[DOWNLOADER] %s", i18n.T("downloader.saveStateError", err))
+			e.mu.Lock()
+			if current, exists := e.downloads[cp.ID]; exists && current.Status == "queued" {
+				delete(e.downloads, cp.ID)
+				delete(e.queuedIDs, cp.ID)
+				key := fmt.Sprintf("%d:%d", cp.ChatID, cp.MessageID)
+				if e.chatMsgMap[key] == cp.ID {
+					delete(e.chatMsgMap, key)
+				}
+			}
+			e.mu.Unlock()
+			e.activeCond.Broadcast()
+			return ""
 		}
 	}
 	e.notifyState(cp)
@@ -292,27 +304,14 @@ func (e *Engine) startDownloadJob(itemID string) (relaunch bool) {
 	err := e.executeDownloadWithRetry(ctx, itemID)
 	logbus.Debug(logbus.CatDownloads, i18n.T("downloads.taskFinished", itemID, err), "")
 	if errors.Is(err, errMissingMessage) {
-		// Caso típico al descargar un rango: algunos IDs del intervalo no
-		// corresponden a ningún mensaje descargable (borrados, inexistentes o
-		// avisos de servicio del chat). Se descartan en silencio en vez de
-		// dejarlos en el historial como fallidos: no hay nada que reintentar.
-		//
-		// La comprobación va con errors.Is y no comparando el texto del error:
-		// así entran los dos caminos por los que fetchMessage se rinde, no solo
-		// uno. Antes el caso del mensaje borrado, que es el más común, se
-		// escapaba y acababa marcado como fallido.
-		//
-		// Se usa la copia (cp), no el elemento del mapa: aquí ya no tenemos el
-		// mutex y el propio motor puede estar escribiendo en él.
+		// No eliminar la tarea: conservarla en el historial como fallida permite
+		// al usuario revisar el mensaje y volver a intentarlo si reaparece o
+		// vuelve a estar accesible. Un error de consulta no debe borrar el estado
+		// persistido ni los fragmentos temporales.
 		logbus.Warn(logbus.CatDownloads,
 			i18n.T("downloads.msgMissing", cp.MessageID),
 			i18n.T("downloads.msgMissingDetail",
 				e.chatLabel(cp.ChatID)))
-		e.discardDownload(itemID)
-		if e.storage != nil {
-			_ = e.storage.SetScannerItemDeleted(cp.ChatID, cp.MessageID, true)
-		}
-		return false
 	}
 
 	// La reserva de disco se lee ANTES de tomar el candado: diskReserveBytes

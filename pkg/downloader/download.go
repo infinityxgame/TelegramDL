@@ -69,20 +69,10 @@ func (e *Engine) resolveItemMetadata(itemID string) {
 
 	msg, err := e.fetchMessageOrStory(ctx, itemData.ChatID, int(itemData.MessageID), itemData.IsStory())
 	if err != nil {
-		// Aquí es donde se descubre, mientras la tarea todavía espera turno en
-		// la cola, que ese ID del rango no existe. Se descarta ya, en vez de
-		// dejarla en la lista ocupando sitio hasta que le toque descargar para
-		// entonces darse cuenta de lo mismo.
-		if errors.Is(err, errMissingMessage) {
-			logbus.Warn(logbus.CatDownloads,
-				i18n.T("downloads.msgMissing", itemData.MessageID),
-				i18n.T("downloads.msgMissingDetail",
-					e.chatLabel(itemData.ChatID)))
-			e.discardDownload(itemID)
-			if e.storage != nil {
-				_ = e.storage.SetScannerItemDeleted(itemData.ChatID, itemData.MessageID, true)
-			}
-		}
+		// La consulta previa de metadatos es auxiliar: si no encuentra el
+		// mensaje, deja que la descarga principal registre el error como fallido.
+		// No se elimina aquí la tarea porque el usuario debe poder verla y
+		// reintentarla desde el historial.
 		return
 	}
 
