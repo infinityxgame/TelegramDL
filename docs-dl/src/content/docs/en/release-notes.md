@@ -20,6 +20,6 @@ description: TelegramDL version history and release changelogs.
    - `/speed 0` removes the limit and restores unlimited downloads.
    - Supported units: `B`, `KB`, `MB`, and `GB`.
 
-#### <span class="release-section-icon" aria-hidden="true">↗</span> Improvements
+#### <span class="release-section-icon" aria-hidden="true">🚀</span> Improvements
 1. **Immediate speed-limit synchronization**
    - Changes made with `/speed` are immediately reflected in Settings and the sidebar, even when no download is active.
