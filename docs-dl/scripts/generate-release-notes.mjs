@@ -16,12 +16,15 @@ if (versionHeadings.length === 0) {
   throw new Error('No version entries were found in CHANGELOG.md');
 }
 
-function extractLanguageSection(block, language, nextLanguage) {
-  const pattern = new RegExp(
-    '^### ' + language + '\\s*\\r?\\n([\\s\\S]*?)(?=^### ' + nextLanguage + '\\s*$|$)',
-    'm'
-  );
-  return (block.match(pattern)?.[1] ?? '').trim();
+function extractLanguageSection(block, language) {
+  const heading = new RegExp('^### ' + language + '\\s*$', 'm').exec(block);
+  if (!heading) return '';
+
+  const contentStart = heading.index + heading[0].length;
+  const nextHeading = /^### .+$/gm;
+  nextHeading.lastIndex = contentStart;
+  const next = nextHeading.exec(block);
+  return block.slice(contentStart, next ? next.index : block.length).trim();
 }
 
 function buildPage(language) {
@@ -29,8 +32,7 @@ function buildPage(language) {
     const blockStart = heading.index + heading[0].length;
     const blockEnd = versionHeadings[index + 1]?.index ?? changelog.length;
     const block = changelog.slice(blockStart, blockEnd);
-    const nextLanguage = language === 'English' ? 'Español' : 'English';
-    const content = extractLanguageSection(block, language, nextLanguage);
+    const content = extractLanguageSection(block, language);
 
     if (!content) return '';
 
