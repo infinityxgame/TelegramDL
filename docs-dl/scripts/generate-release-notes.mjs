@@ -30,7 +30,7 @@ function extractLanguageSection(block, language) {
 function replaceSectionIcons(content, language) {
   const icons = {
     features: '<span class="release-section-icon" aria-hidden="true">✧</span>',
-    improvements: '<span class="release-section-icon" aria-hidden="true">↗</span>'
+    improvements: '<span class="release-section-icon" aria-hidden="true">🚀</span>'
   };
 
   const featureHeading = language === 'English' ? 'New features' : 'Novedades';
