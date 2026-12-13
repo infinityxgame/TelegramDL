@@ -31,6 +31,13 @@ export default defineConfig({
 					link: '/',
 				},
 				{
+					label: 'Notas de versión',
+					translations: {
+						en: 'Release Notes',
+					},
+					link: '/release-notes',
+				},
+				{
 					label: 'Descargar',
 					translations: {
 						en: 'Download',
