@@ -20,6 +20,6 @@ description: Historial de versiones y cambios publicados de TelegramDL.
    - `/speed 0` elimina el límite y restablece las descargas sin restricciones.
    - Unidades admitidas: `B`, `KB`, `MB` y `GB`.
 
-#### <span class="release-section-icon" aria-hidden="true">↗</span> Mejoras
+#### <span class="release-section-icon" aria-hidden="true">🚀</span> Mejoras
 1. **Sincronización inmediata de la velocidad**
    - Los cambios realizados con `/speed` se reflejan inmediatamente en Ajustes y en la barra lateral, incluso cuando no hay descargas activas.
