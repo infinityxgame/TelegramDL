@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "predev": "node scripts/generate-release-notes.mjs",
-    "prebuild": "node scripts/generate-release-notes.mjs"
+    "prebuild": "node scripts/generate-release-notes.mjs",
+    "prestart": "node scripts/generate-release-notes.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.2",
