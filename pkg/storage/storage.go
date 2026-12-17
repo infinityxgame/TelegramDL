@@ -566,7 +566,7 @@ func (s *Storage) LoadConfig(defaults config.Config, legacyPath string) (config.
 			if data, err := os.ReadFile(targetLegacy); err == nil {
 				var raw map[string]any
 				if json.Unmarshal(data, &raw) == nil {
-					for _, k := range []string{"max_concurrent_downloads", "parallel_chunks", "chunk_workers", "download_folder", "listener_enabled", "color_id"} {
+					for _, k := range []string{"max_concurrent_downloads", "parallel_chunks", "chunk_workers", "download_folder", "listener_enabled", "color_id", "userbot_enabled"} {
 						if val, ok := raw[k]; ok && val != nil {
 							_ = s.setConfigKey(k, fmt.Sprintf("%v", val))
 						}
@@ -661,6 +661,9 @@ func (s *Storage) LoadConfig(defaults config.Config, legacyPath string) (config.
 	}
 	if val, ok := kv["notification_bot_enabled"]; ok {
 		cfg.NotificationBotEnabled = val == "1" || val == "true"
+	}
+	if val, ok := kv["userbot_enabled"]; ok {
+		cfg.UserbotEnabled = val == "1" || val == "true"
 	}
 	if val, ok := kv["notification_bot_token"]; ok {
 		cfg.NotificationBotToken = val
@@ -830,6 +833,7 @@ func (s *Storage) SaveConfig(cfg config.Config) error {
 		"min_free_unit":            cfg.MinFreeSpace.Unit,
 		"language":                 cfg.Language.String(),
 		"notification_bot_enabled": strconv.FormatBool(cfg.NotificationBotEnabled),
+		"userbot_enabled":          strconv.FormatBool(cfg.UserbotEnabled),
 		"notification_bot_token":   cfg.NotificationBotToken,
 		"notification_chat_id":     strconv.FormatInt(cfg.NotificationChatID, 10),
 		"bot_notifications":        strconv.FormatBool(cfg.BotNotifications),
