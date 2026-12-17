@@ -1637,9 +1637,13 @@ func (cm *ClientManager) SendMessageToPeerWithID(ctx context.Context, peer tg.Pe
 
 // SendMessageToSelf sends a message to the authenticated account's Saved Messages.
 func (cm *ClientManager) SendMessageToSelf(ctx context.Context, text string) error {
-	id, _, err := cm.GetSelfInfo(ctx)
-	if err != nil { return err }
-	return cm.SendMessageToPeer(ctx, &tg.PeerUser{UserID:id}, 0, text)
+	if strings.TrimSpace(text) == "" { return errors.New("empty message") }
+	if err := cm.WaitReady(ctx); err != nil { return err }
+	cm.mu.RLock(); raw := cm.rawClient; cm.mu.RUnlock()
+	if raw == nil { return errors.New("Telegram is not connected") }
+	randomID, err := messageRandomID(); if err != nil { return err }
+	_, err = raw.MessagesSendMessage(ctx, &tg.MessagesSendMessageRequest{Peer:&tg.InputPeerSelf{}, Message:text, RandomID:randomID, NoWebpage:true})
+	return err
 }
 
 // DeleteMessageFromPeer deletes one message sent by this account in the given peer.
