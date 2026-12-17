@@ -183,3 +183,18 @@ Clearing history **never deletes physical files** from your hard drive.
 :::tip[Complete Notifications Guide]
 For detailed information on configuring and toggling bot alerts, panel chimes, or System Tray notifications, check the [Notification System](/TelegramDL/en/notifications) guide.
 :::
+
+
+---
+
+## Userbot
+
+The **Userbot** section lets you control TelegramDL from your own Telegram account using MTProto commands. It is independent from the traditional notification bot and does not require creating a bot with @BotFather or entering a token.
+
+- **Enable Userbot**: enables or disables command processing for messages sent from your own Telegram account.
+- **Message deletion time**: sets how long Userbot replies remain visible. The default is **10 seconds**, and the allowed range is **1 to 3600 seconds**. A value of `0` is normalized to the 10-second default; it does not keep messages indefinitely.
+- **Send test**: sends a test message to **Saved Messages** to check that Userbot can send messages.
+
+Messages containing commands are deleted after processing. Replies are automatically deleted when the configured time expires.
+
+Commands use the `-` prefix (for example, `-status`). For the complete command list, syntax, and examples, see [Userbot Commands](/TelegramDL/en/userbot-commands).
