@@ -665,6 +665,9 @@ func (s *Storage) LoadConfig(defaults config.Config, legacyPath string) (config.
 	if val, ok := kv["userbot_enabled"]; ok {
 		cfg.UserbotEnabled = val == "1" || val == "true"
 	}
+	if val, ok := kv["userbot_message_ttl_seconds"]; ok {
+		if n, err := strconv.Atoi(val); err == nil && n >= 1 && n <= 3600 { cfg.UserbotMessageTTLSeconds = n }
+	}
 	if val, ok := kv["notification_bot_token"]; ok {
 		cfg.NotificationBotToken = val
 	}
@@ -834,6 +837,7 @@ func (s *Storage) SaveConfig(cfg config.Config) error {
 		"language":                 cfg.Language.String(),
 		"notification_bot_enabled": strconv.FormatBool(cfg.NotificationBotEnabled),
 		"userbot_enabled":          strconv.FormatBool(cfg.UserbotEnabled),
+		"userbot_message_ttl_seconds": strconv.Itoa(cfg.UserbotMessageTTLSeconds),
 		"notification_bot_token":   cfg.NotificationBotToken,
 		"notification_chat_id":     strconv.FormatInt(cfg.NotificationChatID, 10),
 		"bot_notifications":        strconv.FormatBool(cfg.BotNotifications),
