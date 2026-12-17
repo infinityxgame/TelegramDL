@@ -532,6 +532,10 @@ export default {
     notificationsTitle: 'Notificaciones por Telegram y Descarga',
     userbotEnabled: 'Activar Userbot',
     userbotDesc: 'Permite ejecutar comandos con guion desde tus mensajes salientes usando la sesión de Telegram de TelegramDL, sin configurar un bot adicional.',
+    userbotReplyTTL: 'Tiempo para eliminar las respuestas (segundos)',
+    userbotReplyTTLHint: 'Se aplica a las respuestas normales. El historial permanece hasta que pulses Cerrar.',
+    userbotTest: 'Enviar mensaje de prueba del Userbot',
+    userbotTestError: 'No se pudo enviar el mensaje de prueba desde la sesión de Telegram.',
     notificationsSub: 'Recibe alertas mediante un bot propio',
     notificationsEnabled: 'Activar notificaciones',
     notificationsDesc:
