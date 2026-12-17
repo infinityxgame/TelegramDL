@@ -520,7 +520,7 @@ export default {
     userbotEnabled: 'Enable Userbot',
     userbotDesc: 'Run dash-prefixed commands from your outgoing messages using TelegramDL’s existing Telegram session, without configuring another bot.',
     userbotReplyTTL: 'Time before replies are deleted (seconds)',
-    userbotReplyTTLHint: 'Applies to normal replies. History stays until you press Close.',
+    userbotReplyTTLHint: 'Applies to normal replies. History is not deleted automatically.',
     userbotTest: 'Send Userbot test message',
     userbotTestError: 'Could not send the test message from the Telegram session.',
     notificationsSub: 'Receive alerts via your own bot',
