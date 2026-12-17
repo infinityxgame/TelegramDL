@@ -1605,19 +1605,50 @@ func (cm *ClientManager) SendMessageToPeer(ctx context.Context, peer tg.PeerClas
 func (cm *ClientManager) SendMessageToPeerWithID(ctx context.Context, peer tg.PeerClass, replyToID int, text string) (int, error) {
 	if strings.TrimSpace(text) == "" { return 0, errors.New("empty message") }
 	if err := cm.WaitReady(ctx); err != nil { return 0, err }
+	// Saved Messages is represented by the current user's own PeerUser.
+	// knownUser is normally populated during login, but resolve the identity
+	// from the active client as a fallback so this peer never needs an access hash.
+	var selfID int64
+	if p, ok := peer.(*tg.PeerUser); ok {
+		cm.mu.RLock()
+		known := cm.knownUser
+		client := cm.client
+		cm.mu.RUnlock()
+		if known != nil {
+			selfID = known.ID
+		} else if client != nil {
+			if self, selfErr := client.Self(ctx); selfErr == nil && self != nil {
+				selfID = self.ID
+			}
+		}
+		if selfID != 0 && p.UserID == selfID {
+			peer = &tg.PeerUser{UserID: selfID}
+		}
+	}
+
 	cm.mu.RLock()
 	raw := cm.rawClient
 	var inputPeer tg.InputPeerClass
 	switch p := peer.(type) {
 	case *tg.PeerUser:
-		if cm.knownUser != nil && cm.knownUser.ID == p.UserID { inputPeer = &tg.InputPeerSelf{}; break }
-		hash, ok := cm.userAccessHashes[p.UserID]; if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for user %d", p.UserID) }
-		inputPeer = &tg.InputPeerUser{UserID:p.UserID, AccessHash:hash}
+		if selfID != 0 && p.UserID == selfID {
+			inputPeer = &tg.InputPeerSelf{}
+		} else if cm.knownUser != nil && cm.knownUser.ID == p.UserID {
+			inputPeer = &tg.InputPeerSelf{}
+		} else {
+			hash, ok := cm.userAccessHashes[p.UserID]
+			if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for user %d", p.UserID) }
+			inputPeer = &tg.InputPeerUser{UserID:p.UserID, AccessHash:hash}
+		}
 	case *tg.PeerChannel:
-		hash, ok := cm.channelAccessHashes[p.ChannelID]; if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for channel %d", p.ChannelID) }
+		hash, ok := cm.channelAccessHashes[p.ChannelID]
+		if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for channel %d", p.ChannelID) }
 		inputPeer = &tg.InputPeerChannel{ChannelID:p.ChannelID, AccessHash:hash}
-	case *tg.PeerChat: inputPeer = &tg.InputPeerChat{ChatID:p.ChatID}
-	default: cm.mu.RUnlock(); return 0, errors.New("unsupported Telegram peer")
+	case *tg.PeerChat:
+		inputPeer = &tg.InputPeerChat{ChatID:p.ChatID}
+	default:
+		cm.mu.RUnlock()
+		return 0, errors.New("unsupported Telegram peer")
 	}
 	cm.mu.RUnlock()
 	if raw == nil { return 0, errors.New("Telegram is not connected") }
