@@ -8,15 +8,15 @@ import (
 
 	"github.com/gotd/td/tg"
 
-	"infinityxgame/TelegramDL/pkg/config"
-	"infinityxgame/TelegramDL/pkg/storage"
-	"infinityxgame/TelegramDL/pkg/userbot"
+	"tgdown/pkg/config"
+	"tgdown/pkg/storage"
+	"tgdown/pkg/userbot"
 )
 
 // handleUserbotMessage procesa exclusivamente comandos escritos por el dueño
 // de la cuenta. El callback está separado del listener y del Bot API.
 func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *tg.Message) error {
-	if msg == nil || !msg.Out || msg.FwdFrom != nil || msg.EditDate != 0 {
+	if msg == nil || !msg.Out || msg.FwdFrom != nil || msg.EditDate != 0 || s.downloader == nil || s.clientMgr == nil {
 		return nil
 	}
 	s.mu.RLock()
