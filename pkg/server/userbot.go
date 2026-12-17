@@ -19,8 +19,21 @@ import (
 // handleUserbotMessage procesa exclusivamente comandos escritos por el dueño
 // de la cuenta. El callback está separado del listener y del Bot API.
 func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *tg.Message) error {
-	if msg == nil || !msg.Out || msg.EditDate != 0 || s.downloader == nil || s.clientMgr == nil {
+	if msg == nil || msg.EditDate != 0 || s.downloader == nil || s.clientMgr == nil {
 		return nil
+	}
+	// Saved Messages can arrive as a PeerUser pointing to the account itself.
+	// Some update variants do not carry Out consistently, so accept that peer
+	// only after verifying it against the authenticated account identity.
+	if !msg.Out {
+		peer, isUserPeer := msg.PeerID.(*tg.PeerUser)
+		if !isUserPeer {
+			return nil
+		}
+		selfID, _, err := s.clientMgr.GetSelfInfo(ctx)
+		if err != nil || peer.UserID != selfID {
+			return nil
+		}
 	}
 	if _, forwarded := msg.GetFwdFrom(); forwarded {
 		return nil
