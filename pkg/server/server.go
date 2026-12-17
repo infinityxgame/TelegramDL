@@ -1388,6 +1388,7 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 
 	// Notifications
 	mux.HandleFunc("/api/notifications/test", s.handleNotificationTest)
+	mux.HandleFunc("/api/userbot/test", s.handleUserbotTest)
 	mux.HandleFunc("/api/notifications/detect", s.handleNotificationDetect)
 
 	// Listener
@@ -3009,9 +3010,10 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if v, ok := raw["userbot_enabled"]; ok && v != nil {
-		if b, ok := v.(bool); ok {
-			cfg.UserbotEnabled = b
-		}
+		if b, ok := v.(bool); ok { cfg.UserbotEnabled = b }
+	}
+	if v, ok := raw["userbot_message_ttl_seconds"]; ok && v != nil {
+		n := int(config.ParseInt64(v)); if n >= 1 && n <= 3600 { cfg.UserbotMessageTTLSeconds = n }
 	}
 	if v, ok := raw["notification_bot_enabled"]; ok && v != nil {
 		if b, ok := v.(bool); ok {
@@ -3458,6 +3460,15 @@ func (s *Server) handleNotificationTest(w http.ResponseWriter, r *http.Request) 
 	}
 
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+// handleUserbotTest sends the same test text as the Bot API test, using the active user session.
+func (s *Server) handleUserbotTest(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost { s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed")); return }
+	if s.clientMgr == nil { s.errorResponse(w, http.StatusServiceUnavailable, "Telegram no está conectado"); return }
+	if _, _, err := s.clientMgr.GetSelfInfo(r.Context()); err != nil { s.errorResponse(w, http.StatusServiceUnavailable, err.Error()); return }
+	if err := s.clientMgr.SendMessageToSelf(r.Context(), i18n.T("notifier.testMessage")); err != nil { s.errorResponse(w, http.StatusBadRequest, err.Error()); return }
+	s.jsonResponse(w, http.StatusOK, map[string]string{"status":"ok"})
 }
 
 // handleNotificationDetect detecta el chatID usando getUpdates del Bot API.
