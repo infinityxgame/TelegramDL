@@ -76,6 +76,88 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 			lines = append(lines, fmt.Sprintf("• %s — %s", name, item.Status))
 		}
 		response = "Últimas descargas:\n" + strings.Join(lines, "\n")
+	case "speed":
+		s.mu.RLock()
+		current := s.config.SpeedLimit
+		s.mu.RUnlock()
+		if len(command.Args) == 0 {
+			response = "Límite actual: " + formatBotSpeedLimit(current) + "\nUso: -speed 5MB (o -speed 0 para ilimitado)."
+			break
+		}
+		if len(command.Args) != 1 {
+			response = "Uso: -speed 5MB (o -speed 0 para ilimitado)."
+			break
+		}
+		requested, err := parseBotSpeedArgument(command.Args[0])
+		if err != nil {
+			response = "Formato inválido. Usa -speed 5MB, -speed 500KB o -speed 0."
+			break
+		}
+		s.mu.Lock()
+		next := s.config
+		if requested.Value == 0 {
+			requested.Unit = next.SpeedLimit.Unit
+			if requested.Unit == "" { requested.Unit = "MB" }
+		}
+		next.SpeedLimit = requested
+		next = config.NormalizeConfig(next)
+		if s.storage == nil || s.storage.SaveConfig(next) != nil {
+			s.mu.Unlock()
+			response = "No se pudo guardar el límite de velocidad."
+			break
+		}
+		s.config = next
+		s.mu.Unlock()
+		s.downloader.UpdateConfig(next)
+		s.broadcastState()
+		response = "Límite de velocidad actualizado: " + formatBotSpeedLimit(next.SpeedLimit)
+	case "skip":
+		items := s.downloader.GetDownloads()
+		var target *storage.DownloadItem
+		for i := range items {
+			if items[i].Status == "downloading" { target = &items[i]; break }
+		}
+		if target == nil {
+			for i := range items {
+				if items[i].Status == "queued" { target = &items[i]; break }
+			}
+		}
+		if target == nil || s.downloader.CancelDownload(target.ID) != nil {
+			response = "No hay ninguna descarga activa o pendiente para omitir."
+		} else {
+			s.broadcastState()
+			response = "Descarga omitida: " + target.FileName
+		}
+	case "pause":
+		items := s.downloader.GetDownloads()
+		active, paused := false, false
+		for _, item := range items {
+			if item.Status == "downloading" || item.Status == "queued" { active = true }
+			if item.Status == "paused" { paused = true }
+		}
+		if active {
+			s.downloader.PauseAll()
+			response = "Cola de descargas pausada."
+		} else if paused {
+			s.downloader.ResumeAll(ctx)
+			response = "Cola de descargas reanudada."
+		} else {
+			response = "No hay descargas activas para pausar o reanudar."
+		}
+		s.broadcastState()
+	case "cancel", "cancelall", "cancel_all":
+		items := s.downloader.GetDownloads()
+		active := false
+		for _, item := range items {
+			if item.Status == "downloading" || item.Status == "queued" || item.Status == "paused" { active = true; break }
+		}
+		if active {
+			s.downloader.CancelAll()
+			s.broadcastState()
+			response = "Todas las descargas pendientes han sido canceladas."
+		} else {
+			response = "No hay descargas pendientes para cancelar."
+		}
 	case "download":
 		if replyTo <= 0 {
 			response = "Responde al mensaje que contiene el archivo y vuelve a enviar -download."
