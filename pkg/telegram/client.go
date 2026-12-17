@@ -1594,6 +1594,57 @@ func (cm *ClientManager) SendToSavedMessages(ctx context.Context, text string, c
 	return nil
 }
 
+// SendMessageToPeer responde en el mismo chat al que pertenece el mensaje.
+// replyToID=0 envía un mensaje normal; un valor positivo crea una respuesta.
+func (cm *ClientManager) SendMessageToPeer(ctx context.Context, peer tg.PeerClass, replyToID int, text string) error {
+	if strings.TrimSpace(text) == "" {
+		return errors.New("empty message")
+	}
+	if err := cm.WaitReady(ctx); err != nil {
+		return err
+	}
+	cm.mu.RLock()
+	raw := cm.rawClient
+	var inputPeer tg.InputPeerClass
+	switch p := peer.(type) {
+	case *tg.PeerUser:
+		hash, ok := cm.userAccessHashes[p.UserID]
+		if !ok {
+			cm.mu.RUnlock()
+			return fmt.Errorf("missing access hash for user %d", p.UserID)
+		}
+		inputPeer = &tg.InputPeerUser{UserID: p.UserID, AccessHash: hash}
+	case *tg.PeerChannel:
+		hash, ok := cm.channelAccessHashes[p.ChannelID]
+		if !ok {
+			cm.mu.RUnlock()
+			return fmt.Errorf("missing access hash for channel %d", p.ChannelID)
+		}
+		inputPeer = &tg.InputPeerChannel{ChannelID: p.ChannelID, AccessHash: hash}
+	case *tg.PeerChat:
+		inputPeer = &tg.InputPeerChat{ChatID: p.ChatID}
+	default:
+		cm.mu.RUnlock()
+		return errors.New("unsupported Telegram peer")
+	}
+	cm.mu.RUnlock()
+	if raw == nil {
+		return errors.New("Telegram is not connected")
+	}
+	randomID, err := messageRandomID()
+	if err != nil {
+		return err
+	}
+	req := &tg.MessagesSendMessageRequest{
+		Peer: inputPeer, Message: text, RandomID: randomID, NoWebpage: true,
+	}
+	if replyToID > 0 {
+		req.SetReplyTo(&tg.InputReplyToMessage{ReplyToMsgID: replyToID})
+	}
+	_, err = raw.MessagesSendMessage(ctx, req)
+	return err
+}
+
 // GetSelfInfo devuelve la ID del usuario de Telegram y su nombre de pantalla si la sesión está activa.
 func (cm *ClientManager) GetSelfInfo(ctx context.Context) (int64, string, error) {
 	cm.mu.RLock()
