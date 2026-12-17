@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"strconv"
 
 	"github.com/gotd/td/tg"
 
@@ -107,7 +108,8 @@ func userbotChatID(peer tg.PeerClass) (int64, bool) {
 	case *tg.PeerChat:
 		return -p.ChatID, true
 	case *tg.PeerChannel:
-		return -1000000000000 - p.ChannelID, true
+		id, err := strconv.ParseInt(fmt.Sprintf("-100%d", p.ChannelID), 10, 64)
+		return id, err == nil
 	default:
 		return 0, false
 	}
