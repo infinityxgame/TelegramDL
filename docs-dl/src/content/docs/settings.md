@@ -183,3 +183,18 @@ La acción de limpiar historial **nunca elimina los archivos físicos** descarga
 :::tip[Guía Completa de Notificaciones]
 Para información detallada sobre cómo configurar y activar/desactivar las alertas del bot, tonos del panel o notificaciones del System Tray, consulta la guía del [Sistema de Notificaciones](/TelegramDL/notifications).
 :::
+
+
+---
+
+## Userbot
+
+El apartado **Userbot** permite controlar TelegramDL desde tu propia cuenta de Telegram mediante comandos MTProto. Es independiente del bot tradicional de notificaciones y no requiere crear un bot con @BotFather ni introducir un token.
+
+- **Activar Userbot**: habilita o deshabilita el procesamiento de comandos enviados desde tu propia cuenta de Telegram.
+- **Tiempo de eliminación de mensajes**: establece cuánto tiempo permanecen visibles las respuestas del Userbot. El valor predeterminado es **10 segundos** y el rango permitido es de **1 a 3600 segundos**. El valor `0` se ajusta al valor predeterminado de 10 segundos; no mantiene los mensajes indefinidamente.
+- **Enviar prueba**: envía un mensaje de prueba a **Mensajes guardados** para comprobar que el Userbot puede enviar mensajes.
+
+Los mensajes que contienen comandos se eliminan después de procesarlos. Las respuestas se eliminan automáticamente al cumplirse el tiempo configurado.
+
+Los comandos utilizan el prefijo `-` (por ejemplo, `-status`). Para ver todos los comandos, su sintaxis y ejemplos de uso, consulta [Comandos del Userbot](/TelegramDL/userbot-commands).
