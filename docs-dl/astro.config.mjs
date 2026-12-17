@@ -94,6 +94,13 @@ export default defineConfig({
 					link: '/bot-commands',
 				},
 				{
+					label: 'Comandos del Userbot',
+					translations: {
+						en: 'Userbot Commands',
+					},
+					link: '/userbot-commands',
+				},
+				{
 					label: 'Notificaciones',
 					translations: {
 						en: 'Notifications',
