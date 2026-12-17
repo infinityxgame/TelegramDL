@@ -530,6 +530,8 @@ export default {
     spaceCriticalText:
       'Debido a cambios externos en tu disco, ya no hay espacio suficiente para completar las descargas en cola. \n\nNecesitas liberar al menos {needed} o cancelar algunas tareas para evitar errores.',
     notificationsTitle: 'Notificaciones por Telegram y Descarga',
+    userbotEnabled: 'Activar Userbot',
+    userbotDesc: 'Permite ejecutar comandos con guion desde tus mensajes salientes usando la sesión de Telegram de TelegramDL, sin configurar un bot adicional.',
     notificationsSub: 'Recibe alertas mediante un bot propio',
     notificationsEnabled: 'Activar notificaciones',
     notificationsDesc:
