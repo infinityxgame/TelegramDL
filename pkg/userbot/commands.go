@@ -20,6 +20,12 @@ var commandSpecs = map[string]bool{
 	"help":     false,
 	"status":   false,
 	"history":  false,
+	"speed":    true,
+	"skip":     false,
+	"pause":    false,
+	"cancel":   false,
+	"cancelall": false,
+	"cancel_all": false,
 	"download": false,
 }
 
