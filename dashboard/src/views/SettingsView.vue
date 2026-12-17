@@ -1901,6 +1901,24 @@ const sendTestNotification = async () => {
                 </label>
               </div>
 
+              <div
+                class="setting-line"
+                style="border-bottom: none; padding-bottom: 0"
+              >
+                <div>
+                  <strong>{{ t('settings.userbotEnabled') }}</strong>
+                  <small>{{ t('settings.userbotDesc') }}</small>
+                </div>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    :checked="settings.userbot_enabled"
+                    @change="patch({ userbot_enabled: $event.target.checked })"
+                  />
+                  <span></span>
+                </label>
+              </div>
+
               <template v-if="settings.notification_bot_enabled">
                 <div class="notif-grid">
                   <!-- Token del bot -->
