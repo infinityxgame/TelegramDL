@@ -242,6 +242,8 @@ type Config struct {
 	Language i18n.Lang `json:"language"`
 	// NotificationBotEnabled activa las notificaciones mediante bot de Telegram.
 	NotificationBotEnabled bool `json:"notification_bot_enabled"`
+	// UserbotEnabled activa los comandos privados del Userbot sobre la sesión MTProto existente.
+	UserbotEnabled bool `json:"userbot_enabled"`
 	// NotificationBotToken es el token del bot de Telegram para notificaciones.
 	NotificationBotToken string `json:"notification_bot_token"`
 	// NotificationChatID es el ID del chat donde se envían las notificaciones.
