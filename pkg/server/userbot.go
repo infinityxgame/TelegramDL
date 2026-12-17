@@ -38,7 +38,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	replyTo := 0
 	if msg.ReplyTo != nil {
 		if header, ok := msg.ReplyTo.(*tg.MessageReplyHeader); ok {
-			replyTo = header.ReplyToMsgID
+			if id, ok := header.GetReplyToMsgID(); ok { replyTo = id }
 		}
 	}
 
