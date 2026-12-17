@@ -2114,7 +2114,7 @@ const sendTestNotification = async () => {
                 >
                   <Send v-if="!sendingUserbotTest" :size="14" />
                   <RefreshCw v-else :size="14" :class="{ spinning: sendingUserbotTest }" />
-                  {{ sendingUserbotTest ? t('settings.sendingTest') : t('settings.userbotTest') }}
+                  {{ sendingUserbotTest ? t('settings.sendingTest') : t('settings.sendTest') }}
                 </button>
                 <small class="userbot-ttl-hint">{{ t('settings.userbotReplyTTLHint') }}</small>
               </div>
@@ -2529,6 +2529,11 @@ const sendTestNotification = async () => {
 
 .userbot-test-button {
   min-height: 38px;
+  min-width: 142px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
   margin: 0;
 }
