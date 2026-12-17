@@ -113,6 +113,7 @@ type ClientManager struct {
 	chatNames            map[int64]string
 	chatUsernames        map[int64]string
 	onGenericMessage     func(ctx context.Context, entities tg.Entities, msg *tg.Message) error
+	onUserbotMessage     func(ctx context.Context, entities tg.Entities, msg *tg.Message) error
 
 	proxyEnabled        bool
 	proxyType           string
@@ -479,6 +480,14 @@ func (cm *ClientManager) SetMessageCallback(cb func(ctx context.Context, entitie
 	cm.onGenericMessage = cb
 }
 
+// SetUserbotMessageCallback registers an independent callback for the optional
+// userbot. It does not replace the listener callback.
+func (cm *ClientManager) SetUserbotMessageCallback(cb func(ctx context.Context, entities tg.Entities, msg *tg.Message) error) {
+	cm.mu.Lock()
+	defer cm.mu.Unlock()
+	cm.onUserbotMessage = cb
+}
+
 // registerUpdateHandlers suscribe el dispatcher a los updates de mensajes.
 // El manager de updates recibe el dispatcher, pero sin handlers registrados
 // los UpdateNewMessage/UpdateNewChannelMessage se descartan en silencio y la
@@ -512,12 +521,22 @@ func (cm *ClientManager) dispatchIncomingMessage(ctx context.Context, entities t
 		return nil
 	}
 	cm.mu.RLock()
-	cb := cm.onGenericMessage
+	listenerCB := cm.onGenericMessage
+	userbotCB := cm.onUserbotMessage
 	cm.mu.RUnlock()
-	if cb != nil {
-		return cb(ctx, entities, msg)
+
+	// Keep the existing listener's error semantics, but always give the
+	// independent userbot callback a chance to process the same update.
+	var listenerErr error
+	if listenerCB != nil {
+		listenerErr = listenerCB(ctx, entities, msg)
 	}
-	return nil
+	if userbotCB != nil {
+		if err := userbotCB(ctx, entities, msg); err != nil {
+			log.Printf("[USERBOT] error processing Telegram message: %v", err)
+		}
+	}
+	return listenerErr
 }
 
 func (cm *ClientManager) cacheEntities(entities tg.Entities) {
