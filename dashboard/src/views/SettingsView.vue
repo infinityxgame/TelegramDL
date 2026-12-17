@@ -1920,57 +1920,6 @@ const sendTestNotification = async () => {
                 </label>
               </div>
 
-              <div
-                class="setting-line"
-                style="border-bottom: none; padding-bottom: 0"
-              >
-                <div>
-                  <strong>{{ t('settings.userbotEnabled') }}</strong>
-                  <small>{{ t('settings.userbotDesc') }}</small>
-                </div>
-                <label class="switch">
-                  <input
-                    type="checkbox"
-                    :checked="settings.userbot_enabled"
-                    @change="patch({ userbot_enabled: $event.target.checked })"
-                  />
-                  <span></span>
-                </label>
-              </div>
-
-              <template v-if="settings.userbot_enabled">
-                <div class="notif-grid" style="margin-top: 12px">
-                  <div class="notif-field">
-                    <label class="notif-label">{{ t('settings.userbotReplyTTL') }}</label>
-                    <div class="notif-input-row">
-                      <input
-                        type="number"
-                        min="1"
-                        max="3600"
-                        step="1"
-                        :value="settings.userbot_message_ttl_seconds || 10"
-                        @change="patch({ userbot_message_ttl_seconds: Math.min(3600, Math.max(1, Number($event.target.value) || 10)) })"
-                      />
-                    </div>
-                    <small>{{ t('settings.userbotReplyTTLHint') }}</small>
-                  </div>
-                  <div class="notif-field notif-actions-col">
-                    <div class="settings-actions" style="margin-top: 0">
-                      <button
-                        type="button"
-                        class="reset-button-alt"
-                        :disabled="sendingUserbotTest"
-                        @click="sendTestUserbot"
-                      >
-                        <Send v-if="!sendingUserbotTest" :size="14" />
-                        <RefreshCw v-else :size="14" :class="{ spinning: sendingUserbotTest }" />
-                        {{ sendingUserbotTest ? t('settings.sendingTest') : t('settings.userbotTest') }}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </template>
-
               <template v-if="settings.notification_bot_enabled">
                 <div class="notif-grid">
                   <!-- Token del bot -->
@@ -2126,6 +2075,49 @@ const sendTestNotification = async () => {
                   {{ t('settings.notifySidebarHint') }}
                 </div>
               </template>
+
+              <!-- Userbot: independiente del Bot API y situado al final del acordeón -->
+              <div class="setting-line userbot-setting-line">
+                <div>
+                  <strong>{{ t('settings.userbotEnabled') }}</strong>
+                  <small>{{ t('settings.userbotDesc') }}</small>
+                </div>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    :checked="settings.userbot_enabled"
+                    @change="patch({ userbot_enabled: $event.target.checked })"
+                  />
+                  <span></span>
+                </label>
+              </div>
+
+              <div v-if="settings.userbot_enabled" class="userbot-controls">
+                <div class="notif-field userbot-ttl-field">
+                  <label class="notif-label">{{ t('settings.userbotReplyTTL') }}</label>
+                  <div class="notif-input-row">
+                    <input
+                      type="number"
+                      min="1"
+                      max="3600"
+                      step="1"
+                      :value="settings.userbot_message_ttl_seconds || 10"
+                      @change="patch({ userbot_message_ttl_seconds: Math.min(3600, Math.max(1, Number($event.target.value) || 10)) })"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="reset-button-alt userbot-test-button"
+                  :disabled="sendingUserbotTest"
+                  @click="sendTestUserbot"
+                >
+                  <Send v-if="!sendingUserbotTest" :size="14" />
+                  <RefreshCw v-else :size="14" :class="{ spinning: sendingUserbotTest }" />
+                  {{ sendingUserbotTest ? t('settings.sendingTest') : t('settings.userbotTest') }}
+                </button>
+                <small class="userbot-ttl-hint">{{ t('settings.userbotReplyTTLHint') }}</small>
+              </div>
             </div>
           </AppAccordion>
 
@@ -2507,6 +2499,55 @@ const sendTestNotification = async () => {
 
 .exposure-banner-text p {
   margin: 0;
+}
+
+.userbot-setting-line {
+  margin-top: 18px;
+  border-top: 1px solid var(--user-border);
+  padding-top: 16px;
+}
+
+.userbot-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 12px;
+  width: 100%;
+  max-width: 474px;
+  margin-top: 12px;
+}
+
+.userbot-ttl-field {
+  min-width: 0;
+}
+
+.userbot-ttl-field .notif-input-row,
+.userbot-ttl-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.userbot-test-button {
+  min-height: 38px;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.userbot-ttl-hint {
+  grid-column: 1 / -1;
+  margin-top: -2px;
+  color: var(--user-text-dim);
+}
+
+@media (max-width: 520px) {
+  .userbot-controls {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+
+  .userbot-test-button {
+    justify-self: start;
+  }
 }
 
 .proxy-section-group .setting-line.clean-line {
