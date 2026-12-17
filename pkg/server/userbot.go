@@ -3,8 +3,10 @@ package server
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 	"strconv"
+	"time"
 
 	"github.com/gotd/td/tg"
 
@@ -180,7 +182,30 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	if response == "" {
 		return nil
 	}
-	return s.clientMgr.SendMessageToPeer(ctx, msg.PeerID, msg.ID, response)
+	s.mu.RLock()
+	ttlSeconds := s.config.UserbotMessageTTLSeconds
+	s.mu.RUnlock()
+	if ttlSeconds < 1 { ttlSeconds = 10 }
+	responseID, err := s.clientMgr.SendMessageToPeerWithID(ctx, msg.PeerID, msg.ID, response)
+	if err != nil { return err }
+	// Remove the command as soon as it has been handled. The reply remains
+	// visible for the configured lifetime, except history which is closed manually.
+	deleteCtx, cancelDelete := context.WithTimeout(context.Background(), 8*time.Second)
+	if err := s.clientMgr.DeleteMessageFromPeer(deleteCtx, msg.PeerID, msg.ID); err != nil {
+		// Deletion failure must not hide an otherwise successful command.
+		log.Printf("[USERBOT] could not delete command message %d: %v", msg.ID, err)
+	}
+	cancelDelete()
+	if command.Name != "history" && responseID > 0 {
+		time.AfterFunc(time.Duration(ttlSeconds)*time.Second, func() {
+			cleanupCtx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+			defer cancel()
+			if err := s.clientMgr.DeleteMessageFromPeer(cleanupCtx, msg.PeerID, responseID); err != nil {
+				log.Printf("[USERBOT] could not delete temporary reply %d: %v", responseID, err)
+			}
+		})
+	}
+	return nil
 }
 
 func userbotChatID(peer tg.PeerClass) (int64, bool) {
