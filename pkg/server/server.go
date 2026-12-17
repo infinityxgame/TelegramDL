@@ -3467,7 +3467,7 @@ func (s *Server) handleUserbotTest(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost { s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed")); return }
 	if s.clientMgr == nil { s.errorResponse(w, http.StatusServiceUnavailable, "Telegram no está conectado"); return }
 	if _, _, err := s.clientMgr.GetSelfInfo(r.Context()); err != nil { s.errorResponse(w, http.StatusServiceUnavailable, err.Error()); return }
-	if err := s.clientMgr.SendMessageToSelf(r.Context(), i18n.T("notifier.testMessage")); err != nil { s.errorResponse(w, http.StatusBadRequest, err.Error()); return }
+	if err := s.clientMgr.SendMessageToSelf(r.Context(), userbotPlainStatusText(i18n.T("notifier.testMessage")) ); err != nil { s.errorResponse(w, http.StatusBadRequest, err.Error()); return }
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status":"ok"})
 }
 
