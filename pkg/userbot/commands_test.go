@@ -1,0 +1,29 @@
+package userbot
+
+import "testing"
+
+func TestParseCommand(t *testing.T) {
+	tests := []struct {
+		name string
+		in string
+		want string
+		ok bool
+	}{
+		{"basic", "-status", "status", true},
+		{"leading whitespace", "  \n -start", "start", true},
+		{"arguments disallowed", "-status now", "", false},
+		{"embedded mention", "yo descargo usando -download", "", false},
+		{"unknown", "-cualquiercosa", "", false},
+		{"punctuation", "-download,", "", false},
+		{"empty", "   ", "", false},
+		{"not a command", "status", "", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := ParseCommand(tt.in)
+			if ok != tt.ok || (ok && got.Name != tt.want) {
+				t.Fatalf("ParseCommand(%q) = (%+v, %v), want name %q, ok %v", tt.in, got, ok, tt.want, tt.ok)
+			}
+		})
+	}
+}
