@@ -45,7 +45,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start — mostrar esta ayuda\n-help — mostrar esta ayuda\n-status — estado de las descargas\n-history — últimas descargas\n-download — descargar el archivo del mensaje al que respondiste"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-history — últimas descargas\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
 	case "status":
 		items := s.downloader.GetDownloads()
 		counts := map[string]int{"queued": 0, "downloading": 0, "completed": 0, "failed": 0, "cancelled": 0}
