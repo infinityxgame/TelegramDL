@@ -47,7 +47,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-history — últimas descargas\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
 	case "status":
 		items := s.downloader.GetDownloads()
 		counts := map[string]int{"queued": 0, "downloading": 0, "completed": 0, "failed": 0, "cancelled": 0}
@@ -58,26 +58,6 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		}
 		response = fmt.Sprintf("TelegramDL — Estado\nEn cola: %d\nDescargando: %d\nCompletadas: %d\nFallidas: %d\nCanceladas: %d",
 			counts["queued"], counts["downloading"], counts["completed"], counts["failed"], counts["cancelled"])
-	case "history":
-		items := s.downloader.GetDownloads()
-		if len(items) == 0 {
-			response = "Todavía no hay descargas en el historial."
-			break
-		}
-		start := len(items) - 10
-		if start < 0 {
-			start = 0
-		}
-		var lines []string
-		for i := len(items) - 1; i >= start; i-- {
-			item := items[i]
-			name := strings.TrimSpace(item.FileName)
-			if name == "" {
-				name = fmt.Sprintf("Mensaje %d", item.MessageID)
-			}
-			lines = append(lines, fmt.Sprintf("• %s — %s", name, item.Status))
-		}
-		response = "Últimas descargas:\n" + strings.Join(lines, "\n")
 	case "speed":
 		s.mu.RLock()
 		current := s.config.SpeedLimit
@@ -189,14 +169,14 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	responseID, err := s.clientMgr.SendMessageToPeerWithID(ctx, msg.PeerID, msg.ID, response)
 	if err != nil { return err }
 	// Remove the command as soon as it has been handled. The reply remains
-	// visible for the configured lifetime, except history which remains persistent.
+	// visible for the configured lifetime.
 	deleteCtx, cancelDelete := context.WithTimeout(context.Background(), 8*time.Second)
 	if err := s.clientMgr.DeleteMessageFromPeer(deleteCtx, msg.PeerID, msg.ID); err != nil {
 		// Deletion failure must not hide an otherwise successful command.
 		log.Printf("[USERBOT] could not delete command message %d: %v", msg.ID, err)
 	}
 	cancelDelete()
-	if command.Name != "history" && responseID > 0 {
+	if responseID > 0 {
 		time.AfterFunc(time.Duration(ttlSeconds)*time.Second, func() {
 			cleanupCtx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 			defer cancel()
