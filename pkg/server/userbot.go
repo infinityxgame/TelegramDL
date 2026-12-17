@@ -189,7 +189,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	responseID, err := s.clientMgr.SendMessageToPeerWithID(ctx, msg.PeerID, msg.ID, response)
 	if err != nil { return err }
 	// Remove the command as soon as it has been handled. The reply remains
-	// visible for the configured lifetime, except history which is closed manually.
+	// visible for the configured lifetime, except history which remains persistent.
 	deleteCtx, cancelDelete := context.WithTimeout(context.Background(), 8*time.Second)
 	if err := s.clientMgr.DeleteMessageFromPeer(deleteCtx, msg.PeerID, msg.ID); err != nil {
 		// Deletion failure must not hide an otherwise successful command.
