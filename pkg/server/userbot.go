@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"strings"
 	"strconv"
 	"time"
 
@@ -18,7 +17,10 @@ import (
 // handleUserbotMessage procesa exclusivamente comandos escritos por el dueño
 // de la cuenta. El callback está separado del listener y del Bot API.
 func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *tg.Message) error {
-	if msg == nil || !msg.Out || msg.FwdFrom != nil || msg.EditDate != 0 || s.downloader == nil || s.clientMgr == nil {
+	if msg == nil || !msg.Out || msg.EditDate != 0 || s.downloader == nil || s.clientMgr == nil {
+		return nil
+	}
+	if _, forwarded := msg.GetFwdFrom(); forwarded {
 		return nil
 	}
 	s.mu.RLock()
