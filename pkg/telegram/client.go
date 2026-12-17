@@ -1597,56 +1597,42 @@ func (cm *ClientManager) SendToSavedMessages(ctx context.Context, text string, c
 // SendMessageToPeer responde en el mismo chat al que pertenece el mensaje.
 // replyToID=0 envía un mensaje normal; un valor positivo crea una respuesta.
 func (cm *ClientManager) SendMessageToPeer(ctx context.Context, peer tg.PeerClass, replyToID int, text string) error {
-	if strings.TrimSpace(text) == "" {
-		return errors.New("empty message")
-	}
-	if err := cm.WaitReady(ctx); err != nil {
-		return err
-	}
+	_, err := cm.SendMessageToPeerWithID(ctx, peer, replyToID, text)
+	return err
+}
+
+// SendMessageToPeerWithID sends a message and returns its Telegram message ID.
+func (cm *ClientManager) SendMessageToPeerWithID(ctx context.Context, peer tg.PeerClass, replyToID int, text string) (int, error) {
+	if strings.TrimSpace(text) == "" { return 0, errors.New("empty message") }
+	if err := cm.WaitReady(ctx); err != nil { return 0, err }
 	cm.mu.RLock()
 	raw := cm.rawClient
 	var inputPeer tg.InputPeerClass
 	switch p := peer.(type) {
 	case *tg.PeerUser:
-		if cm.knownUser != nil && cm.knownUser.ID == p.UserID {
-			inputPeer = &tg.InputPeerSelf{}
-			break
-		}
-		hash, ok := cm.userAccessHashes[p.UserID]
-		if !ok {
-			cm.mu.RUnlock()
-			return fmt.Errorf("missing access hash for user %d", p.UserID)
-		}
-		inputPeer = &tg.InputPeerUser{UserID: p.UserID, AccessHash: hash}
+		if cm.knownUser != nil && cm.knownUser.ID == p.UserID { inputPeer = &tg.InputPeerSelf{}; break }
+		hash, ok := cm.userAccessHashes[p.UserID]; if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for user %d", p.UserID) }
+		inputPeer = &tg.InputPeerUser{UserID:p.UserID, AccessHash:hash}
 	case *tg.PeerChannel:
-		hash, ok := cm.channelAccessHashes[p.ChannelID]
-		if !ok {
-			cm.mu.RUnlock()
-			return fmt.Errorf("missing access hash for channel %d", p.ChannelID)
-		}
-		inputPeer = &tg.InputPeerChannel{ChannelID: p.ChannelID, AccessHash: hash}
-	case *tg.PeerChat:
-		inputPeer = &tg.InputPeerChat{ChatID: p.ChatID}
-	default:
-		cm.mu.RUnlock()
-		return errors.New("unsupported Telegram peer")
+		hash, ok := cm.channelAccessHashes[p.ChannelID]; if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for channel %d", p.ChannelID) }
+		inputPeer = &tg.InputPeerChannel{ChannelID:p.ChannelID, AccessHash:hash}
+	case *tg.PeerChat: inputPeer = &tg.InputPeerChat{ChatID:p.ChatID}
+	default: cm.mu.RUnlock(); return 0, errors.New("unsupported Telegram peer")
 	}
 	cm.mu.RUnlock()
-	if raw == nil {
-		return errors.New("Telegram is not connected")
+	if raw == nil { return 0, errors.New("Telegram is not connected") }
+	randomID, err := messageRandomID(); if err != nil { return 0, err }
+	req := &tg.MessagesSendMessageRequest{Peer:inputPeer, Message:text, RandomID:randomID, NoWebpage:true}
+	if replyToID > 0 { req.SetReplyTo(&tg.InputReplyToMessage{ReplyToMsgID:replyToID}) }
+	result, err := raw.MessagesSendMessage(ctx, req); if err != nil { return 0, err }
+	switch updates := result.(type) {
+	case *tg.Updates:
+		for _, update := range updates.Updates { if u, ok := update.(*tg.UpdateNewMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } }; if u, ok := update.(*tg.UpdateNewChannelMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } } }
+	case *tg.UpdatesCombined:
+		for _, update := range updates.Updates { if u, ok := update.(*tg.UpdateNewMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } }; if u, ok := update.(*tg.UpdateNewChannelMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } } }
+	case *tg.UpdateShortSentMessage: return updates.ID, nil
 	}
-	randomID, err := messageRandomID()
-	if err != nil {
-		return err
-	}
-	req := &tg.MessagesSendMessageRequest{
-		Peer: inputPeer, Message: text, RandomID: randomID, NoWebpage: true,
-	}
-	if replyToID > 0 {
-		req.SetReplyTo(&tg.InputReplyToMessage{ReplyToMsgID: replyToID})
-	}
-	_, err = raw.MessagesSendMessage(ctx, req)
-	return err
+	return 0, errors.New("Telegram sent the message but did not return its ID")
 }
 
 // SendMessageToSelf sends a message to the authenticated account's Saved Messages.
