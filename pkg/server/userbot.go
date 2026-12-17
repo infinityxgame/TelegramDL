@@ -2,9 +2,11 @@ package server
 
 import (
 	"context"
+	"html"
 	"fmt"
 	"log"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gotd/td/tg"
@@ -51,15 +53,8 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	case "start", "help":
 		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
 	case "status":
-		items := s.downloader.GetDownloads()
-		counts := map[string]int{"queued": 0, "downloading": 0, "completed": 0, "failed": 0, "cancelled": 0}
-		for _, item := range items {
-			if _, exists := counts[item.Status]; exists {
-				counts[item.Status]++
-			}
-		}
-		response = fmt.Sprintf("TelegramDL — Estado\nEn cola: %d\nDescargando: %d\nCompletadas: %d\nFallidas: %d\nCanceladas: %d",
-			counts["queued"], counts["downloading"], counts["completed"], counts["failed"], counts["cancelled"])
+		// Usa el mismo contenido del /status del Bot API, sin estadísticas históricas.
+		response = userbotPlainStatusText(s.buildStatusMessageText())
 	case "speed":
 		s.mu.RLock()
 		current := s.config.SpeedLimit
@@ -168,7 +163,12 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	ttlSeconds := s.config.UserbotMessageTTLSeconds
 	s.mu.RUnlock()
 	if ttlSeconds < 1 { ttlSeconds = 10 }
-	responseID, err := s.clientMgr.SendMessageToPeerWithID(ctx, msg.PeerID, msg.ID, response)
+	// Si el comando responde a un mensaje, ancla la respuesta al mensaje original.
+	responseReplyToID := msg.ID
+	if replyTo > 0 {
+		responseReplyToID = replyTo
+	}
+	responseID, err := s.clientMgr.SendMessageToPeerWithID(ctx, msg.PeerID, responseReplyToID, response)
 	if err != nil { return err }
 	// Remove the command as soon as it has been handled. The reply remains
 	// visible for the configured lifetime.
@@ -188,6 +188,16 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		})
 	}
 	return nil
+}
+
+// userbotPlainStatusText adapta el texto HTML del Bot API a texto plano MTProto.
+func userbotPlainStatusText(status string) string {
+	replacer := strings.NewReplacer(
+		"<b>", "", "</b>", "",
+		"<i>", "", "</i>", "",
+		"<code>", "", "</code>", "",
+	)
+	return html.UnescapeString(replacer.Replace(status))
 }
 
 func userbotChatID(peer tg.PeerClass) (int64, bool) {
