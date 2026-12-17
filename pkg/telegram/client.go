@@ -1608,6 +1608,10 @@ func (cm *ClientManager) SendMessageToPeer(ctx context.Context, peer tg.PeerClas
 	var inputPeer tg.InputPeerClass
 	switch p := peer.(type) {
 	case *tg.PeerUser:
+		if cm.knownUser != nil && cm.knownUser.ID == p.UserID {
+			inputPeer = &tg.InputPeerSelf{}
+			break
+		}
 		hash, ok := cm.userAccessHashes[p.UserID]
 		if !ok {
 			cm.mu.RUnlock()
