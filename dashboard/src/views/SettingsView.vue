@@ -990,6 +990,7 @@ const onImportDownloadsFile = async (event) => {
 const showBotToken = ref(false)
 const detectingChat = ref(false)
 const sendingTest = ref(false)
+const sendingUserbotTest = ref(false)
 const detectedChatName = ref('')
 
 const detectChat = async () => {
@@ -1021,6 +1022,24 @@ const detectChat = async () => {
     props.notify(err.message || t('settings.detectError'), true)
   } finally {
     detectingChat.value = false
+  }
+}
+
+const sendTestUserbot = async () => {
+  sendingUserbotTest.value = true
+  try {
+    const response = await fetch('/api/userbot/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({})
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(data.detail || data.error || t('settings.userbotTestError'))
+    props.notify(t('settings.testSent'))
+  } catch (err) {
+    props.notify(err.message || t('settings.userbotTestError'), true)
+  } finally {
+    sendingUserbotTest.value = false
   }
 }
 
@@ -1918,6 +1937,39 @@ const sendTestNotification = async () => {
                   <span></span>
                 </label>
               </div>
+
+              <template v-if="settings.userbot_enabled">
+                <div class="notif-grid" style="margin-top: 12px">
+                  <div class="notif-field">
+                    <label class="notif-label">{{ t('settings.userbotReplyTTL') }}</label>
+                    <div class="notif-input-row">
+                      <input
+                        type="number"
+                        min="1"
+                        max="3600"
+                        step="1"
+                        :value="settings.userbot_message_ttl_seconds || 10"
+                        @change="patch({ userbot_message_ttl_seconds: Math.min(3600, Math.max(1, Number($event.target.value) || 10)) })"
+                      />
+                    </div>
+                    <small>{{ t('settings.userbotReplyTTLHint') }}</small>
+                  </div>
+                  <div class="notif-field notif-actions-col">
+                    <div class="settings-actions" style="margin-top: 0">
+                      <button
+                        type="button"
+                        class="reset-button-alt"
+                        :disabled="sendingUserbotTest"
+                        @click="sendTestUserbot"
+                      >
+                        <Send v-if="!sendingUserbotTest" :size="14" />
+                        <RefreshCw v-else :size="14" :class="{ spinning: sendingUserbotTest }" />
+                        {{ sendingUserbotTest ? t('settings.sendingTest') : t('settings.userbotTest') }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </template>
 
               <template v-if="settings.notification_bot_enabled">
                 <div class="notif-grid">
