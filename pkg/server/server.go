@@ -212,6 +212,9 @@ func NewServer(
 		s.triggerBroadcast()
 	})
 
+	if cm != nil {
+		cm.SetUserbotMessageCallback(s.handleUserbotMessage)
+	}
 	s.restartBotListener()
 
 	return s
