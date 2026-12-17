@@ -26,6 +26,8 @@ var commandSpecs = map[string]bool{
 	"cancelall": false,
 	"cancel_all": false,
 	"download": false,
+	"history":  true,
+	"delete":   true,
 }
 
 // ParseCommand recognizes only an allow-listed command at the beginning of a

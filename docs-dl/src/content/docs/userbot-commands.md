@@ -50,6 +50,8 @@ El Userbot utiliza tu propia cuenta. Los comandos deben enviarse desde esa cuent
 | `-start` | Muestra la ayuda y la lista de comandos. |
 | `-help` | Muestra la misma ayuda que `-start`. |
 | `-status` | Muestra una captura del estado actual de las descargas. |
+| `-history [página]` | Muestra el historial de descargas, 10 registros por página. |
+| `-delete número` | Elimina el archivo y su registro del historial. |
 | `-speed` | Consulta o cambia el límite global de velocidad. |
 | `-skip` | Omite la descarga activa o, si no existe, la primera tarea en cola. |
 | `-pause` | Pausa o reanuda la cola de descargas. |
@@ -74,6 +76,14 @@ Muestra una captura del estado de la cola en ese momento, utilizando el mismo re
 - Cantidad de tareas activas o pendientes.
 
 Si hay descargas en curso, se muestran primero las activas; si no, se muestran las tareas pendientes o pausadas. El mensaje es una consulta puntual: **no se actualiza periódicamente**. No incluye estadísticas históricas de descargas completadas, fallidas o canceladas.
+
+### `-history` — Historial de descargas
+
+Muestra las descargas completadas, canceladas o fallidas, diez por página. Usa `-history 2` para abrir directamente la segunda página. La numeración es global: si una descarga aparece como número 12, utiliza `-delete 12` para eliminarla.
+
+### `-delete` — Eliminar una descarga
+
+`-delete número` elimina el archivo descargado y su registro del historial. Para descargas fallidas o canceladas también limpia los datos temporales. Si otra entrada del historial comparte la misma ruta, el motor protege el archivo compartido.
 
 ### `-speed` — Consultar o cambiar la velocidad
 

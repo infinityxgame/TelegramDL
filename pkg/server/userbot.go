@@ -51,10 +51,48 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-history [página] — historial de descargas (10 por página)\n-delete número — elimina el archivo y su registro del historial\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
 	case "status":
 		// Usa el mismo contenido del /status del Bot API, sin estadísticas históricas.
 		response = userbotPlainStatusText(s.buildStatusMessageText())
+	case "history":
+		page := 1
+		if len(command.Args) > 1 {
+			response = "Uso: -history o -history 2 para abrir una página concreta."
+			break
+		}
+		if len(command.Args) == 1 {
+			parsed, err := strconv.Atoi(command.Args[0])
+			if err != nil || parsed < 1 {
+				response = "La página debe ser un número mayor que cero. Ejemplo: -history 2."
+				break
+			}
+			page = parsed
+		}
+		response = userbotHistoryPage(s, page)
+	case "delete":
+		if len(command.Args) != 1 {
+			response = "Uso: -delete número. Consulta -history para ver los números de cada descarga."
+			break
+		}
+		index, err := strconv.Atoi(command.Args[0])
+		if err != nil || index < 1 {
+			response = "El número de descarga debe ser un entero mayor que cero. Consulta -history."
+			break
+		}
+		items := userbotHistoryItems(s)
+		if index > len(items) {
+			response = fmt.Sprintf("No existe la descarga número %d. Consulta -history para ver el historial actual.", index)
+			break
+		}
+		item := items[index-1]
+		if err := s.downloader.DeleteDownload(item.ID, true); err != nil {
+			log.Printf("[USERBOT] could not delete history item %s: %v", item.ID, err)
+			response = "No se pudo eliminar la descarga: " + err.Error()
+			break
+		}
+		s.broadcastState()
+		response = "Descarga eliminada: " + item.FileName
 	case "speed":
 		s.mu.RLock()
 		current := s.config.SpeedLimit
@@ -188,6 +226,61 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		})
 	}
 	return nil
+}
+
+// userbotHistoryItems devuelve solo las descargas terminales que aparecen en el historial del bot.
+func userbotHistoryItems(s *Server) []storage.DownloadItem {
+	if s == nil || s.downloader == nil {
+		return nil
+	}
+	items := s.downloader.GetDownloads()
+	filtered := make([]storage.DownloadItem, 0, len(items))
+	for _, item := range items {
+		if item.Status == "completed" || item.Status == "cancelled" || item.Status == "failed" {
+			filtered = append(filtered, item)
+		}
+	}
+	return filtered
+}
+
+// userbotHistoryPage muestra diez registros por página. La numeración es global
+// para que -delete use el mismo número que aparece en cualquier página.
+func userbotHistoryPage(s *Server, page int) string {
+	items := userbotHistoryItems(s)
+	if len(items) == 0 {
+		return "Historial de descargas\n\nNo hay descargas completadas, canceladas o fallidas."
+	}
+	const pageSize = 10
+	pageCount := (len(items) + pageSize - 1) / pageSize
+	if page > pageCount {
+		page = pageCount
+	}
+	start := (page - 1) * pageSize
+	end := start + pageSize
+	if end > len(items) {
+		end = len(items)
+	}
+	lines := make([]string, 0, end-start)
+	for i := start; i < end; i++ {
+		item := items[i]
+		status := "Cancelado"
+		switch item.Status {
+		case "completed":
+			status = "Completado"
+		case "failed":
+			status = "Fallido"
+		}
+		name := strings.NewReplacer("\n", " ", "\r", " ").Replace(item.FileName)
+		if name == "" {
+			name = item.ID
+		}
+		size := item.TotalStr
+		if size == "" {
+			size = "tamaño desconocido"
+		}
+		lines = append(lines, fmt.Sprintf("%d. %s — %s — %s", i+1, name, status, size))
+	}
+	return fmt.Sprintf("Historial de descargas (%d–%d de %d) — página %d/%d\n\n%s\n\nPara eliminar una descarga: -delete número.", start+1, end, len(items), page, pageCount, strings.Join(lines, "\n"))
 }
 
 // userbotPlainStatusText adapta el texto HTML del Bot API a texto plano MTProto.
