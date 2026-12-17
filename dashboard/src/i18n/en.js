@@ -517,6 +517,8 @@ export default {
     spaceCriticalText:
       'Due to external changes to your disk, there is no longer enough space to complete the queued downloads.\n\nYou need to free at least {needed} or cancel some tasks to avoid errors.',
     notificationsTitle: 'Telegram & Download Notifications',
+    userbotEnabled: 'Enable Userbot',
+    userbotDesc: 'Run dash-prefixed commands from your outgoing messages using TelegramDL’s existing Telegram session, without configuring another bot.',
     notificationsSub: 'Receive alerts via your own bot',
     notificationsEnabled: 'Enable notifications',
     notificationsDesc:
