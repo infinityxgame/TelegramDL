@@ -589,6 +589,7 @@ func DefaultConfig() Config {
 		ListenerChats:     []ListenerChat{},
 		ListenerChatIDs:   []int64{},
 		BotFileNamingMode: "auto",
+		UserbotMessageTTLSeconds: 10,
 		ProxyEnabled:      false,
 		ProxyType:         "socks5",
 		ProxyHost:         "",
@@ -725,6 +726,7 @@ func NormalizeConfig(raw Config) Config {
 	}
 
 	// Normalizar campos de notificaciones
+	if raw.UserbotMessageTTLSeconds < 1 { raw.UserbotMessageTTLSeconds = 10 } else if raw.UserbotMessageTTLSeconds > 3600 { raw.UserbotMessageTTLSeconds = 3600 }
 	raw.NotificationBotToken = strings.TrimSpace(raw.NotificationBotToken)
 	if raw.NotificationTopicID != nil && *raw.NotificationTopicID <= 0 {
 		raw.NotificationTopicID = nil
