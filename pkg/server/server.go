@@ -3005,6 +3005,11 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	if v, ok := raw["userbot_enabled"]; ok && v != nil {
+		if b, ok := v.(bool); ok {
+			cfg.UserbotEnabled = b
+		}
+	}
 	if v, ok := raw["notification_bot_enabled"]; ok && v != nil {
 		if b, ok := v.(bool); ok {
 			cfg.NotificationBotEnabled = b
