@@ -18,6 +18,7 @@ func TestParseCommand(t *testing.T) {
 		{"arguments disallowed", "-status now", "", false},
 		{"embedded mention", "yo descargo usando -download", "", false},
 		{"unknown", "-cualquiercosa", "", false},
+		{"history removed", "-history", "", false},
 		{"punctuation", "-download,", "", false},
 		{"empty", "   ", "", false},
 		{"not a command", "status", "", false},
