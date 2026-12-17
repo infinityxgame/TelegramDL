@@ -1649,6 +1649,33 @@ func (cm *ClientManager) SendMessageToPeer(ctx context.Context, peer tg.PeerClas
 	return err
 }
 
+// SendMessageToSelf sends a message to the authenticated account's Saved Messages.
+func (cm *ClientManager) SendMessageToSelf(ctx context.Context, text string) error {
+	id, _, err := cm.GetSelfInfo(ctx)
+	if err != nil { return err }
+	return cm.SendMessageToPeer(ctx, &tg.PeerUser{UserID:id}, 0, text)
+}
+
+// DeleteMessageFromPeer deletes one message sent by this account in the given peer.
+func (cm *ClientManager) DeleteMessageFromPeer(ctx context.Context, peer tg.PeerClass, messageID int) error {
+	if messageID <= 0 { return errors.New("invalid message id") }
+	if err := cm.WaitReady(ctx); err != nil { return err }
+	cm.mu.RLock()
+	raw := cm.rawClient
+	var channel tg.InputChannelClass
+	isChannel := false
+	if p, ok := peer.(*tg.PeerChannel); ok {
+		hash, exists := cm.channelAccessHashes[p.ChannelID]
+		if !exists { cm.mu.RUnlock(); return fmt.Errorf("missing access hash for channel %d", p.ChannelID) }
+		channel = &tg.InputChannel{ChannelID:p.ChannelID, AccessHash:hash}; isChannel = true
+	}
+	cm.mu.RUnlock()
+	if raw == nil { return errors.New("Telegram is not connected") }
+	if isChannel { _, err := raw.ChannelsDeleteMessages(ctx, &tg.ChannelsDeleteMessagesRequest{Channel:channel, ID:[]int{messageID}}); return err }
+	_, err := raw.MessagesDeleteMessages(ctx, &tg.MessagesDeleteMessagesRequest{ID:[]int{messageID}, Revoke:true})
+	return err
+}
+
 // GetSelfInfo devuelve la ID del usuario de Telegram y su nombre de pantalla si la sesión está activa.
 func (cm *ClientManager) GetSelfInfo(ctx context.Context) (int64, string, error) {
 	cm.mu.RLock()
