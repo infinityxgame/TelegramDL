@@ -51,7 +51,8 @@ Userbot uses your own Telegram account. Commands must be sent from that account,
 | `-help` | Displays the same help as `-start`. |
 | `-status` | Shows a snapshot of the current download status. |
 | `-history [page]` | Shows download history, 10 entries per page. |
-| `-delete number` | Deletes the file and its history record. |
+| `-delete number` | Deletes one file and its history record. |
+| `-delete start-end` | Immediately deletes every download in the inclusive range. |
 | `-speed` | Checks or changes the global speed limit. |
 | `-skip` | Skips the active download or, if none exists, the first queued task. |
 | `-pause` | Pauses or resumes the download queue. |
@@ -79,11 +80,11 @@ If downloads are in progress, active tasks are shown first; otherwise, queued or
 
 ### `-history` — Download history
 
-Shows completed, cancelled, or failed downloads, ten per page. Use `-history 2` to open the second page directly. Numbering is global: if a download is listed as number 12, use `-delete 12` to remove it.
+Shows completed, cancelled, or failed downloads, ten per page. Use `-history 2` to open the second page directly. Numbering is global: if a download is listed as number 12, use `-delete 12` to remove it. You can also delete a whole range directly: for example, `-delete 1-10` deletes entries 1 through 10, inclusive. No confirmation is requested. The range must be ascending, and every number must exist in the current history.
 
 ### `-delete` — Delete a download
 
-`-delete number` removes the downloaded file and its history record. For failed or cancelled downloads, it also cleans up temporary data. If another history entry references the same file path, the download engine protects the shared file.
+`-delete number` removes the downloaded file and its history record. It also accepts ranges: `-delete 1-10` immediately deletes entries 1 through 10, inclusive, without confirmation. For failed or cancelled downloads, it also cleans up temporary data. If another history entry references the same file path, the download engine protects the shared file. If an item in the range cannot be deleted, the result reports the number of successful deletions and failures.
 
 ### `-speed` — Check or change speed
 

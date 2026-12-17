@@ -51,7 +51,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-history [página] — historial de descargas (10 por página)\n-delete número — elimina el archivo y su registro del historial\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-history [página] — historial de descargas (10 por página)\n-delete número o inicio-fin — elimina una descarga o un rango del historial\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
 	case "status":
 		// Usa el mismo contenido del /status del Bot API, sin estadísticas históricas.
 		response = userbotPlainStatusText(s.buildStatusMessageText())
@@ -72,27 +72,41 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		response = userbotHistoryPage(s, page)
 	case "delete":
 		if len(command.Args) != 1 {
-			response = "Uso: -delete número. Consulta -history para ver los números de cada descarga."
+			response = "Uso: -delete número o -delete inicio-fin. Ejemplo: -delete 1-10. Consulta -history para ver la numeración."
 			break
 		}
-		index, err := strconv.Atoi(command.Args[0])
-		if err != nil || index < 1 {
-			response = "El número de descarga debe ser un entero mayor que cero. Consulta -history."
+		start, end, valid := userbot.ParseDeleteRange(command.Args[0])
+		if !valid {
+			response = "Rango inválido. Usa un número o un rango ascendente, por ejemplo -delete 3 o -delete 1-10."
 			break
 		}
 		items := userbotHistoryItems(s)
-		if index > len(items) {
-			response = fmt.Sprintf("No existe la descarga número %d. Consulta -history para ver el historial actual.", index)
+		if start > len(items) || end > len(items) {
+			response = fmt.Sprintf("El rango %d-%d supera las %d descargas del historial actual. Consulta -history.", start, end, len(items))
 			break
 		}
-		item := items[index-1]
-		if err := s.downloader.DeleteDownload(item.ID, true); err != nil {
-			log.Printf("[USERBOT] could not delete history item %s: %v", item.ID, err)
-			response = "No se pudo eliminar la descarga: " + err.Error()
-			break
+		deleted, failed := 0, 0
+		for i := start - 1; i < end; i++ {
+			item := items[i]
+			if err := s.downloader.DeleteDownload(item.ID, true); err != nil {
+				failed++
+				log.Printf("[USERBOT] could not delete history item %s: %v", item.ID, err)
+				continue
+			}
+			deleted++
 		}
-		s.broadcastState()
-		response = "Descarga eliminada: " + item.FileName
+		if deleted > 0 {
+			s.broadcastState()
+		}
+		if start == end {
+			if failed > 0 {
+				response = "No se pudo eliminar la descarga número " + strconv.Itoa(start) + "."
+			} else {
+				response = "Descarga eliminada: " + items[start-1].FileName
+			}
+		} else {
+			response = fmt.Sprintf("Eliminación del rango %d-%d finalizada: %d eliminadas, %d errores.", start, end, deleted, failed)
+		}
 	case "speed":
 		s.mu.RLock()
 		current := s.config.SpeedLimit
@@ -280,7 +294,7 @@ func userbotHistoryPage(s *Server, page int) string {
 		}
 		lines = append(lines, fmt.Sprintf("%d. %s — %s — %s", i+1, name, status, size))
 	}
-	return fmt.Sprintf("Historial de descargas (%d–%d de %d) — página %d/%d\n\n%s\n\nPara eliminar una descarga: -delete número.", start+1, end, len(items), page, pageCount, strings.Join(lines, "\n"))
+	return fmt.Sprintf("Historial de descargas (%d–%d de %d) — página %d/%d\n\n%s\n\nPara eliminar una descarga: -delete número. Para eliminar un rango: -delete inicio-fin.", start+1, end, len(items), page, pageCount, strings.Join(lines, "\n"))
 }
 
 // userbotPlainStatusText adapta el texto HTML del Bot API a texto plano MTProto.

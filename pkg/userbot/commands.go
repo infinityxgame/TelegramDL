@@ -4,6 +4,7 @@
 package userbot
 
 import (
+	"strconv"
 	"strings"
 )
 
@@ -54,4 +55,26 @@ func ParseCommand(message string) (Command, bool) {
 	}
 
 	return Command{Name: name, Args: append([]string(nil), fields[1:]...)}, true
+}
+
+
+// ParseDeleteRange parses a history index or an inclusive range such as "3-10".
+// It rejects zero, malformed ranges, and descending ranges.
+func ParseDeleteRange(value string) (start, end int, ok bool) {
+	parts := strings.Split(value, "-")
+	if len(parts) < 1 || len(parts) > 2 {
+		return 0, 0, false
+	}
+	start, err := strconv.Atoi(parts[0])
+	if err != nil || start < 1 {
+		return 0, 0, false
+	}
+	end = start
+	if len(parts) == 2 {
+		end, err = strconv.Atoi(parts[1])
+		if err != nil || end < start {
+			return 0, 0, false
+		}
+	}
+	return start, end, true
 }

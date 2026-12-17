@@ -51,7 +51,8 @@ El Userbot utiliza tu propia cuenta. Los comandos deben enviarse desde esa cuent
 | `-help` | Muestra la misma ayuda que `-start`. |
 | `-status` | Muestra una captura del estado actual de las descargas. |
 | `-history [página]` | Muestra el historial de descargas, 10 registros por página. |
-| `-delete número` | Elimina el archivo y su registro del historial. |
+| `-delete número` | Elimina un archivo y su registro del historial. |
+| `-delete inicio-fin` | Elimina directamente todas las descargas del rango indicado, ambos extremos incluidos. |
 | `-speed` | Consulta o cambia el límite global de velocidad. |
 | `-skip` | Omite la descarga activa o, si no existe, la primera tarea en cola. |
 | `-pause` | Pausa o reanuda la cola de descargas. |
@@ -79,11 +80,11 @@ Si hay descargas en curso, se muestran primero las activas; si no, se muestran l
 
 ### `-history` — Historial de descargas
 
-Muestra las descargas completadas, canceladas o fallidas, diez por página. Usa `-history 2` para abrir directamente la segunda página. La numeración es global: si una descarga aparece como número 12, utiliza `-delete 12` para eliminarla.
+Muestra las descargas completadas, canceladas o fallidas, diez por página. Usa `-history 2` para abrir directamente la segunda página. La numeración es global: si una descarga aparece como número 12, utiliza `-delete 12` para eliminarla. También puedes eliminar un rango completo de forma directa, por ejemplo `-delete 1-10` elimina las entradas del 1 al 10, ambos incluidos. No se solicita confirmación. El rango debe ser ascendente y todos sus números deben existir en el historial actual.
 
 ### `-delete` — Eliminar una descarga
 
-`-delete número` elimina el archivo descargado y su registro del historial. Para descargas fallidas o canceladas también limpia los datos temporales. Si otra entrada del historial comparte la misma ruta, el motor protege el archivo compartido.
+`-delete número` elimina el archivo descargado y su registro del historial. También acepta rangos: `-delete 1-10` elimina directamente las entradas numeradas del 1 al 10, ambos incluidos, sin confirmación. Para descargas fallidas o canceladas también limpia los datos temporales. Si otra entrada del historial comparte la misma ruta, el motor protege el archivo compartido. Si algún elemento del rango no se puede eliminar, el resultado informa cuántos se eliminaron y cuántos fallaron.
 
 ### `-speed` — Consultar o cambiar la velocidad
 

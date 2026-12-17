@@ -34,3 +34,31 @@ func TestParseCommand(t *testing.T) {
 		})
 	}
 }
+
+func TestParseDeleteRange(t *testing.T) {
+	tests := []struct {
+		input string
+		start int
+		end int
+		ok bool
+	}{
+		{"3", 3, 3, true},
+		{"1-10", 1, 10, true},
+		{"10-10", 10, 10, true},
+		{"0", 0, 0, false},
+		{"1-0", 0, 0, false},
+		{"10-1", 0, 0, false},
+		{"1-", 0, 0, false},
+		{"-2", 0, 0, false},
+		{"1-2-3", 0, 0, false},
+		{"abc", 0, 0, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.input, func(t *testing.T) {
+			start, end, ok := ParseDeleteRange(tt.input)
+			if start != tt.start || end != tt.end || ok != tt.ok {
+				t.Fatalf("ParseDeleteRange(%q) = (%d, %d, %v), want (%d, %d, %v)", tt.input, start, end, ok, tt.start, tt.end, tt.ok)
+			}
+		})
+	}
+}
