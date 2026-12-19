@@ -11,7 +11,6 @@ La integración no requiere introducir direcciones, tokens ni configurar conexio
 
 - Una versión de TelegramDL que incluya la integración con PhoneBox.
 - [PhoneBox 0.11.5 o posterior](https://github.com/ersinkoc/phonebox/releases).
-- Un dispositivo con **Android 10 o posterior**.
 - PhoneBox instalado y conectado entre la computadora y el teléfono, mediante USB o Wi-Fi.
 
 ## Descargar el plugin
