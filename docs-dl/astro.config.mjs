@@ -108,6 +108,13 @@ export default defineConfig({
 					link: '/notifications',
 				},
 				{
+					label: 'Integración con PhoneBox',
+					translations: {
+						en: 'PhoneBox Integration',
+					},
+					link: '/phonebox',
+				},
+				{
 					label: 'Acceso Remoto',
 					translations: {
 						en: 'Remote Access',
