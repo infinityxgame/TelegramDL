@@ -176,12 +176,17 @@ starlight-sidebar {
     border-inline-end: 1px solid var(--sl-color-gray-5) !important; /* Mantenemos una única línea limpia divisoria */
 }
 
-/* Force active/selected link in the sidebar to have black text in light mode for proper contrast */
+/* Active sidebar item: use a light pink background in light mode so black text stays readable. */
 [data-theme='light'] .sidebar-content a[aria-current="page"],
-[data-theme='light'] .sidebar-content a[aria-current="page"] *,
 :root[data-theme='light'] .sidebar-content a[aria-current="page"] {
+    background-color: var(--sl-color-accent-low) !important;
     color: #000000 !important;
     font-weight: 600 !important;
+}
+
+[data-theme='light'] .sidebar-content a[aria-current="page"] *,
+:root[data-theme='light'] .sidebar-content a[aria-current="page"] * {
+    color: #000000 !important;
 }
 
 /* Cards style (wxt.dev style: small, compact, clean text, links highlighted) */
