@@ -11,7 +11,6 @@ No addresses, tokens, or manual connection settings are required: TelegramDL aut
 
 - A TelegramDL version that includes PhoneBox integration support.
 - [PhoneBox 0.11.5 or later](https://github.com/ersinkoc/phonebox/releases).
-- A device running **Android 10 or later**.
 - PhoneBox installed and connected between the computer and phone, over USB or Wi-Fi.
 
 ## Download the plugin
