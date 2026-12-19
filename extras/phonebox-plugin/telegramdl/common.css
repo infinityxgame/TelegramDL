@@ -1,0 +1,21 @@
+:root { --accent: #42adfa; --ok: #39d98a; --warn: #ffc24b; --bad: #ff6b6b; --line: rgba(255,255,255,.1); --soft: rgba(255,255,255,.055); --dim: rgba(238,242,246,.62); }
+html[data-theme=white] { --ok: #12915a; --warn: #a86a00; --bad: #cf3030; --line: rgba(20,35,50,.14); --soft: rgba(20,35,50,.06); --dim: rgba(27,39,51,.68); }
+/* PhoneBox pone el color claro en body también con el tema blanco */
+html[data-theme=white] body { color: #1b2733; }
+* { box-sizing: border-box; }
+#app { height: 100%; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+.dim { color: var(--dim); }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--c, var(--accent)); transition: width .6s linear; }
+.empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; text-align: center; }
+.empty b { font-size: 15px; }
+.empty span { max-width: 34em; }
+.empty svg { width: 38px; height: 38px; color: var(--accent); flex: none; }
+.s-downloading { --c: var(--accent); }
+.s-queued, .s-pending, .s-cancelled, .s-skipped, .s-duplicate { --c: var(--dim); }
+.s-paused { --c: var(--warn); }
+.s-completed { --c: var(--ok); }
+.s-failed { --c: var(--bad); }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }

@@ -90,6 +90,9 @@ var messagesES = map[string]string{
 	"server.logoutFailed":            "No se pudo cerrar la sesión de Telegram",
 	"server.logoutFailedDetail":      "No se pudo cerrar la sesión de Telegram: %s",
 
+	// Panel PhoneBox
+	"server.phoneBoxError": "No se pudieron enviar las descargas a PhoneBox: %v",
+
 	// Límites de red y WebSocket (SEC-16/SEC-32)
 	"server.authRejected":     "Solicitud rechazada: token de acceso inválido o ausente",
 	"server.wsTooManyClients": "Demasiados paneles conectados a la vez; vuelve a intentarlo en unos segundos",

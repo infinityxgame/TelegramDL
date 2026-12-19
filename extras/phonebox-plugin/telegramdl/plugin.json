@@ -1,0 +1,44 @@
+{
+  "api": 1,
+  "id": "telegramdl",
+  "name": "TelegramDL",
+  "description": "Live view of your TelegramDL downloads: speed, progress, time left, queue and free disk space.",
+  "version": "1.0.0",
+  "author": "InfinityxGame and contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/infinityxgame/TelegramDL",
+  "minPhoneBox": "0.11.5",
+  "icon": "icon.png",
+  "reads": { "push": ["telegramdl.status"], "state": [] },
+  "locales": ["en", "es"],
+  "widgets": [
+    {
+      "id": "downloads",
+      "name": "TelegramDL downloads",
+      "desc": "Every download with its progress, speed and time left, plus a speed graph, the queue and the free disk space.",
+      "html": "downloads.html",
+      "css": ["common.css", "downloads.css"],
+      "js": ["common.js", "downloads.js"],
+      "w": 6, "h": 4, "minW": 3, "minH": 2,
+      "options": [
+        { "key": "names", "label": "Show file names", "type": "bool", "default": true },
+        { "key": "history", "label": "Show finished downloads", "type": "bool", "default": true },
+        { "key": "graph", "label": "Show the speed graph", "type": "bool", "default": true },
+        { "key": "accent", "label": "Accent colour", "type": "color", "default": "#42adfa", "section": "Look" }
+      ]
+    },
+    {
+      "id": "summary",
+      "name": "TelegramDL summary",
+      "desc": "A small tile with the overall progress, the total speed and how many downloads are left.",
+      "html": "summary.html",
+      "css": ["common.css", "summary.css"],
+      "js": ["common.js", "summary.js"],
+      "w": 3, "h": 2, "minW": 2, "minH": 1,
+      "options": [
+        { "key": "names", "label": "Show the file name", "type": "bool", "default": true },
+        { "key": "accent", "label": "Accent colour", "type": "color", "default": "#42adfa", "section": "Look" }
+      ]
+    }
+  ]
+}

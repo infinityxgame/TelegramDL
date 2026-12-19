@@ -964,6 +964,7 @@ func (s *Server) Start(port int) error {
 	// Tarea de refresco y broadcast periódico debounced
 	go s.periodicBroadcastLoop()
 	go s.broadcastDebounceLoop()
+	go s.newPhoneBoxReporter().Run(s.stopCh)
 
 	// Comprobación de actualización inmediata al iniciar
 	go func() {
