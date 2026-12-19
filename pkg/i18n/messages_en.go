@@ -89,6 +89,9 @@ var messagesEN = map[string]string{
 	"server.logoutFailed":            "Could not close the Telegram session",
 	"server.logoutFailedDetail":      "Could not close the Telegram session: %s",
 
+	// PhoneBox panel
+	"server.phoneBoxError": "Could not send the downloads to PhoneBox: %v",
+
 	// Network and WebSocket limits (SEC-16/SEC-32)
 	"server.authRejected":     "Request rejected: missing or invalid access token",
 	"server.wsTooManyClients": "Too many dashboard clients connected at once; try again in a few seconds",
