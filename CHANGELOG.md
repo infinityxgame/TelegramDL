@@ -3,6 +3,40 @@
 All notable changes to TelegramDL are documented in this file.
 Todas las novedades de TelegramDL se documentan en este archivo.
 
+## [2.8.1] - 2026-12-20
+
+### English
+
+#### ✨ New features
+
+1. **Ephemeral message content**
+   - Detect inline callback buttons in the Historical Scanner that can unlock or deliver ephemeral media.
+   - Unlock content directly from scanner results; returned files are added to the download queue.
+   - Automatically press compatible message buttons when adding a message link, with an option to disable this behavior.
+
+#### 🚀 Improvements
+
+1. **Ephemeral download controls**
+   - Added a message-button toggle beside the download URL field. Its state is saved locally and restored after restarting TelegramDL.
+   - Callback-only scanner results are kept separate from regular file selection and bulk download actions.
+
+### Español
+
+#### ✨ Novedades
+
+1. **Contenido de mensajes efímeros**
+   - Detecta en el Escáner Histórico los botones inline de tipo callback que permiten desbloquear o entregar contenido multimedia efímero.
+   - Permite desbloquear el contenido directamente desde los resultados del escáner; los archivos recibidos se añaden a la cola de descargas.
+   - Puede pulsar automáticamente los botones compatibles al añadir el enlace de un mensaje, con una opción para desactivar este comportamiento.
+
+#### 🚀 Mejoras
+
+1. **Controles de descarga efímera**
+   - Se añadió un interruptor para los botones del mensaje junto al campo de URL de descarga. Su estado se guarda localmente y se restaura al reiniciar TelegramDL.
+   - Los resultados del escáner que solo contienen botones callback se mantienen separados de la selección de archivos normales y de las descargas masivas.
+
+---
+
 ## [2.8.0] - 2026-12-19
 
 ### English
