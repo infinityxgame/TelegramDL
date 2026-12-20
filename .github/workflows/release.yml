@@ -379,6 +379,99 @@ jobs:
 
           cat release_notes.md
 
+      # Prepara el changelog de la versión en español e inglés como HTML válido
+      # para Telegram (la API sólo admite un subconjunto de etiquetas).
+      - name: Prepare Telegram changelogs
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}" python3 - <<'PY'
+          import html
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          text = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          entry = re.search(
+              rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
+              text,
+              flags=re.MULTILINE | re.DOTALL,
+          )
+          if not entry:
+              raise SystemExit(f"No CHANGELOG.md entry found for version {version}")
+
+          def extract_section(title):
+              sections = re.split(r"^###\s+(.+?)\s*$", entry.group(1), flags=re.MULTILINE)
+              for index in range(1, len(sections), 2):
+                  if sections[index] == title:
+                      body = re.split(
+                          r"^---\s*$", sections[index + 1], maxsplit=1, flags=re.MULTILINE
+                      )[0]
+                      return body.strip()
+              raise SystemExit(f"Missing '{title}' section in CHANGELOG.md for version {version}")
+
+          def render_telegram_html(markdown):
+              output = []
+              for raw_line in markdown.splitlines():
+                  line = raw_line.strip()
+                  if not line:
+                      if output and output[-1] != "":
+                          output.append("")
+                      continue
+
+                  heading = re.match(r"^#{1,6}\s+(.+)$", line)
+                  if heading:
+                      output.append(f"<b>{html.escape(heading.group(1), quote=True)}</b>")
+                      continue
+
+                  escaped = html.escape(line, quote=True)
+                  escaped = re.sub(
+                      r"\[([^\]]+)\]\(([^)]+)\)",
+                      lambda match: f'<a href="{match.group(2)}">{match.group(1)}</a>',
+                      escaped,
+                  )
+                  escaped = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escaped)
+                  escaped = re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+                  output.append(escaped)
+              return "\n".join(output).strip()
+
+          release_url = (
+              f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+              f"/releases/tag/{os.environ['GITHUB_REF_NAME']}"
+          )
+
+          def fit_telegram(message, title, full_note):
+              header = f"<b>{html.escape(title)}</b>\n\n"
+              message = header + message
+              limit = 3800
+              if len(message) <= limit:
+                  return message
+              note = f"\n\n...\n<b>{html.escape(full_note)}:</b> {release_url}"
+              cutoff = message.rfind("\n", 0, limit - len(note))
+              if cutoff < len(header):
+                  cutoff = limit - len(note)
+              return message[:cutoff].rstrip() + note
+
+          spanish = fit_telegram(
+              render_telegram_html(extract_section("Español")),
+              f"Changelog de TelegramDL {os.environ['GITHUB_REF_NAME']} (Español)",
+              "Changelog completo",
+          )
+          english = fit_telegram(
+              render_telegram_html(extract_section("English")),
+              f"TelegramDL {os.environ['GITHUB_REF_NAME']} changelog (English)",
+              "Full changelog",
+          )
+
+          Path("telegram_changelog_es.html").write_text(spanish + "\n", encoding="utf-8")
+          Path("telegram_changelog_en.html").write_text(english + "\n", encoding="utf-8")
+          PY
+
+          test -s telegram_changelog_es.html
+          test -s telegram_changelog_en.html
+          cat telegram_changelog_es.html
+          cat telegram_changelog_en.html
+
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
         with:
@@ -406,6 +499,36 @@ jobs:
 
             📦 <b>Versión:</b> <code>${{ github.ref_name }}</code>
             🔗 <b>Enlace:</b> https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+
+      - name: Send Telegram Spanish changelog
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        if: ${{ env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != '' }}
+        # Misma acción fijada por SHA que el aviso de versión.
+        uses: appleboy/telegram-action@214f06cfa3d3a588c1472116889437e7c6fd29b1 # v1.1.1
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          thread_id: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          format: html
+          disable_web_page_preview: true
+          message_file: telegram_changelog_es.html
+
+      - name: Send Telegram English changelog
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        if: ${{ env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != '' }}
+        # Misma acción fijada por SHA que el aviso de versión.
+        uses: appleboy/telegram-action@214f06cfa3d3a588c1472116889437e7c6fd29b1 # v1.1.1
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          thread_id: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          format: html
+          disable_web_page_preview: true
+          message_file: telegram_changelog_en.html
 
       ####################################################################
       # Política de 0 retención: elimina inmediatamente todos los artefactos
