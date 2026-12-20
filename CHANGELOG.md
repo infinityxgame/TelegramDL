@@ -3,6 +3,48 @@
 All notable changes to TelegramDL are documented in this file.
 Todas las novedades de TelegramDL se documentan en este archivo.
 
+## [2.8.0] - 2026-12-19
+
+### English
+
+#### ✨ New features
+
+1. **PhoneBox integration**
+   - Share download status with [PhoneBox](https://github.com/ersinkoc/phonebox) on the same computer so active and queued downloads can be viewed from an Android panel.
+   - Automatically detects PhoneBox and sends data only while the TelegramDL plugin is installed and enabled in PhoneBox, over the local loopback interface (`127.0.0.1`); no tokens, ports, or addresses need to be configured.
+   - Includes a PhoneBox plugin package (`extras/phonebox-plugin/telegramdl-phonebox-1.0.0.zip`) with two widgets:
+     - **Downloads**: detailed view of active and queued downloads, progress, speed, ETA, speed graph, task counts, disk space, and recent history.
+     - **Summary**: compact tile with overall progress, total speed, and pending downloads.
+   - Widgets support options such as showing or hiding file names, including or excluding finished downloads, toggling the speed graph, and changing the accent color.
+   - Data is exchanged with PhoneBox only locally. TelegramDL does not send local file paths, chat names, Telegram account information, or session keys; shared status expires automatically if TelegramDL stops unexpectedly.
+
+#### 🚀 Improvements
+
+1. **Documentation**
+   - Added PhoneBox integration guides in Spanish and English, linked from the documentation sidebar.
+   - Improved readability of the active sidebar item in the documentation light theme.
+
+### Español
+
+#### ✨ Novedades
+
+1. **Integración con PhoneBox**
+   - Comparte el estado de las descargas con [PhoneBox](https://github.com/ersinkoc/phonebox) en el mismo equipo para consultar las descargas activas y en cola desde un panel en Android.
+   - Detecta PhoneBox automáticamente y envía los datos solo mientras el plugin TelegramDL está instalado y activado en PhoneBox, mediante la interfaz local (`127.0.0.1`); no requiere configurar tokens, puertos ni direcciones.
+   - Incluye el paquete del plugin para PhoneBox (`extras/phonebox-plugin/telegramdl-phonebox-1.0.0.zip`) con dos widgets:
+     - **Downloads**: vista detallada de descargas activas y en cola, progreso, velocidad, tiempo estimado, gráfico de velocidad, contadores de tareas, espacio en disco e historial reciente.
+     - **Summary**: tarjeta compacta con el progreso general, la velocidad total y las descargas pendientes.
+   - Los widgets permiten mostrar u ocultar nombres de archivo, incluir o excluir descargas finalizadas, activar o desactivar el gráfico de velocidad y cambiar el color de acento.
+   - El intercambio con PhoneBox es únicamente local. TelegramDL no envía rutas locales, nombres de chats, información de la cuenta de Telegram ni claves de sesión; el estado compartido caduca automáticamente si TelegramDL se cierra de forma inesperada.
+
+#### 🚀 Mejoras
+
+1. **Documentación**
+   - Se añadieron guías de integración con PhoneBox en español e inglés, enlazadas desde la barra lateral de la documentación.
+   - Se mejoró la legibilidad del elemento activo de la barra lateral en el tema claro de la documentación.
+
+---
+
 ## [2.7.9] - 2026-12-17
 
 ### English
