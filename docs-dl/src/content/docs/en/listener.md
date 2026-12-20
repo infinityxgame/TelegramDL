@@ -107,3 +107,15 @@ TelegramDL natively supports forum supergroups with topics:
 **Manual link downloads are never restricted by Listener filters.**
 If you paste a direct message link to a photo in the Downloads tab, it will download even if photos are unchecked for that chat in Listener settings. Listener filters exclusively apply to incoming real-time messages.
 :::
+
+
+## Capturing ephemeral messages
+
+Telegram can also deliver ephemeral messages through dedicated MTProto updates. These messages are visible to your account but do not appear when reading the chat's regular history. TelegramDL listens for these updates and processes the media they contain.
+
+- Capture applies to chats added to Listener Mode that match their configured rules and filters.
+- With **Automatic Download** enabled for a chat, supported ephemeral media is added directly to the download queue.
+- With **Manual Detection**, the content is listed under **Detected Media** so you can decide when to download it.
+- When an ephemeral message is the response to a button TelegramDL is currently pressing to unlock content, it is routed to that operation instead of also being processed by Listener, preventing duplicate downloads.
+
+Availability depends on Telegram delivering the ephemeral update to TelegramDL's active session. It cannot be retrieved later from regular chat history if that update is no longer available.
