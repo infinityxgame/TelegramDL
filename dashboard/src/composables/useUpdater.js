@@ -25,9 +25,7 @@ export function useUpdater({ api, showMessage, openConfirm }) {
   const localizedNotes = (body) => {
     const lines = String(body || '').split(/\r?\n/)
     const languages =
-      locale.value === 'en'
-        ? ['English', 'Español']
-        : ['Español', 'English']
+      locale.value === 'en' ? ['English', 'Español'] : ['Español', 'English']
 
     for (const language of languages) {
       const heading = '### ' + language
@@ -45,20 +43,22 @@ export function useUpdater({ api, showMessage, openConfirm }) {
         end++
       }
 
-      return lines
-        .slice(start + 1, end)
-        .join('\n')
-        .trim()
-        // El título de cada sección queda seguido inmediatamente por su contenido.
-        .replace(/^####\s+(.+)\r?\n(?:[ \t]*\r?\n)?/gm, '$1\n')
-        .replace(/^\s*\x60{3}[^\n]*\n/gm, '')
-        .replace(/^\s*\x60{3}\s*$/gm, '')
-        .replace(/^(\s*)-\s+/gm, '$1○ ')
-        .replace(/\x60([^\x60]+)\x60/g, '$1')
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        // Conserva una sola línea en blanco entre Novedades y Mejoras.
-        .replace(/\n{3,}/g, '\n\n')
-        .trim()
+      return (
+        lines
+          .slice(start + 1, end)
+          .join('\n')
+          .trim()
+          // El título de cada sección queda seguido inmediatamente por su contenido.
+          .replace(/^####\s+(.+)\r?\n(?:[ \t]*\r?\n)?/gm, '$1\n')
+          .replace(/^\s*\x60{3}[^\n]*\n/gm, '')
+          .replace(/^\s*\x60{3}\s*$/gm, '')
+          .replace(/^(\s*)-\s+/gm, '$1○ ')
+          .replace(/\x60([^\x60]+)\x60/g, '$1')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          // Conserva una sola línea en blanco entre Novedades y Mejoras.
+          .replace(/\n{3,}/g, '\n\n')
+          .trim()
+      )
     }
     return lines.join('\n').trim()
   }

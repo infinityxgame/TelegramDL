@@ -1,6 +1,7 @@
 package downloader
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"testing"
@@ -8,6 +9,8 @@ import (
 
 	"github.com/gotd/td/tg"
 	"github.com/gotd/td/tgerr"
+
+	"tgdown/pkg/storage"
 )
 
 func TestSanitizeFileNameReplacesInvalidChars(t *testing.T) {
@@ -247,6 +250,54 @@ func TestExtractMediaInfoDCID(t *testing.T) {
 	infoPhoto := ExtractMediaInfo(msgPhoto)
 	if infoPhoto == nil || infoPhoto.DCID != 2 {
 		t.Fatalf("expected DCID 2 for photo, got: %+v", infoPhoto)
+	}
+}
+
+func TestMessageFromEphemeralKeepsMediaAndTopic(t *testing.T) {
+	doc := &tg.Document{MimeType: "video/mp4", Size: 2048}
+	eph := &tg.EphemeralMessage{
+		ID:         33,
+		PeerID:     &tg.PeerChannel{ChannelID: 100},
+		TopMsgID:   57,
+		Message:    "cap",
+		Media:      &tg.MessageMediaDocument{Document: doc},
+		ReceiverID: 999,
+	}
+
+	msg := MessageFromEphemeral(eph)
+	if msg == nil {
+		t.Fatal("expected a message, got nil")
+	}
+	if msg.ID != eph.ID || msg.Message != eph.Message || msg.Media == nil {
+		t.Fatalf("fields not mapped: %+v", msg)
+	}
+	if header, ok := msg.ReplyTo.(*tg.MessageReplyHeader); !ok || !header.ForumTopic || header.ReplyToTopID != 57 {
+		t.Fatalf("topic header not rebuilt: %+v", msg.ReplyTo)
+	}
+	if MessageFromEphemeral(nil) != nil {
+		t.Fatal("nil ephemeral message should map to nil")
+	}
+}
+
+// Un efímero que no está en caché no debe pedirse por ID a Telegram: su
+// numeración es propia y traería otro mensaje. Debe fallar con el centinela.
+func TestFetchMessageOrStoryRejectsEphemeralWithoutCache(t *testing.T) {
+	eng := &Engine{}
+	item := storage.DownloadItem{
+		ID:        storage.EphemeralItemIDPrefix + "-1001:5",
+		ChatID:    -1001,
+		MessageID: 5,
+		Source:    "listener",
+	}
+	msg, err := eng.fetchMessageOrStory(context.Background(), item)
+	if msg != nil {
+		t.Fatalf("expected nil message, got %+v", msg)
+	}
+	if !errors.Is(err, errEphemeralExpired) {
+		t.Fatalf("expected errEphemeralExpired, got %v", err)
+	}
+	if isRetryableDownloadError(err) {
+		t.Fatal("an expired ephemeral message must not be retried")
 	}
 }
 

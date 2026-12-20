@@ -123,6 +123,9 @@ func NewListenerEngine(cm *telegram.ClientManager, st *storage.Storage, eng *dow
 	// Conectar callback genérico en ClientManager
 	if cm != nil {
 		cm.SetMessageCallback(le.HandleMessage)
+		// Los mensajes visibles solo para esta cuenta llegan por su propio
+		// update y no aparecen al consultar el historial.
+		cm.SetEphemeralMessageCallback(le.HandleEphemeralMessage)
 	}
 	if eng != nil {
 		// Mantener la bandeja de multimedia sincronizada con el motor real de
@@ -617,6 +620,24 @@ func (le *ListenerEngine) GetItems() []ListenerItem {
 }
 
 func (le *ListenerEngine) HandleMessage(ctx context.Context, entities tg.Entities, msg *tg.Message) error {
+	return le.handleMessage(ctx, entities, msg, 0)
+}
+
+// HandleEphemeralMessage atiende los mensajes visibles solo para esta cuenta:
+// por ejemplo la respuesta privada de un bot al pulsar un botón dentro de un
+// mensaje de canal. Telegram no los guarda en el historial, así que hay que
+// quedarse con ellos en cuanto llegan en el update.
+func (le *ListenerEngine) HandleEphemeralMessage(ctx context.Context, entities tg.Entities, eph *tg.EphemeralMessage) error {
+	if eph == nil {
+		return nil
+	}
+	return le.handleMessage(ctx, entities, downloader.MessageFromEphemeral(eph), eph.ID)
+}
+
+// handleMessage procesa un mensaje de chat o canal. ephemeralID es 0 para los
+// mensajes normales y el ID efímero cuando el mensaje llegó por un update de
+// mensaje visible solo para esta cuenta.
+func (le *ListenerEngine) handleMessage(ctx context.Context, entities tg.Entities, msg *tg.Message, ephemeralID int) error {
 	le.mu.RLock()
 	enabled := le.config.ListenerEnabled
 	le.mu.RUnlock()
@@ -711,6 +732,11 @@ func (le *ListenerEngine) HandleMessage(ctx context.Context, entities tg.Entitie
 	subFolder := le.chatFolder(chatCfg)
 
 	itemID := fmt.Sprintf("listener:%d:%d", peerID, msg.ID)
+	if ephemeralID != 0 {
+		// Los efímeros tienen su propia numeración: el prefijo evita que su ID
+		// se confunda con el de un mensaje normal del mismo chat.
+		itemID = fmt.Sprintf("%s%d:%d", storage.EphemeralItemIDPrefix, peerID, ephemeralID)
+	}
 	// Mayor precisión para evitar colisiones cuando llegan varios archivos en
 	// el mismo segundo: así la bandeja conserva el orden real de llegada.
 	now := float64(time.Now().UnixNano()) / 1e9
@@ -740,6 +766,12 @@ func (le *ListenerEngine) HandleMessage(ctx context.Context, entities tg.Entitie
 		Source:           "listener",
 		CreatedAt:        now,
 		UpdatedAt:        now,
+	}
+
+	// El mensaje efímero se guarda en la caché del motor antes de encolarlo o
+	// dejarlo en la bandeja: Telegram no lo devuelve si se pide después por ID.
+	if ephemeralID != 0 && le.engine != nil {
+		le.engine.CacheMessage(itemID, msg)
 	}
 
 	if chatCfg.AutoDownload {

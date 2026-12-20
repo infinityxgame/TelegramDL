@@ -114,6 +114,13 @@ type ClientManager struct {
 	chatUsernames        map[int64]string
 	onGenericMessage     func(ctx context.Context, entities tg.Entities, msg *tg.Message) error
 	onUserbotMessage     func(ctx context.Context, entities tg.Entities, msg *tg.Message) error
+	// onEphemeralMessage recibe los mensajes visibles solo para esta cuenta
+	// (respuestas privadas de bots con botones, mensajes de bienvenida...).
+	onEphemeralMessage func(ctx context.Context, entities tg.Entities, msg *tg.EphemeralMessage) error
+	// ephemeralWaiter acapara el siguiente mensaje efímero mientras hay una
+	// pulsación de botón en curso; protegido por ephemeralMu.
+	ephemeralMu     sync.Mutex
+	ephemeralWaiter chan EphemeralUpdate
 
 	proxyEnabled        bool
 	proxyType           string
@@ -488,6 +495,16 @@ func (cm *ClientManager) SetUserbotMessageCallback(cb func(ctx context.Context, 
 	cm.onUserbotMessage = cb
 }
 
+// SetEphemeralMessageCallback registra el callback de los mensajes efímeros:
+// los que Telegram entrega una sola vez y son visibles solo para esta cuenta,
+// como la respuesta privada de un bot al pulsar un botón en un canal. Es
+// independiente del callback genérico de mensajes.
+func (cm *ClientManager) SetEphemeralMessageCallback(cb func(ctx context.Context, entities tg.Entities, msg *tg.EphemeralMessage) error) {
+	cm.mu.Lock()
+	defer cm.mu.Unlock()
+	cm.onEphemeralMessage = cb
+}
+
 // registerUpdateHandlers suscribe el dispatcher a los updates de mensajes.
 // El manager de updates recibe el dispatcher, pero sin handlers registrados
 // los UpdateNewMessage/UpdateNewChannelMessage se descartan en silencio y la
@@ -507,6 +524,14 @@ func (cm *ClientManager) registerUpdateHandlers() {
 	})
 	cm.dispatcher.OnEditChannelMessage(func(ctx context.Context, entities tg.Entities, update *tg.UpdateEditChannelMessage) error {
 		return cm.dispatchIncomingMessage(ctx, entities, update.Message)
+	})
+	// Los efímeros llegan en su propio update y con su propio tipo de mensaje:
+	// el dispatcher no los entrega por OnNewMessage/OnNewChannelMessage.
+	cm.dispatcher.OnNewEphemeralMessage(func(ctx context.Context, entities tg.Entities, update *tg.UpdateNewEphemeralMessage) error {
+		return cm.dispatchIncomingEphemeralMessage(ctx, entities, &update.Message)
+	})
+	cm.dispatcher.OnEditEphemeralMessage(func(ctx context.Context, entities tg.Entities, update *tg.UpdateEditEphemeralMessage) error {
+		return cm.dispatchIncomingEphemeralMessage(ctx, entities, &update.Message)
 	})
 	cm.dispatcherRegistered = true
 }
@@ -537,6 +562,29 @@ func (cm *ClientManager) dispatchIncomingMessage(ctx context.Context, entities t
 		}
 	}
 	return listenerErr
+}
+
+// dispatchIncomingEphemeralMessage entrega a la escucha un mensaje efímero.
+// Telegram no lo devuelve al consultar el historial ni al pedirlo por ID, así
+// que este update es la única ocasión de ver su contenido.
+func (cm *ClientManager) dispatchIncomingEphemeralMessage(ctx context.Context, entities tg.Entities, msg *tg.EphemeralMessage) error {
+	cm.cacheEntities(entities)
+	if msg == nil {
+		return nil
+	}
+	// Si hay una pulsación de botón esperando respuesta, el efímero es suyo:
+	// Telegram lo entrega solo a la sesión que pulsó, así que no debe ir
+	// además a la escucha (produciría una descarga duplicada).
+	if cm.deliverToEphemeralWaiter(entities, msg) {
+		return nil
+	}
+	cm.mu.RLock()
+	listenerCB := cm.onEphemeralMessage
+	cm.mu.RUnlock()
+	if listenerCB == nil {
+		return nil
+	}
+	return listenerCB(ctx, entities, msg)
 }
 
 func (cm *ClientManager) cacheEntities(entities tg.Entities) {

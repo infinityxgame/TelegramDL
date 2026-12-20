@@ -26,9 +26,13 @@ func (e *Engine) executeDownloadWithRetry(ctx context.Context, itemID string) er
 
 		if isExpiredFileReference(err) {
 			// El mensaje en caché puede contener precisamente la referencia
-			// caducada. Forzar una nueva consulta en el siguiente intento.
+			// caducada. Forzar una nueva consulta en el siguiente intento. Con un
+			// efímero no hay consulta posible: descartarlo solo perdería el
+			// único mensaje que tenemos.
 			e.mu.Lock()
-			delete(e.messageCache, itemID)
+			if it, ok := e.downloads[itemID]; !ok || !it.IsEphemeral() {
+				delete(e.messageCache, itemID)
+			}
 			e.mu.Unlock()
 		}
 
@@ -61,7 +65,7 @@ func isRetryableDownloadError(err error) bool {
 	// Un mensaje borrado o inexistente no mejora reintentando: se descarta
 	// arriba, y hasta ahora se le daba una segunda vuelta para nada porque el
 	// texto del error no coincidía con ninguna de las cadenas de abajo.
-	if errors.Is(err, errMissingMessage) {
+	if errors.Is(err, errMissingMessage) || errors.Is(err, errEphemeralExpired) {
 		return false
 	}
 	// La reserva de disco no se arregla reintentando: el segundo intento

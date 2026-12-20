@@ -99,6 +99,10 @@ export default {
     adding: 'Añadiendo…',
     rangeHint:
       'Para rangos de mensajes o historias (ej: .../100-250 o .../s/1-10), el máximo permitido es de 500 por tarea.',
+    unlockCallbacksLabel:
+      'Pulsar botones inline del mensaje (contenido efímero)',
+    unlockCallbacksHint:
+      'Desmárcalo para descargar solo el archivo visible del mensaje.',
     statActive: 'ACTIVAS',
     statActiveSub: 'de {n} permitidas',
     statQueued: 'EN COLA',
@@ -395,6 +399,11 @@ export default {
     type: 'Tipo',
     actions: 'Acciones',
     downloadItem: 'Descargar',
+    unlockButtonTitle: 'Desbloquear con el botón "{button}"',
+    unlockButtonGeneric: 'Desbloquear contenido con el botón del mensaje',
+    unlockQueued:
+      '{n} archivo(s) desbloqueado(s) añadido(s) a la cola de descargas',
+    unlockFailed: 'No se pudo desbloquear el contenido del mensaje',
     resolveError: 'No se pudo resolver el objetivo especificado',
     searchError: 'Ocurrió un error durante el escaneo del historial'
   },
@@ -409,11 +418,13 @@ export default {
     aboutApp: 'Aplicación',
     aboutDeveloper: 'Desarrollador',
     aboutRepository: 'Repositorio',
-    aboutDescription: 'TelegramDL es una aplicación de escritorio para gestionar y descargar archivos de Telegram.',
+    aboutDescription:
+      'TelegramDL es una aplicación de escritorio para gestionar y descargar archivos de Telegram.',
     changelogTitle: 'Novedades de la versión',
     changelogSub: 'Cambios de la versión publicada, en el idioma seleccionado',
     changelogVersion: 'Versión {version}',
-    changelogUnavailable: 'No se pudieron cargar las novedades. Comprueba tu conexión e inténtalo de nuevo.',
+    changelogUnavailable:
+      'No se pudieron cargar las novedades. Comprueba tu conexión e inténtalo de nuevo.',
     downloadsTitle: 'Configuración de descarga',
     downloadsSub: 'Simultáneas, partes, velocidad, espacio reservado y carpeta',
     concurrent: 'Descargas simultáneas',
@@ -531,11 +542,14 @@ export default {
       'Debido a cambios externos en tu disco, ya no hay espacio suficiente para completar las descargas en cola. \n\nNecesitas liberar al menos {needed} o cancelar algunas tareas para evitar errores.',
     notificationsTitle: 'Notificaciones por Telegram y Descarga',
     userbotEnabled: 'Activar Userbot',
-    userbotDesc: 'Permite ejecutar comandos con guion desde tus mensajes salientes usando la sesión de Telegram de TelegramDL, sin configurar un bot adicional.',
+    userbotDesc:
+      'Permite ejecutar comandos con guion desde tus mensajes salientes usando la sesión de Telegram de TelegramDL, sin configurar un bot adicional.',
     userbotReplyTTL: 'Tiempo para eliminar las respuestas (segundos)',
-    userbotReplyTTLHint: 'Todas las respuestas del Userbot se eliminan tras este tiempo.',
+    userbotReplyTTLHint:
+      'Todas las respuestas del Userbot se eliminan tras este tiempo.',
     userbotTest: 'Enviar mensaje de prueba del Userbot',
-    userbotTestError: 'No se pudo enviar el mensaje de prueba desde la sesión de Telegram.',
+    userbotTestError:
+      'No se pudo enviar el mensaje de prueba desde la sesión de Telegram.',
     notificationsSub: 'Recibe alertas mediante un bot propio',
     notificationsEnabled: 'Activar notificaciones',
     notificationsDesc:

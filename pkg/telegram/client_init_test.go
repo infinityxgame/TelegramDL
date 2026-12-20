@@ -102,6 +102,44 @@ func TestRegisterUpdateHandlersDispatchesMessages(t *testing.T) {
 	}
 }
 
+// TestRegisterUpdateHandlersDispatchesEphemeralMessages cubre los mensajes
+// visibles solo para la cuenta (efímeros): llegan en su propio update y no por
+// OnNewMessage, así que sin su handler se perdían sin dejar rastro.
+func TestRegisterUpdateHandlersDispatchesEphemeralMessages(t *testing.T) {
+	cm := &ClientManager{
+		dispatcher:          tg.NewUpdateDispatcher(),
+		channelAccessHashes: make(map[int64]int64),
+		userAccessHashes:    make(map[int64]int64),
+		chatNames:           make(map[int64]string),
+		chatUsernames:       make(map[int64]string),
+	}
+	cm.registerUpdateHandlers()
+
+	var received []*tg.EphemeralMessage
+	cm.SetEphemeralMessageCallback(func(_ context.Context, _ tg.Entities, msg *tg.EphemeralMessage) error {
+		received = append(received, msg)
+		return nil
+	})
+
+	eph := tg.EphemeralMessage{
+		ID:      7,
+		Message: "private reply",
+		PeerID:  &tg.PeerChannel{ChannelID: 10},
+	}
+	if err := cm.dispatcher.Handle(context.Background(), &tg.Updates{
+		Updates: []tg.UpdateClass{&tg.UpdateNewEphemeralMessage{Message: eph}},
+	}); err != nil {
+		t.Fatalf("dispatcher.Handle devolvió error: %v", err)
+	}
+
+	if len(received) != 1 {
+		t.Fatalf("el callback efímero recibió %d mensajes, want 1", len(received))
+	}
+	if received[0].ID != eph.ID || received[0].Message != eph.Message {
+		t.Fatalf("mensaje efímero entregado inesperado: %+v", received[0])
+	}
+}
+
 func TestShouldEnableWebSocket(t *testing.T) {
 	os.Unsetenv("TGDL_USE_WS")
 	os.Unsetenv("TGDL_WEBSOCKET")

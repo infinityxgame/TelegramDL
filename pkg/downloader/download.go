@@ -60,20 +60,32 @@ func (e *Engine) resolveItemMetadata(itemID string) {
 		return
 	}
 
+	// Un mensaje efímero ya puede estar en la caché (lo deja la escucha al
+	// recibirlo). Se prefiere antes de pedirlo a Telegram, que no lo devolvería.
+	e.mu.RLock()
+	cachedMsg := e.messageCache[itemID]
+	e.mu.RUnlock()
+
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	if err := e.clientMgr.WaitReady(ctx); err != nil {
-		return
-	}
+	var msg *tg.Message
+	if cachedMsg != nil {
+		msg = cachedMsg
+	} else {
+		if err := e.clientMgr.WaitReady(ctx); err != nil {
+			return
+		}
 
-	msg, err := e.fetchMessageOrStory(ctx, itemData.ChatID, int(itemData.MessageID), itemData.IsStory())
-	if err != nil {
-		// La consulta previa de metadatos es auxiliar: si no encuentra el
-		// mensaje, deja que la descarga principal registre el error como fallido.
-		// No se elimina aquí la tarea porque el usuario debe poder verla y
-		// reintentarla desde el historial.
-		return
+		fetched, err := e.fetchMessageOrStory(ctx, itemData)
+		if err != nil {
+			// La consulta previa de metadatos es auxiliar: si no encuentra el
+			// mensaje, deja que la descarga principal registre el error como fallido.
+			// No se elimina aquí la tarea porque el usuario debe poder verla y
+			// reintentarla desde el historial.
+			return
+		}
+		msg = fetched
 	}
 
 	e.mu.Lock()
@@ -180,7 +192,7 @@ func (e *Engine) executeDownload(ctx context.Context, itemID string) error {
 	} else {
 		log.Printf("[DOWNLOAD] %s", i18n.T("downloads.fetchingMsg", itemData.MessageID, itemData.ChatID))
 		var err error
-		msg, err = e.fetchMessageOrStory(ctx, itemData.ChatID, int(itemData.MessageID), itemData.IsStory())
+		msg, err = e.fetchMessageOrStory(ctx, itemData)
 		if err != nil {
 			log.Printf("[DOWNLOAD ERROR] %s", i18n.T("downloads.fetchMsgError", itemData.MessageID, err))
 			return fmt.Errorf("error fetching message: %w", err)
@@ -609,8 +621,14 @@ func (e *Engine) fetchStory(ctx context.Context, chatID int64, storyID int) (*tg
 	return nil, errMissingMessage
 }
 
-func (e *Engine) fetchMessageOrStory(ctx context.Context, chatID int64, id int, isStory bool) (*tg.Message, error) {
-	if isStory {
+func (e *Engine) fetchMessageOrStory(ctx context.Context, itemData storage.DownloadItem) (*tg.Message, error) {
+	// Un efímero solo existe en el update con el que llegó: pedirlo por ID a
+	// Telegram traería otro mensaje (la numeración efímera es propia) o nada.
+	if itemData.IsEphemeral() {
+		return nil, fmt.Errorf("%s: %w", i18n.T("downloads.ephemeralExpired", itemData.MessageID), errEphemeralExpired)
+	}
+	chatID, id := itemData.ChatID, int(itemData.MessageID)
+	if itemData.IsStory() {
 		story, err := e.fetchStory(ctx, chatID, id)
 		if err != nil {
 			return nil, err

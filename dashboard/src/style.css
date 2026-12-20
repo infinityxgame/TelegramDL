@@ -355,6 +355,23 @@ html.theme-light select option {
   font-size: 11px;
   color: var(--user-text-dim);
 }
+.form-options {
+  margin-top: 10px;
+}
+.form-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--user-text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+.form-option input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--user-primary);
+  cursor: pointer;
+}
 /* Fila del token de acceso remoto (Ajustes): reusa la apariencia de los
    inputs de la app, pero a ancho completo en vez del input angosto de
    .speed-row (pensado para el número del límite de velocidad, no para un

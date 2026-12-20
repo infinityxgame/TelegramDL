@@ -1410,6 +1410,7 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	// Scanner / Histórico
 	mux.HandleFunc("/api/scanner/search", s.handleScannerSearch)
 	mux.HandleFunc("/api/scanner/download", s.handleScannerDownload)
+	mux.HandleFunc("/api/scanner/callback", s.handleScannerCallback)
 	mux.HandleFunc("/api/scanner/resolve-target", s.handleScannerResolveTarget)
 	mux.HandleFunc("/api/scanner/recents", s.handleScannerRecents)
 	mux.HandleFunc("/api/scanner/recents/favorite", s.handleScannerRecentFavorite)
@@ -2295,6 +2296,13 @@ func parseProxyURL(rawURL string) (config.SavedProxy, bool) {
 // EnqueueURL procesa una URL de Telegram o un enlace de proxy telegramdl://.
 // Si es una URL de proxy, lo guarda en la base de datos y lo activa automáticamente.
 func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
+	return s.enqueueURL(ctx, rawURL, true)
+}
+
+// enqueueURL es el cuerpo de EnqueueURL con la opción de pulsar o no los
+// botones callback del mensaje. El camino HTTP permite desactivarlo para
+// descargar solo la foto o el archivo visible del mensaje.
+func (s *Server) enqueueURL(ctx context.Context, rawURL string, unlockCallbacks bool) error {
 	clean := strings.TrimSpace(rawURL)
 	if clean == "" {
 		return errors.New("empty URL")
@@ -2352,6 +2360,53 @@ func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
 		chatID = resolvedID
 	}
 
+	// Un enlace puntual puede apuntar a una publicación con botón callback
+	// (contenido visible solo para ti tras pulsarlo). En ese caso se pulsa desde
+	// esta sesión y se encola el efímero capturado. Si el mensaje además trae
+	// multimedia propia (p. ej. la foto de portada), se encola también para no
+	// perderla al desbloquear el contenido del bot.
+	if unlockCallbacks && !parsed.IsStory && parsed.StartMsgID > 0 && parsed.StartMsgID == parsed.EndMsgID {
+		if err := s.clientMgr.WaitReady(ctx); err == nil {
+			handled, sourceHasMedia, cbErr := s.pressLinkedMessageCallback(ctx, chatID, parsed.StartMsgID)
+			if handled {
+				sourceQueued := false
+				if sourceHasMedia {
+					sourceItem := storage.DownloadItem{
+						ID:        config.NewID(),
+						JobID:     config.NewID(),
+						MessageID: int64(parsed.StartMsgID),
+						ChatID:    chatID,
+						Status:    "queued",
+						Source:    "manual",
+						FileName:  fmt.Sprintf("mensaje_%d", parsed.StartMsgID),
+					}
+					if s.downloader.QueueItem(sourceItem) == "" {
+						logbus.Warn(logbus.CatDownloads, i18n.T("callback.queueRejected"), clean)
+					} else {
+						sourceQueued = true
+					}
+				}
+				if cbErr != nil {
+					if !sourceQueued {
+						s.broadcastState()
+						if errors.Is(cbErr, downloader.ErrQueueFull) {
+							return fmt.Errorf("queue is full while enqueueing %s: %w", clean, ErrQueueFull)
+						}
+						return cbErr
+					}
+					// La foto o el archivo propio del mensaje sí se encoló: el
+					// fallo del botón se registra pero no impide la descarga.
+					logbus.Warn(logbus.CatDownloads, cbErr.Error(), clean)
+				}
+				s.broadcastState()
+				logbus.Info(logbus.CatDownloads, i18n.T("server.ipcDownloadReceived", clean), "")
+				return nil
+			}
+		} else {
+			logbus.Debug(logbus.CatDownloads, i18n.T("callback.clientNotReady"), err.Error())
+		}
+	}
+
 	storyIDs := []int{}
 	if parsed.IsStory && parsed.AllStories {
 		if err := s.clientMgr.WaitReady(ctx); err != nil {
@@ -2400,13 +2455,57 @@ func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
 	return nil
 }
 
+// pressLinkedMessageCallback comprueba si un enlace puntual apunta a un
+// mensaje con botones callback y, si los hay, los pulsa hasta que alguno
+// desbloquee multimedia efímera. Devuelve handled=false si el mensaje no tiene
+// botones callback o no se pudo leer, para seguir con la descarga normal, y
+// sourceHasMedia indica si el mensaje original trae multimedia propia.
+func (s *Server) pressLinkedMessageCallback(ctx context.Context, chatID int64, msgID int) (bool, bool, error) {
+	if s.downloader == nil {
+		return false, false, nil
+	}
+	msg, err := s.downloader.FetchMessage(ctx, chatID, msgID)
+	if err != nil {
+		logbus.Debug(logbus.CatDownloads, i18n.T("callback.inspectFailed", msgID, chatID, err), "")
+		return false, false, nil
+	}
+	buttons := downloader.ExtractCallbackButtons(msg)
+	if len(buttons) == 0 {
+		return false, false, nil
+	}
+	sourceHasMedia := downloader.ExtractMediaInfo(msg) != nil
+
+	var lastErr error
+	for idx := range buttons {
+		if ctx.Err() != nil {
+			return true, sourceHasMedia, ctx.Err()
+		}
+		result, pressErr := s.downloader.PressInlineCallback(ctx, chatID, msgID, idx, "manual")
+		if pressErr == nil {
+			logbus.Info(logbus.CatDownloads, i18n.T("callback.queued", result.Queued), "")
+			return true, sourceHasMedia, nil
+		}
+		lastErr = pressErr
+		logbus.Debug(logbus.CatDownloads, pressErr.Error(), fmt.Sprintf("msg=%d button=%d", msgID, idx))
+		if errors.Is(pressErr, downloader.ErrQueueFull) {
+			return true, sourceHasMedia, pressErr
+		}
+	}
+	return true, sourceHasMedia, lastErr
+}
+
 func (s *Server) handleStartDownload(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		URL string `json:"url"`
+		URL             string `json:"url"`
+		UnlockCallbacks *bool  `json:"unlock_callbacks"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || strings.TrimSpace(body.URL) == "" {
 		s.errorResponse(w, http.StatusUnprocessableEntity, i18n.T("server.urlRequired"))
 		return
+	}
+	unlockCallbacks := true
+	if body.UnlockCallbacks != nil {
+		unlockCallbacks = *body.UnlockCallbacks
 	}
 
 	// Separar por espacios, saltos de línea, comas o puntos y comas para procesar enlaces en lote en orden secuencial
@@ -2426,7 +2525,7 @@ func (s *Server) handleStartDownload(w http.ResponseWriter, r *http.Request) {
 
 	var enqueuedCount int
 	for _, rawURL := range urls {
-		if err := s.EnqueueURL(r.Context(), rawURL); err != nil {
+		if err := s.enqueueURL(r.Context(), rawURL, unlockCallbacks); err != nil {
 			// SEC-21: cola llena → 429 con Retry-After si no se pudo encolar ninguno;
 			// si ya se encolaron algunos, se detiene y responde OK con los procesados.
 			if errors.Is(err, ErrQueueFull) {
@@ -4274,6 +4373,44 @@ func (s *Server) handleScannerDownload(w http.ResponseWriter, r *http.Request) {
 	s.jsonResponse(w, http.StatusOK, map[string]any{
 		"status": "ok",
 		"queued": queued,
+	})
+}
+
+// handleScannerCallback pulsa un botón callback del mensaje escaneado y deja
+// en la cola la multimedia efímera que responda el bot.
+func (s *Server) handleScannerCallback(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed"))
+		return
+	}
+
+	var body struct {
+		ChatID      int64 `json:"chat_id"`
+		MessageID   int64 `json:"message_id"`
+		ButtonIndex int   `json:"button_index"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.ChatID == 0 || body.MessageID <= 0 {
+		s.errorResponse(w, http.StatusUnprocessableEntity, i18n.T("server.invalidData"))
+		return
+	}
+
+	res, err := s.scanner.PressCallback(r.Context(), body.ChatID, body.MessageID, body.ButtonIndex)
+	if err != nil {
+		if errors.Is(err, downloader.ErrQueueFull) {
+			s.broadcastState()
+			s.respondQueueFull(w)
+			return
+		}
+		s.errorResponse(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	s.broadcastState()
+	s.jsonResponse(w, http.StatusOK, map[string]any{
+		"status":         "ok",
+		"queued":         res.Queued,
+		"answer_message": res.AnswerMessage,
+		"answer_alert":   res.AnswerAlert,
 	})
 }
 

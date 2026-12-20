@@ -50,6 +50,11 @@ var errDownloadAlreadyExists = errors.New("file already exists")
 // cómo esté redactado el mensaje.
 var errMissingMessage = errors.New("message not found on Telegram")
 
+// errEphemeralExpired marca los mensajes efímeros que ya no están en la caché
+// del motor. Telegram solo los entrega una vez por update: si la tarea llega
+// aquí sin el mensaje en memoria, ya no hay forma de descargarla.
+var errEphemeralExpired = errors.New("ephemeral message is no longer available")
+
 type Engine struct {
 	clientMgr    *telegram.ClientManager
 	storage      *storage.Storage
@@ -85,6 +90,10 @@ type Engine struct {
 	messageCache       map[string]*tg.Message
 	chatMsgMap         map[string]string
 	queuedIDs          map[string]bool
+	// callbackMu serializa las pulsaciones de botones inline: Telegram entrega
+	// el efímero resultante solo a la sesión que pulsó, sin identificador de
+	// correlación, así que no puede haber dos esperas a la vez.
+	callbackMu sync.Mutex
 
 	// Contadores de la sesión en curso: solo cuentan lo que ocurre desde que
 	// se arranca la aplicación, así que el «COMPLETADAS en esta sesión» del
@@ -180,8 +189,7 @@ func NewEngine(cm *telegram.ClientManager, st *storage.Storage, cfg config.Confi
 				}
 				copyItem := item
 				eng.downloads[id] = &copyItem
-				key := fmt.Sprintf("%d:%d", item.ChatID, item.MessageID)
-				eng.chatMsgMap[key] = id
+				eng.chatMsgMap[chatMsgKey(&copyItem)] = id
 				if copyItem.Status == "queued" {
 					eng.queuedIDs[id] = true
 					eng.launchDownloadJob(id)
@@ -458,6 +466,30 @@ func (e *Engine) GetItem(id string) (*storage.DownloadItem, bool) {
 	return &cp, true
 }
 
+// CacheMessage guarda el mensaje ya resuelto en la caché del motor bajo el ID
+// de tarea. La escucha lo usa con los mensajes efímeros: Telegram solo los
+// entrega en el update y no se pueden volver a pedir a la API, así que el
+// motor tiene que conservarlos para descargarlos cuando toque.
+func (e *Engine) CacheMessage(itemID string, msg *tg.Message) {
+	if msg == nil {
+		return
+	}
+	e.mu.Lock()
+	e.messageCache[itemID] = msg
+	e.mu.Unlock()
+}
+
+// chatMsgKey identifica una descarga en el índice de duplicados. Los mensajes
+// efímeros tienen su propia numeración y su ID puede coincidir con el de un
+// mensaje normal del mismo chat, así que se indexan por el ID completo de la
+// tarea en vez de por chat y número de mensaje.
+func chatMsgKey(item *storage.DownloadItem) string {
+	if item.IsEphemeral() {
+		return item.ID
+	}
+	return fmt.Sprintf("%d:%d", item.ChatID, item.MessageID)
+}
+
 // olvidarEstadoDe borra el estado por tarea que el motor guarda en mapas
 // aparte. Debe llamarse con e.mu tomado.
 //
@@ -582,8 +614,7 @@ func (e *Engine) ClearHistory() (int64, error) {
 				}
 			}
 
-			key := fmt.Sprintf("%d:%d", item.ChatID, item.MessageID)
-			delete(e.chatMsgMap, key)
+			delete(e.chatMsgMap, chatMsgKey(item))
 			delete(e.downloads, id)
 			e.forgetStateOf(id)
 		}
@@ -613,6 +644,9 @@ func (e *Engine) DeleteDownload(id string, deleteFile bool) error {
 	e.mu.Lock()
 	item, ok := e.downloads[id]
 	if !ok {
+		// La tarea puede no estar en el historial pero sí tener caché (por
+		// ejemplo un efímero en la bandeja que nunca se descargó): se limpia.
+		e.forgetStateOf(id)
 		e.mu.Unlock()
 		if e.storage != nil {
 			if err := e.storage.DeleteDownload(id); err != nil {
@@ -647,8 +681,7 @@ func (e *Engine) DeleteDownload(id string, deleteFile bool) error {
 		}
 	}
 
-	key := fmt.Sprintf("%d:%d", item.ChatID, item.MessageID)
-	delete(e.chatMsgMap, key)
+	delete(e.chatMsgMap, chatMsgKey(item))
 	delete(e.downloads, id)
 	e.forgetStateOf(id)
 	e.mu.Unlock()
@@ -792,8 +825,7 @@ func (e *Engine) chatLabel(chatID int64) string {
 func (e *Engine) discardDownload(id string) {
 	e.mu.Lock()
 	if item, ok := e.downloads[id]; ok {
-		key := fmt.Sprintf("%d:%d", item.ChatID, item.MessageID)
-		delete(e.chatMsgMap, key)
+		delete(e.chatMsgMap, chatMsgKey(item))
 	}
 	delete(e.downloads, id)
 	e.forgetStateOf(id)
@@ -826,7 +858,11 @@ func (e *Engine) CancelDownload(id string) error {
 		cancel()
 		delete(e.cancelFuncs, id)
 	}
-	delete(e.messageCache, id)
+	// El mensaje efímero no se puede volver a pedir: se conserva para poder
+	// reanudar o reintentar dentro de esta sesión.
+	if !item.IsEphemeral() {
+		delete(e.messageCache, id)
+	}
 
 	item.Status = "cancelled"
 	delete(e.queuedIDs, id)
@@ -876,7 +912,9 @@ func (e *Engine) PauseDownload(id string) error {
 		cancel()
 		delete(e.cancelFuncs, id)
 	}
-	delete(e.messageCache, id)
+	if !item.IsEphemeral() {
+		delete(e.messageCache, id)
+	}
 
 	item.Status = "paused"
 	delete(e.queuedIDs, id)
@@ -1150,8 +1188,7 @@ func (e *Engine) ImportDownloads(payload DownloadsExportPayload) (int, int, erro
 		copyItem := item
 		e.downloads[item.ID] = &copyItem
 		if item.ChatID != 0 && item.MessageID != 0 {
-			key := fmt.Sprintf("%d:%d", item.ChatID, item.MessageID)
-			e.chatMsgMap[key] = item.ID
+			e.chatMsgMap[chatMsgKey(&copyItem)] = item.ID
 		}
 		e.mu.Unlock()
 

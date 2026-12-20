@@ -75,6 +75,7 @@ const emit = defineEmits([
 ])
 
 const inputUrl = ref('')
+const unlockCallbacks = ref(true)
 
 const statusPriority = (status) =>
   ({
@@ -167,7 +168,7 @@ const onQueueDrop = (targetId) => {
 const handleStart = () => {
   const url = inputUrl.value.trim()
   if (!url) return
-  emit('start-download', url)
+  emit('start-download', { url, unlockCallbacks: unlockCallbacks.value })
   inputUrl.value = ''
 }
 
@@ -340,6 +341,15 @@ const allActivePaused = computed(() => {
         </AppButton>
       </div>
       <small class="form-hint">{{ t('downloads.rangeHint') }}</small>
+      <div class="form-options">
+        <label class="form-option">
+          <input v-model="unlockCallbacks" type="checkbox" />
+          <span>{{ t('downloads.unlockCallbacksLabel') }}</span>
+        </label>
+        <small class="form-hint">{{
+          t('downloads.unlockCallbacksHint')
+        }}</small>
+      </div>
     </section>
 
     <!-- Métricas y Estadísticas -->

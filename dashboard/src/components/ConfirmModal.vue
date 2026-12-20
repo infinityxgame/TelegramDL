@@ -59,7 +59,9 @@ const emit = defineEmits(['confirm', 'cancel'])
                 :class="{ bullet: line.isBullet, empty: line.isEmpty }"
               >
                 <span v-if="line.isBullet" class="modal-message-bullet">○</span>
-                <span v-if="!line.isEmpty" class="modal-message-text">{{ line.text }}</span>
+                <span v-if="!line.isEmpty" class="modal-message-text">{{
+                  line.text
+                }}</span>
               </div>
             </div>
           </div>

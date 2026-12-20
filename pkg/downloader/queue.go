@@ -112,7 +112,7 @@ func (e *Engine) QueueItem(item storage.DownloadItem) string {
 	}
 
 	// Evitar duplicados por ChatID y MessageID usando el mapa optimizado
-	key := fmt.Sprintf("%d:%d", item.ChatID, item.MessageID)
+	key := chatMsgKey(&item)
 	if existingID, ok := e.chatMsgMap[key]; ok {
 		if existing, exists := e.downloads[existingID]; exists {
 			// Si el item ya existe y no está fallido/cancelado, no duplicar
@@ -162,7 +162,7 @@ func (e *Engine) QueueItem(item storage.DownloadItem) string {
 			if current, exists := e.downloads[cp.ID]; exists && current.Status == "queued" {
 				delete(e.downloads, cp.ID)
 				delete(e.queuedIDs, cp.ID)
-				key := fmt.Sprintf("%d:%d", cp.ChatID, cp.MessageID)
+				key := chatMsgKey(&cp)
 				if e.chatMsgMap[key] == cp.ID {
 					delete(e.chatMsgMap, key)
 				}
@@ -277,7 +277,12 @@ func (e *Engine) startDownloadJob(itemID string) (relaunch bool) {
 		delete(e.lastProgressBytes, itemID)
 		delete(e.lastProgressTimes, itemID)
 		delete(e.forceDuplicate, itemID)
-		delete(e.messageCache, itemID) // Limpiar cache de mensaje
+		// Un mensaje efímero no se puede volver a pedir a Telegram: se queda en
+		// caché aunque el job termine, para permitir reintentos en esta sesión.
+		// Se borra al eliminar la descarga (forgetStateOf).
+		if it, ok := e.downloads[itemID]; !ok || !it.IsEphemeral() {
+			delete(e.messageCache, itemID) // Limpiar cache de mensaje
+		}
 
 		// Si el job termina y el estado sigue siendo 'downloading', significa
 		// que hubo un error no controlado o pánico. Lo marcamos como fallido.

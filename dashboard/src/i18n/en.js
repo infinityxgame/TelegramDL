@@ -96,6 +96,10 @@ export default {
     adding: 'Adding…',
     rangeHint:
       'For message or story ranges (e.g.: .../100-250 or .../s/1-10), the maximum allowed is 500 per task.',
+    unlockCallbacksLabel:
+      'Press inline buttons on the message (ephemeral content)',
+    unlockCallbacksHint:
+      "Uncheck it to download only the message's visible file.",
     statActive: 'ACTIVE',
     statActiveSub: 'of {n} allowed',
     statQueued: 'QUEUED',
@@ -384,6 +388,10 @@ export default {
     type: 'Type',
     actions: 'Actions',
     downloadItem: 'Download',
+    unlockButtonTitle: 'Unlock using button "{button}"',
+    unlockButtonGeneric: 'Unlock content using the message button',
+    unlockQueued: '{n} unlocked file(s) added to the download queue',
+    unlockFailed: 'Could not unlock the message content',
     resolveError: 'Could not resolve specified target',
     searchError: 'An error occurred while scanning history'
   },
@@ -398,11 +406,13 @@ export default {
     aboutApp: 'Application',
     aboutDeveloper: 'Developer',
     aboutRepository: 'Repository',
-    aboutDescription: 'TelegramDL is a desktop application for managing and downloading files from Telegram.',
+    aboutDescription:
+      'TelegramDL is a desktop application for managing and downloading files from Telegram.',
     changelogTitle: 'Version highlights',
     changelogSub: 'Changes in the published version, in your selected language',
     changelogVersion: 'Version {version}',
-    changelogUnavailable: 'Release notes could not be loaded. Check your connection and try again.',
+    changelogUnavailable:
+      'Release notes could not be loaded. Check your connection and try again.',
     downloadsTitle: 'Download settings',
     downloadsSub: 'Concurrent, parts, speed, reserved space and folder',
     concurrent: 'Concurrent downloads',
@@ -518,11 +528,13 @@ export default {
       'Due to external changes to your disk, there is no longer enough space to complete the queued downloads.\n\nYou need to free at least {needed} or cancel some tasks to avoid errors.',
     notificationsTitle: 'Telegram & Download Notifications',
     userbotEnabled: 'Enable Userbot',
-    userbotDesc: 'Run dash-prefixed commands from your outgoing messages using TelegramDL’s existing Telegram session, without configuring another bot.',
+    userbotDesc:
+      'Run dash-prefixed commands from your outgoing messages using TelegramDL’s existing Telegram session, without configuring another bot.',
     userbotReplyTTL: 'Time before replies are deleted (seconds)',
     userbotReplyTTLHint: 'All Userbot replies are deleted after this interval.',
     userbotTest: 'Send Userbot test message',
-    userbotTestError: 'Could not send the test message from the Telegram session.',
+    userbotTestError:
+      'Could not send the test message from the Telegram session.',
     notificationsSub: 'Receive alerts via your own bot',
     notificationsEnabled: 'Enable notifications',
     notificationsDesc:

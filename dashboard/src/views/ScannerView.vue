@@ -6,6 +6,7 @@ import {
   Download,
   FileText,
   Image,
+  KeyRound,
   Loader2,
   Music,
   Search,
@@ -81,6 +82,7 @@ const matchCount = ref(0)
 const serverMessage = ref('')
 const selectedIds = ref(new Set())
 const downloadingBatch = ref(false)
+const pressingCallback = ref('')
 
 // Menús desplegables para selección de nombres (individual y masivo)
 const nameSelectionMenus = ref({})
@@ -287,8 +289,12 @@ const filteredResults = computed(() => {
     if (item.kind === 'file' && !fDocs.value) continue
     if (item.kind === 'sticker' && !fStickers.value) continue
 
-    if (minB > 0 && item.file_size < minB) continue
-    if (maxB > 0 && item.file_size > maxB) continue
+    // Los elementos que solo tienen botón callback no traen archivo propio:
+    // los filtros de tamaño no deben ocultarlos.
+    if (item.kind !== 'callback') {
+      if (minB > 0 && item.file_size < minB) continue
+      if (maxB > 0 && item.file_size > maxB) continue
+    }
 
     if (search.value && !item.file_name.includes(search.value)) continue
 
@@ -297,6 +303,12 @@ const filteredResults = computed(() => {
 
   return results
 })
+
+// Los resultados sin archivo propio (solo botón callback) no se descargan con
+// el botón normal: se desbloquean con su acción de pulsar el botón.
+const selectableResults = computed(() =>
+  filteredResults.value.filter((item) => item.kind !== 'callback')
+)
 
 // Ordenación de columnas en la tabla de resultados
 const sortKey = ref('date')
@@ -365,15 +377,15 @@ const paginatedResults = computed(() => {
 })
 
 const isAllSelected = computed(() => {
-  if (filteredResults.value.length === 0) return false
-  return filteredResults.value.every((item) => selectedIds.value.has(item.id))
+  if (selectableResults.value.length === 0) return false
+  return selectableResults.value.every((item) => selectedIds.value.has(item.id))
 })
 
 const toggleSelectAll = () => {
   if (isAllSelected.value) {
     selectedIds.value = new Set()
   } else {
-    selectedIds.value = new Set(filteredResults.value.map((item) => item.id))
+    selectedIds.value = new Set(selectableResults.value.map((item) => item.id))
   }
 }
 
@@ -388,7 +400,9 @@ const toggleSelectItem = (id) => {
 }
 
 const selectedItemsList = computed(() => {
-  return filteredResults.value.filter((item) => selectedIds.value.has(item.id))
+  return selectableResults.value.filter((item) =>
+    selectedIds.value.has(item.id)
+  )
 })
 
 // Funciones para selección de nombres (individual y masivo)
@@ -566,7 +580,13 @@ onUnmounted(() => {
 })
 
 const onDownloadItems = async (itemsToDownload) => {
-  if (!itemsToDownload || itemsToDownload.length === 0) return
+  // Los elementos que solo tienen botón callback se desbloquean con su acción
+  // propia; nunca deben pasar por la cola de descarga normal.
+  const queueable = (itemsToDownload || []).filter(
+    (item) => item && item.kind !== 'callback'
+  )
+  if (queueable.length === 0) return
+  itemsToDownload = queueable
   downloadingBatch.value = true
   try {
     const sortedItems = [...itemsToDownload].sort((a, b) => {
@@ -587,7 +607,8 @@ const onDownloadItems = async (itemsToDownload) => {
       body: JSON.stringify({ items: sortedItems })
     })
 
-    const count = data.queued || itemsToDownload.length
+    const count =
+      typeof data.queued === 'number' ? data.queued : itemsToDownload.length
     props.notify(t('scanner.downloadingQueued', { n: count }), 'success')
 
     const newSet = new Set(selectedIds.value)
@@ -600,6 +621,29 @@ const onDownloadItems = async (itemsToDownload) => {
   }
 }
 
+const onPressCallback = async (item, buttonIndex) => {
+  if (!item || item.is_deleted || pressingCallback.value) return
+  pressingCallback.value = `${item.id}:${buttonIndex}`
+  try {
+    const data = await api('/api/scanner/callback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: item.chat_id,
+        message_id: item.message_id,
+        button_index: buttonIndex
+      })
+    })
+    const count = typeof data.queued === 'number' ? data.queued : 1
+    props.notify(t('scanner.unlockQueued', { n: count }), 'success')
+  } catch (err) {
+    console.error('Error pressing callback button:', err)
+    props.notify(err.message || t('scanner.unlockFailed'), 'danger')
+  } finally {
+    pressingCallback.value = ''
+  }
+}
+
 const getKindIcon = (kind) => {
   switch (kind) {
     case 'photo':
@@ -608,6 +652,8 @@ const getKindIcon = (kind) => {
       return Video
     case 'song':
       return Music
+    case 'callback':
+      return KeyRound
     default:
       return FileText
   }
@@ -940,20 +986,20 @@ const getKindIcon = (kind) => {
           <button
             type="button"
             class="save-button btn-compact"
-            :disabled="selectedIds.size === 0 || downloadingBatch"
+            :disabled="selectedItemsList.length === 0 || downloadingBatch"
             @click="onDownloadItems(selectedItemsList)"
           >
             <Download :size="13" />
             <span>{{
-              t('scanner.downloadSelected', { n: selectedIds.size })
+              t('scanner.downloadSelected', { n: selectedItemsList.length })
             }}</span>
           </button>
 
           <button
             type="button"
             class="ghost-button btn-compact"
-            :disabled="downloadingBatch || filteredResults.length === 0"
-            @click="onDownloadItems(filteredResults)"
+            :disabled="downloadingBatch || selectableResults.length === 0"
+            @click="onDownloadItems(selectableResults)"
           >
             <Download :size="13" />
             <span>{{ t('scanner.downloadAll') }}</span>
@@ -969,6 +1015,7 @@ const getKindIcon = (kind) => {
               <th class="col-check">
                 <input
                   type="checkbox"
+                  :disabled="selectableResults.length === 0"
                   :checked="isAllSelected"
                   @change="toggleSelectAll"
                 />
@@ -1011,8 +1058,10 @@ const getKindIcon = (kind) => {
               <td class="col-check">
                 <input
                   type="checkbox"
-                  :disabled="item.is_deleted"
-                  :checked="selectedIds.has(item.id)"
+                  :disabled="item.is_deleted || item.kind === 'callback'"
+                  :checked="
+                    item.kind !== 'callback' && selectedIds.has(item.id)
+                  "
                   @change="toggleSelectItem(item.id)"
                 />
               </td>
@@ -1098,19 +1147,65 @@ const getKindIcon = (kind) => {
               <td class="col-date">{{ item.date_str }}</td>
               <td class="col-size">{{ item.formatted_size }}</td>
               <td class="col-action">
-                <button
-                  type="button"
-                  class="ghost-button btn-icon"
-                  :disabled="item.is_deleted"
-                  :title="
-                    item.is_deleted
-                      ? t('scanner.itemDeletedTooltip')
-                      : t('scanner.downloadItem')
-                  "
-                  @click="onDownloadItems([item])"
-                >
-                  <Download :size="13" />
-                </button>
+                <div class="action-buttons">
+                  <button
+                    v-for="(label, idx) in item.callback_buttons || []"
+                    :key="`cb-${idx}`"
+                    type="button"
+                    class="ghost-button btn-icon"
+                    :disabled="item.is_deleted || !!pressingCallback"
+                    :title="
+                      item.is_deleted
+                        ? t('scanner.itemDeletedTooltip')
+                        : t('scanner.unlockButtonTitle', { button: label })
+                    "
+                    @click="onPressCallback(item, idx)"
+                  >
+                    <Loader2
+                      v-if="pressingCallback === `${item.id}:${idx}`"
+                      :size="13"
+                      class="spin"
+                    />
+                    <KeyRound v-else :size="13" />
+                  </button>
+                  <button
+                    v-if="
+                      item.kind === 'callback' &&
+                      (!item.callback_buttons ||
+                        item.callback_buttons.length === 0)
+                    "
+                    type="button"
+                    class="ghost-button btn-icon"
+                    :disabled="item.is_deleted || !!pressingCallback"
+                    :title="
+                      item.is_deleted
+                        ? t('scanner.itemDeletedTooltip')
+                        : t('scanner.unlockButtonGeneric')
+                    "
+                    @click="onPressCallback(item, 0)"
+                  >
+                    <Loader2
+                      v-if="pressingCallback === `${item.id}:0`"
+                      :size="13"
+                      class="spin"
+                    />
+                    <KeyRound v-else :size="13" />
+                  </button>
+                  <button
+                    v-if="item.kind !== 'callback'"
+                    type="button"
+                    class="ghost-button btn-icon"
+                    :disabled="item.is_deleted"
+                    :title="
+                      item.is_deleted
+                        ? t('scanner.itemDeletedTooltip')
+                        : t('scanner.downloadItem')
+                    "
+                    @click="onDownloadItems([item])"
+                  >
+                    <Download :size="13" />
+                  </button>
+                </div>
               </td>
             </tr>
             <tr v-if="filteredResults.length === 0">
@@ -2007,8 +2102,16 @@ html.theme-light .chat-sub {
 }
 
 .col-action {
-  width: 44px;
+  width: 104px;
   text-align: right;
+  white-space: nowrap;
+}
+
+.action-buttons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 .no-filtered-matches {

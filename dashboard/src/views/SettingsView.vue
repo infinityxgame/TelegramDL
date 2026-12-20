@@ -23,7 +23,6 @@ import {
   Loader2,
   Plus,
   Info,
-  ScrollText,
   Share2,
   Save,
   X
@@ -106,7 +105,10 @@ const changelogSections = computed(() => {
     ) {
       end++
     }
-    localized = lines.slice(start + 1, end).join('\n').trim()
+    localized = lines
+      .slice(start + 1, end)
+      .join('\n')
+      .trim()
     break
   }
 
@@ -125,9 +127,7 @@ const changelogSections = computed(() => {
   }
 
   const removeInlineCode = (value) =>
-    value
-      .replace(/\x60([^\x60]+)\x60/g, '$1')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
+    value.replace(/\x60([^\x60]+)\x60/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1')
 
   for (const rawLine of localized.split(/\r?\n/)) {
     const line = rawLine.trim()
@@ -1034,7 +1034,10 @@ const sendTestUserbot = async () => {
       body: JSON.stringify({})
     })
     const data = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Error(data.detail || data.error || t('settings.userbotTestError'))
+    if (!response.ok)
+      throw new Error(
+        data.detail || data.error || t('settings.userbotTestError')
+      )
     props.notify(t('settings.testSent'))
   } catch (err) {
     props.notify(err.message || t('settings.userbotTestError'), true)
@@ -1103,8 +1106,6 @@ const sendTestNotification = async () => {
         </div>
 
         <div class="settings-accordion">
-
-
           <AppAccordion
             :title="t('settings.downloadsTitle')"
             :description="t('settings.downloadsSub')"
@@ -2094,7 +2095,9 @@ const sendTestNotification = async () => {
 
               <div v-if="settings.userbot_enabled" class="userbot-controls">
                 <div class="notif-field userbot-ttl-field">
-                  <label class="notif-label">{{ t('settings.userbotReplyTTL') }}</label>
+                  <label class="notif-label">{{
+                    t('settings.userbotReplyTTL')
+                  }}</label>
                   <div class="notif-input-row">
                     <input
                       type="number"
@@ -2102,7 +2105,14 @@ const sendTestNotification = async () => {
                       max="3600"
                       step="1"
                       :value="settings.userbot_message_ttl_seconds || 10"
-                      @change="patch({ userbot_message_ttl_seconds: Math.min(3600, Math.max(1, Number($event.target.value) || 10)) })"
+                      @change="
+                        patch({
+                          userbot_message_ttl_seconds: Math.min(
+                            3600,
+                            Math.max(1, Number($event.target.value) || 10)
+                          )
+                        })
+                      "
                     />
                   </div>
                 </div>
@@ -2113,10 +2123,20 @@ const sendTestNotification = async () => {
                   @click="sendTestUserbot"
                 >
                   <Send v-if="!sendingUserbotTest" :size="14" />
-                  <RefreshCw v-else :size="14" :class="{ spinning: sendingUserbotTest }" />
-                  {{ sendingUserbotTest ? t('settings.sendingTest') : t('settings.sendTest') }}
+                  <RefreshCw
+                    v-else
+                    :size="14"
+                    :class="{ spinning: sendingUserbotTest }"
+                  />
+                  {{
+                    sendingUserbotTest
+                      ? t('settings.sendingTest')
+                      : t('settings.sendTest')
+                  }}
                 </button>
-                <small class="userbot-ttl-hint">{{ t('settings.userbotReplyTTLHint') }}</small>
+                <small class="userbot-ttl-hint">{{
+                  t('settings.userbotReplyTTLHint')
+                }}</small>
               </div>
             </div>
           </AppAccordion>
@@ -2224,7 +2244,12 @@ const sendTestNotification = async () => {
             <div class="about-content">
               <div class="about-row">
                 <span>{{ t('settings.aboutApp') }}</span>
-                <strong>TelegramDL <span class="about-version">v{{ props.version || '—' }}</span></strong>
+                <strong
+                  >TelegramDL
+                  <span class="about-version"
+                    >v{{ props.version || '—' }}</span
+                  ></strong
+                >
               </div>
               <div class="about-row">
                 <span>{{ t('settings.aboutDeveloper') }}</span>
@@ -2236,18 +2261,32 @@ const sendTestNotification = async () => {
                   href="https://github.com/infinityxgame/TelegramDL"
                   target="_blank"
                   rel="noopener noreferrer"
-                  @click="openExternal('https://github.com/infinityxgame/TelegramDL', $event)"
-                >github.com/infinityxgame/TelegramDL</a>
+                  @click="
+                    openExternal(
+                      'https://github.com/infinityxgame/TelegramDL',
+                      $event
+                    )
+                  "
+                  >github.com/infinityxgame/TelegramDL</a
+                >
               </div>
-              <p class="about-description">{{ t('settings.aboutDescription') }}</p>
+              <p class="about-description">
+                {{ t('settings.aboutDescription') }}
+              </p>
             </div>
 
             <div class="about-changelog">
               <h4>{{ t('settings.changelogTitle') }}</h4>
-              <p class="about-changelog-description">{{ t('settings.changelogSub') }}</p>
+              <p class="about-changelog-description">
+                {{ t('settings.changelogSub') }}
+              </p>
               <div v-if="changelogSections.length" class="changelog-content">
                 <div class="changelog-version">
-                  {{ t('settings.changelogVersion', { version: props.releaseNotes?.version || '' }) }}
+                  {{
+                    t('settings.changelogVersion', {
+                      version: props.releaseNotes?.version || ''
+                    })
+                  }}
                 </div>
                 <section
                   v-for="(section, sectionIndex) in changelogSections"
@@ -2255,8 +2294,13 @@ const sendTestNotification = async () => {
                   class="changelog-section"
                 >
                   <h4>{{ section.title }}</h4>
-                  <div v-for="(item, itemIndex) in section.items" :key="itemIndex">
-                    <ul v-if="item.type === 'bullet'"><li>{{ item.text }}</li></ul>
+                  <div
+                    v-for="(item, itemIndex) in section.items"
+                    :key="itemIndex"
+                  >
+                    <ul v-if="item.type === 'bullet'">
+                      <li>{{ item.text }}</li>
+                    </ul>
                     <pre v-else-if="item.type === 'code'">{{ item.text }}</pre>
                     <p v-else>{{ item.text }}</p>
                   </div>
@@ -3223,7 +3267,10 @@ const sendTestNotification = async () => {
   border-radius: 9px;
   background: var(--user-bg-base);
   color: var(--user-text);
-  font: 12px/1.6 'Cascadia Code', 'Consolas', monospace;
+  font:
+    12px/1.6 'Cascadia Code',
+    'Consolas',
+    monospace;
 }
 
 .changelog-empty {

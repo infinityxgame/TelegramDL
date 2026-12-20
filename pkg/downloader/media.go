@@ -17,6 +17,9 @@ const (
 	KindSong    MediaKind = "song"
 	KindSticker MediaKind = "sticker"
 	KindFile    MediaKind = "file"
+	// KindCallback identifica un elemento del escáner que no tiene multimedia
+	// propia pero sí un botón callback que puede desbloquearla.
+	KindCallback MediaKind = "callback"
 )
 
 type MediaInfo struct {
@@ -186,6 +189,37 @@ func ExtractStoryMediaInfo(story *tg.StoryItem) *MediaInfo {
 		}
 	}
 	return info
+}
+
+// MessageFromEphemeral adapta un mensaje efímero (visible solo para esta
+// cuenta) a la forma de un mensaje normal. Comparte los campos de texto y
+// multimedia con *tg.Message, así que el resto del flujo de descarga lo trata
+// igual que a cualquier otro mensaje.
+func MessageFromEphemeral(msg *tg.EphemeralMessage) *tg.Message {
+	if msg == nil {
+		return nil
+	}
+	out := &tg.Message{
+		ID:          msg.ID,
+		FromID:      msg.FromID,
+		PeerID:      msg.PeerID,
+		Date:        msg.Date,
+		Message:     msg.Message,
+		Media:       msg.Media,
+		ReplyMarkup: msg.ReplyMarkup,
+		ReplyTo:     msg.ReplyTo,
+		Entities:    msg.Entities,
+		Out:         msg.Out,
+	}
+	// En los foros el tema viaja en la cabecera de respuesta; si el efímero
+	// solo trae top_msg_id se reconstruye para que la escucha por temas lo
+	// reconozca igual que a un mensaje normal.
+	if out.ReplyTo == nil && msg.TopMsgID != 0 {
+		header := &tg.MessageReplyHeader{ForumTopic: true}
+		header.SetReplyToTopID(msg.TopMsgID)
+		out.ReplyTo = header
+	}
+	return out
 }
 
 func ExtractMediaInfo(msg *tg.Message) *MediaInfo {

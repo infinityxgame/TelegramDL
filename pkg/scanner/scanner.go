@@ -482,26 +482,12 @@ func (s *ScannerService) Scan(ctx context.Context, req ScanRequest) (*ScanRespon
 				}
 
 				mediaInfo := downloader.ExtractMediaInfo(msg)
-				if mediaInfo != nil {
+				callbackLabels := downloader.CallbackButtonLabels(msg)
+				if mediaInfo != nil || len(callbackLabels) > 0 {
 					tMsg := time.Unix(int64(msg.Date), 0)
 					dateStr := tMsg.Format("2006-01-02 15:04:05")
 
-					item := ScanItem{
-						ID:               fmt.Sprintf("scanner:%d:%d", chatID, msg.ID),
-						ChatID:           chatID,
-						ChatName:         chatName,
-						MessageID:        int64(msg.ID),
-						FileName:         mediaInfo.FileName,
-						CaptionFileName:  mediaInfo.CaptionFileName,
-						OriginalFileName: mediaInfo.OriginalFileName,
-						Kind:             string(mediaInfo.Kind),
-						FileSize:         mediaInfo.FileSize,
-						FormattedSize:    config.FormatBytes(float64(mediaInfo.FileSize)),
-						Date:             int64(msg.Date),
-						DateStr:          dateStr,
-						IsDeleted:        false,
-					}
-
+					item := buildScanItem(chatID, chatName, msg, mediaInfo, callbackLabels, dateStr)
 					newlyDiscovered = append(newlyDiscovered, item)
 					existingMsgIDs[int64(msg.ID)] = true
 				}
@@ -590,31 +576,17 @@ func (s *ScannerService) Scan(ctx context.Context, req ScanRequest) (*ScanRespon
 					break
 				}
 
-				// Extraer información multimedia
+				// Extraer información multimedia o botones callback
 				mediaInfo := downloader.ExtractMediaInfo(msg)
-				if mediaInfo == nil {
+				callbackLabels := downloader.CallbackButtonLabels(msg)
+				if mediaInfo == nil && len(callbackLabels) == 0 {
 					continue
 				}
 
 				tMsg := time.Unix(msgDate, 0)
 				dateStr := tMsg.Format("2006-01-02 15:04:05")
 
-				item := ScanItem{
-					ID:               fmt.Sprintf("scanner:%d:%d", chatID, msg.ID),
-					ChatID:           chatID,
-					ChatName:         chatName,
-					MessageID:        int64(msg.ID),
-					FileName:         mediaInfo.FileName,
-					CaptionFileName:  mediaInfo.CaptionFileName,
-					OriginalFileName: mediaInfo.OriginalFileName,
-					Kind:             string(mediaInfo.Kind),
-					FileSize:         mediaInfo.FileSize,
-					FormattedSize:    config.FormatBytes(float64(mediaInfo.FileSize)),
-					Date:             msgDate,
-					DateStr:          dateStr,
-					IsDeleted:        false,
-				}
-
+				item := buildScanItem(chatID, chatName, msg, mediaInfo, callbackLabels, dateStr)
 				newlyDiscovered = append(newlyDiscovered, item)
 			}
 
@@ -674,17 +646,23 @@ func (s *ScannerService) Scan(ctx context.Context, req ScanRequest) (*ScanRespon
 			allowed = req.FStickers
 		case string(downloader.KindFile):
 			allowed = req.FDocs
+		case string(downloader.KindCallback):
+			// Un mensaje sin multimedia pero con botón callback no pertenece a
+			// ningún tipo de archivo: se muestra siempre que tenga botón.
+			allowed = true
 		}
 		if !allowed {
 			continue
 		}
 
-		// Filtros por tamaño
-		if req.MinSize > 0 && item.FileSize < req.MinSize {
-			continue
-		}
-		if req.MaxSize > 0 && item.FileSize > req.MaxSize {
-			continue
+		// Filtros por tamaño (solo aplican a elementos con archivo propio)
+		if item.Kind != string(downloader.KindCallback) {
+			if req.MinSize > 0 && item.FileSize < req.MinSize {
+				continue
+			}
+			if req.MaxSize > 0 && item.FileSize > req.MaxSize {
+				continue
+			}
 		}
 
 		resultItems = append(resultItems, item)
@@ -733,6 +711,10 @@ func (s *ScannerService) QueueItems(items []ScanItem) int {
 			log.Printf("[SCANNER] omitiendo elemento borrado en Telegram: %s", item.ID)
 			continue
 		}
+		if item.Kind == string(downloader.KindCallback) {
+			log.Printf("[SCANNER] %s", i18n.T("scanner.callbackSkipped", item.MessageID))
+			continue
+		}
 
 		// Asignar CreatedAt con un minúsculo incremento para garantizar el orden cronológico
 		itemCreatedAt := now + float64(i)*0.0001
@@ -765,6 +747,64 @@ func (s *ScannerService) QueueItems(items []ScanItem) int {
 		}
 	}
 	return queued
+}
+
+// buildScanItem construye el resultado de un mensaje con multimedia o con
+// botones callback. Si no hay multimedia propia, el nombre visible sale del
+// texto del mensaje o de la etiqueta del primer botón.
+func buildScanItem(chatID int64, chatName string, msg *tg.Message, mediaInfo *downloader.MediaInfo, callbackLabels []string, dateStr string) ScanItem {
+	item := ScanItem{
+		ID:              fmt.Sprintf("scanner:%d:%d", chatID, msg.ID),
+		ChatID:          chatID,
+		ChatName:        chatName,
+		MessageID:       int64(msg.ID),
+		Date:            int64(msg.Date),
+		DateStr:         dateStr,
+		IsDeleted:       false,
+		CallbackButtons: callbackLabels,
+	}
+	if mediaInfo != nil {
+		item.FileName = mediaInfo.FileName
+		item.CaptionFileName = mediaInfo.CaptionFileName
+		item.OriginalFileName = mediaInfo.OriginalFileName
+		item.Kind = string(mediaInfo.Kind)
+		item.FileSize = mediaInfo.FileSize
+		item.FormattedSize = config.FormatBytes(float64(mediaInfo.FileSize))
+		return item
+	}
+	item.Kind = string(downloader.KindCallback)
+	item.FileName = callbackDisplayName(msg, callbackLabels)
+	return item
+}
+
+func callbackDisplayName(msg *tg.Message, labels []string) string {
+	if msg != nil {
+		text := strings.TrimSpace(msg.Message)
+		if text != "" {
+			line, _, _ := strings.Cut(text, "\n")
+			if line = strings.TrimSpace(line); line != "" {
+				return line
+			}
+		}
+	}
+	for _, label := range labels {
+		if label = strings.TrimSpace(label); label != "" {
+			return label
+		}
+	}
+	if msg != nil {
+		return fmt.Sprintf("callback_%d", msg.ID)
+	}
+	return "callback"
+}
+
+// PressCallback pulsa un botón callback de un mensaje escaneado y encola el
+// contenido efímero que devuelva el bot.
+func (s *ScannerService) PressCallback(ctx context.Context, chatID int64, msgID int64, buttonIndex int) (*downloader.CallbackPressResult, error) {
+	if s == nil || s.engine == nil {
+		return nil, errors.New(i18n.T("scanner.tgClientUnavailable"))
+	}
+	return s.engine.PressInlineCallback(ctx, chatID, int(msgID), buttonIndex, "scanner")
 }
 
 func parseFloodWait(err error) (time.Duration, bool) {

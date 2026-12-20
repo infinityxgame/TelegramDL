@@ -62,6 +62,26 @@ func (item *DownloadItem) IsStory() bool {
 	return item.Source == "story" || strings.HasPrefix(item.Source, "story") || strings.HasPrefix(strings.ToLower(item.FileName), "historia_")
 }
 
+// EphemeralItemIDPrefix marca en el ID las descargas de un mensaje efímero
+// (visible solo para la cuenta). Se distingue por el ID porque Source sigue
+// siendo "listener" para que la bandeja y el historial los traten igual.
+const EphemeralItemIDPrefix = "listener:eph:"
+
+// CallbackEphemeralItemIDPrefix marca las descargas que nacen de pulsar un
+// botón inline de forma puntual (enlace pegado o Escáner Histórico). El
+// prefijo propio evita que su ID choque con el de la escucha.
+const CallbackEphemeralItemIDPrefix = "callback:eph:"
+
+// IsEphemeral informa si la descarga proviene de un mensaje efímero, que
+// Telegram no deja volver a consultar por ID pasado un tiempo.
+func (item *DownloadItem) IsEphemeral() bool {
+	if item == nil {
+		return false
+	}
+	return strings.HasPrefix(item.ID, EphemeralItemIDPrefix) ||
+		strings.HasPrefix(item.ID, CallbackEphemeralItemIDPrefix)
+}
+
 type Storage struct {
 	dbPath string
 	db     *sql.DB
@@ -187,7 +207,8 @@ func (s *Storage) initSchema() error {
 		formatted_size TEXT NOT NULL,
 		date INTEGER NOT NULL,
 		date_str TEXT NOT NULL,
-		is_deleted INTEGER NOT NULL DEFAULT 0
+		is_deleted INTEGER NOT NULL DEFAULT 0,
+		callback_buttons TEXT NOT NULL DEFAULT ''
 	);
 
 	CREATE INDEX IF NOT EXISTS idx_scanner_items_chat_date ON scanner_cache_items(chat_id, date DESC);
@@ -235,6 +256,8 @@ func (s *Storage) initSchema() error {
 	}
 	// Selección de nombres para archivos de la escucha: "manual", "original" o "caption"
 	s.execMigration("ALTER TABLE listener_chats ADD COLUMN name_mode TEXT NOT NULL DEFAULT 'manual'")
+	// Botones callback detectados en cada mensaje del historial (JSON de etiquetas)
+	s.execMigration("ALTER TABLE scanner_cache_items ADD COLUMN callback_buttons TEXT NOT NULL DEFAULT ''")
 	// Escuchar mensajes propios enviados por el propio usuario
 	s.execMigration("ALTER TABLE listener_chats ADD COLUMN listen_self INTEGER NOT NULL DEFAULT 0")
 	// Migración: si existe la columna antigua manual_name_selection, convertirla a name_mode
@@ -1395,19 +1418,20 @@ func (s *Storage) ClearRecentChats() error {
 }
 
 type ScanItem struct {
-	ID               string `json:"id"`
-	ChatID           int64  `json:"chat_id"`
-	ChatName         string `json:"chat_name"`
-	MessageID        int64  `json:"message_id"`
-	FileName         string `json:"file_name"`
-	CaptionFileName  string `json:"caption_file_name,omitempty"`
-	OriginalFileName string `json:"original_file_name,omitempty"`
-	Kind             string `json:"kind"`
-	FileSize         int64  `json:"file_size"`
-	FormattedSize    string `json:"formatted_size"`
-	Date             int64  `json:"date"`
-	DateStr          string `json:"date_str"`
-	IsDeleted        bool   `json:"is_deleted"`
+	ID               string   `json:"id"`
+	ChatID           int64    `json:"chat_id"`
+	ChatName         string   `json:"chat_name"`
+	MessageID        int64    `json:"message_id"`
+	FileName         string   `json:"file_name"`
+	CaptionFileName  string   `json:"caption_file_name,omitempty"`
+	OriginalFileName string   `json:"original_file_name,omitempty"`
+	Kind             string   `json:"kind"`
+	FileSize         int64    `json:"file_size"`
+	FormattedSize    string   `json:"formatted_size"`
+	Date             int64    `json:"date"`
+	DateStr          string   `json:"date_str"`
+	IsDeleted        bool     `json:"is_deleted"`
+	CallbackButtons  []string `json:"callback_buttons,omitempty"`
 }
 
 type DateRange struct {
@@ -1432,13 +1456,14 @@ func (s *Storage) SaveScannerCacheItems(items []ScanItem) error {
 	stmt, err := tx.Prepare(`
 		INSERT INTO scanner_cache_items (
 			id, chat_id, chat_name, message_id, file_name, caption_file_name,
-			original_file_name, kind, file_size, formatted_size, date, date_str, is_deleted
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT is_deleted FROM scanner_cache_items WHERE id = ?), 0))
+			original_file_name, kind, file_size, formatted_size, date, date_str, is_deleted, callback_buttons
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT is_deleted FROM scanner_cache_items WHERE id = ?), 0), ?)
 		ON CONFLICT(id) DO UPDATE SET
 			file_name = excluded.file_name,
 			caption_file_name = excluded.caption_file_name,
 			original_file_name = excluded.original_file_name,
-			formatted_size = excluded.formatted_size
+			formatted_size = excluded.formatted_size,
+			callback_buttons = excluded.callback_buttons
 	`)
 	if err != nil {
 		return err
@@ -1449,6 +1474,15 @@ func (s *Storage) SaveScannerCacheItems(items []ScanItem) error {
 		deletedVal := 0
 		if item.IsDeleted {
 			deletedVal = 1
+		}
+		callbackJSON := ""
+		if len(item.CallbackButtons) > 0 {
+			encoded, marshalErr := json.Marshal(item.CallbackButtons)
+			if marshalErr != nil {
+				log.Printf("[STORAGE] error serializando botones callback de %s: %v", item.ID, marshalErr)
+			} else {
+				callbackJSON = string(encoded)
+			}
 		}
 		_, err := stmt.Exec(
 			item.ID,
@@ -1464,6 +1498,7 @@ func (s *Storage) SaveScannerCacheItems(items []ScanItem) error {
 			item.Date,
 			item.DateStr,
 			item.ID,
+			callbackJSON,
 		)
 		if err != nil {
 			log.Printf("[STORAGE] error guardando elemento de escáner %s: %v", item.ID, err)
@@ -1515,7 +1550,7 @@ func (s *Storage) GetScannerCache(chatID int64) ([]ScanItem, []DateRange, error)
 	items := make([]ScanItem, 0)
 	rows, err := s.db.Query(`
 		SELECT id, chat_id, chat_name, message_id, file_name, caption_file_name,
-		       original_file_name, kind, file_size, formatted_size, date, date_str, is_deleted
+		       original_file_name, kind, file_size, formatted_size, date, date_str, is_deleted, callback_buttons
 		FROM scanner_cache_items
 		WHERE chat_id = ?
 		ORDER BY date DESC
@@ -1524,12 +1559,18 @@ func (s *Storage) GetScannerCache(chatID int64) ([]ScanItem, []DateRange, error)
 		for rows.Next() {
 			var it ScanItem
 			var isDel int
+			var callbackJSON string
 			if err := rows.Scan(
 				&it.ID, &it.ChatID, &it.ChatName, &it.MessageID, &it.FileName,
 				&it.CaptionFileName, &it.OriginalFileName, &it.Kind, &it.FileSize,
-				&it.FormattedSize, &it.Date, &it.DateStr, &isDel,
+				&it.FormattedSize, &it.Date, &it.DateStr, &isDel, &callbackJSON,
 			); err == nil {
 				it.IsDeleted = (isDel != 0)
+				if callbackJSON != "" {
+					if unmarshalErr := json.Unmarshal([]byte(callbackJSON), &it.CallbackButtons); unmarshalErr != nil {
+						log.Printf("[STORAGE] error leyendo botones callback de %s: %v", it.ID, unmarshalErr)
+					}
+				}
 				items = append(items, it)
 			}
 		}

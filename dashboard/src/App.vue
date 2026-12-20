@@ -686,15 +686,28 @@ watch(
   { deep: true }
 )
 
-const startDownload = async (url) => {
-  const targetUrl = typeof url === 'string' ? url.trim() : ''
+const startDownload = async (payload) => {
+  const isObjectPayload = payload && typeof payload === 'object'
+  const targetUrl =
+    typeof payload === 'string'
+      ? payload.trim()
+      : isObjectPayload && typeof payload.url === 'string'
+        ? payload.url.trim()
+        : ''
+  const unlockCallbacks =
+    isObjectPayload && typeof payload.unlockCallbacks === 'boolean'
+      ? payload.unlockCallbacks
+      : true
   if (!targetUrl) return
   loading.value = true
   try {
     await api('/api/download', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: targetUrl })
+      body: JSON.stringify({
+        url: targetUrl,
+        unlock_callbacks: unlockCallbacks
+      })
     })
     showMessage(t('downloads.added'))
     await fetchDownloads()
