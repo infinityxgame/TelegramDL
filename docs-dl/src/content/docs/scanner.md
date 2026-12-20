@@ -103,3 +103,27 @@ En la barra superior de herramientas de la tabla se encuentra el botón **"Nombr
 - **Descargar seleccionados**: Encola únicamente los elementos marcados.
 - **Descargar todos**: Encola la totalidad de los archivos filtrados en pantalla.
 - **Paginación**: Permite organizar la vista de resultados en páginas de **10, 25, 50 o 100** elementos por página para una navegación fluida.
+
+
+---
+
+## Descarga de contenido efímero mediante botones inline
+
+El escáner puede detectar mensajes que no contienen un archivo descargable directamente, pero incluyen botones inline que, al pulsarlos, desbloquean o entregan contenido multimedia efímero.
+
+- **Identificación de botones**: estos elementos aparecen en los resultados como acciones de desbloqueo y no como archivos normales. Por eso no se incluyen en las casillas de selección ni en las acciones **Descargar seleccionados** o **Descargar todos**.
+- **Desbloquear contenido**: utiliza el botón de acción de la fila correspondiente para pulsar el botón inline del mensaje. Si Telegram devuelve archivos, TelegramDL los incorpora a la cola de descargas.
+- **Descargas normales**: los archivos que ya están visibles en el mensaje siguen descargándose con las acciones habituales; el botón de desbloqueo es una operación independiente.
+
+### Activar o desactivar el desbloqueo automático
+
+En el formulario para añadir una descarga mediante enlace, el botón cuadrado con el icono de mensaje controla la opción **Desbloquear botones del mensaje (efímero)**:
+
+- **Activado**: al añadir un enlace a un mensaje compatible, TelegramDL intenta pulsar sus botones inline y añadir el contenido devuelto a la cola.
+- **Desactivado**: se añade únicamente el archivo que ya está visible en el mensaje; no se pulsan los botones inline.
+
+La opción se guarda en la configuración local y conserva su estado al reiniciar TelegramDL. El botón muestra visualmente si la función está activa; pasa el cursor sobre él para consultar su nombre y estado.
+
+:::caution[Disponibilidad del contenido]
+El desbloqueo depende de que el mensaje siga accesible y de que Telegram todavía permita ejecutar el botón. TelegramDL no puede recuperar contenido que el origen haya eliminado o que ya no esté disponible. El resultado de pulsar el botón se procesa como una nueva descarga y queda sujeto a las condiciones normales de la cola.
+:::
