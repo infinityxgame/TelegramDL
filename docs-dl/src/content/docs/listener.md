@@ -107,3 +107,15 @@ TelegramDL incluye soporte para supergrupos con temas organizados:
 **Las descargas manuales introducidas mediante enlace nunca se ven afectadas por los filtros del Listener.**
 Si pegas un enlace directo a una foto en la pestaña de descargas, se descargará aunque en la configuración de ese canal tengas desmarcada la opción de fotos. Los filtros del Listener solo aplican a los mensajes entrantes en tiempo real.
 :::
+
+
+## Captura de mensajes efímeros
+
+Telegram también puede entregar mensajes efímeros mediante actualizaciones MTProto específicas. Son mensajes visibles para tu cuenta, pero no aparecen al consultar el historial normal del chat. TelegramDL escucha esas actualizaciones y procesa el contenido multimedia recibido.
+
+- La captura funciona en los chats que tengas añadidos al Modo Escucha y que cumplan las reglas y filtros configurados.
+- Si el chat utiliza **Descarga automática**, el archivo efímero compatible se incorpora directamente a la cola.
+- Si utiliza **Detección manual**, el contenido se registra en **Multimedia Detectada** para que decidas cuándo descargarlo.
+- Cuando el mensaje efímero es la respuesta a un botón que TelegramDL está pulsando para desbloquear contenido, se entrega a esa operación y no se procesa también por Escucha, evitando duplicados.
+
+La disponibilidad depende de que Telegram entregue el mensaje efímero a la sesión activa de TelegramDL. No se puede recuperar posteriormente desde el historial si esa actualización ya no está disponible.
