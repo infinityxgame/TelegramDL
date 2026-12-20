@@ -225,10 +225,14 @@ type Config struct {
 	// SoundNotification controla si suena un sonido al terminar una descarga.
 	// A diferencia de ShutdownWhenDone, esta configuración sí se persiste y
 	// por defecto está activada.
-	SoundNotification bool       `json:"sound_notification"`
-	ColorID           *int       `json:"color_id"`
-	LoaderColorID     *int       `json:"loader_color_id"`
-	SpeedLimit        SpeedLimit `json:"speed_limit"`
+	SoundNotification bool `json:"sound_notification"`
+	// UnlockCallbacks controla si al pegar un enlace de un mensaje con botones
+	// callback se pulsan para descargar el contenido efímero. Se persiste en
+	// SQLite y por defecto está activado.
+	UnlockCallbacks bool       `json:"unlock_callbacks"`
+	ColorID         *int       `json:"color_id"`
+	LoaderColorID   *int       `json:"loader_color_id"`
+	SpeedLimit      SpeedLimit `json:"speed_limit"`
 	// MinFreeSpace es el espacio mínimo que debe quedar libre en el disco de
 	// descargas. Al llegar a esa reserva, las descargas en curso se pausan en
 	// lugar de seguir llenando el disco. Valor 0 desactiva la reserva.
@@ -575,6 +579,7 @@ func DefaultConfig() Config {
 		OrganizeByChat:         true,
 		MinimizeToTray:         false,
 		SoundNotification:      true,
+		UnlockCallbacks:        true,
 		ColorID:                nil,
 		LoaderColorID:          nil,
 		SpeedLimit: SpeedLimit{

@@ -364,3 +364,25 @@ func TestProxyDeduplicationAndDelete(t *testing.T) {
 		t.Fatalf("expected empty proxy list, got %d", len(proxiesAfter))
 	}
 }
+
+func TestUnlockCallbacksPersistence(t *testing.T) {
+	st := newTestStorage(t)
+
+	if !config.DefaultConfig().UnlockCallbacks {
+		t.Fatal("unlock_callbacks debería estar activado por defecto")
+	}
+
+	cfg := config.DefaultConfig()
+	cfg.UnlockCallbacks = false
+	if err := st.SaveConfig(cfg); err != nil {
+		t.Fatalf("error saving config: %v", err)
+	}
+
+	loaded, err := st.LoadConfig(config.DefaultConfig(), "")
+	if err != nil {
+		t.Fatalf("error reloading config: %v", err)
+	}
+	if loaded.UnlockCallbacks {
+		t.Fatal("unlock_callbacks debería persistir desactivado en SQLite")
+	}
+}

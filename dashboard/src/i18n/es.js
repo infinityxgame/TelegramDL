@@ -99,10 +99,7 @@ export default {
     adding: 'Añadiendo…',
     rangeHint:
       'Para rangos de mensajes o historias (ej: .../100-250 o .../s/1-10), el máximo permitido es de 500 por tarea.',
-    unlockCallbacksLabel:
-      'Pulsar botones inline del mensaje (contenido efímero)',
-    unlockCallbacksHint:
-      'Desmárcalo para descargar solo el archivo visible del mensaje.',
+    unlockCallbacksLabel: 'Desbloquear botones del mensaje (efímero)',
     statActive: 'ACTIVAS',
     statActiveSub: 'de {n} permitidas',
     statQueued: 'EN COLA',

@@ -132,6 +132,7 @@ const settings = reactive({
   organize_by_chat: true,
   minimize_to_tray: false,
   sound_notification: true,
+  unlock_callbacks: true,
   bot_notifications: false,
   bot_file_naming_mode: 'auto',
   shutdown_when_done: false,
@@ -293,17 +294,21 @@ const syncSettings = async (nextSettings) => {
   ) {
     delete incoming.loader_color_id
   }
-  // Si el usuario acaba de tocar un botón de notificación del sidebar, no
-  // sobrescribirlo con el snapshot que llegue por websocket: podría ser el
-  // anterior a que el autoguardado suba el valor nuevo.
+  // Si el usuario acaba de tocar un interruptor local (notificaciones del
+  // sidebar o botón de desbloqueo), no sobrescribirlo con el snapshot que
+  // llegue por websocket: podría ser el anterior a que el autoguardado suba el
+  // valor nuevo.
   if (userChangingSidebar) {
-    // eslint-disable-next-line no-unused-vars
-    const { sound_notification, bot_notifications, close_when_done, ...rest } =
-      incoming
-    Object.assign(settings, rest)
-  } else {
-    Object.assign(settings, incoming)
+    for (const key of [
+      'sound_notification',
+      'bot_notifications',
+      'close_when_done',
+      'unlock_callbacks'
+    ]) {
+      delete incoming[key]
+    }
   }
+  Object.assign(settings, incoming)
   if (!settings.speed_limit) {
     settings.speed_limit = { value: 0, unit: 'MB' }
   }
@@ -697,7 +702,7 @@ const startDownload = async (payload) => {
   const unlockCallbacks =
     isObjectPayload && typeof payload.unlockCallbacks === 'boolean'
       ? payload.unlockCallbacks
-      : true
+      : settings.unlock_callbacks !== false
   if (!targetUrl) return
   loading.value = true
   try {
@@ -1007,6 +1012,17 @@ const maybeNotifyQueueFinished = (currentDownloads) => {
 const toggleSidebarSetting = (key) => {
   userChangingSidebar = true
   settings[key] = !settings[key]
+  setTimeout(() => {
+    userChangingSidebar = false
+  }, 1000)
+}
+
+// El botón cuadrado de Descargas comparte la misma protección contra el
+// snapshot del websocket mientras el autoguardado sube el valor.
+const updateDownloadsSettings = (partial) => {
+  if (!partial || typeof partial !== 'object') return
+  userChangingSidebar = true
+  Object.assign(settings, partial)
   setTimeout(() => {
     userChangingSidebar = false
   }, 1000)
@@ -1802,6 +1818,7 @@ onUnmounted(() => {
             :session-completed="sessionStats.completed"
             :session-skipped="sessionStats.skipped"
             @start-download="startDownload"
+            @update:settings="updateDownloadsSettings"
             @pause-download="(id) => setDownloadPause(id, true)"
             @resume-download="(id) => setDownloadPause(id, false)"
             @cancel-download="cancelDownload"

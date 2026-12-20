@@ -349,28 +349,65 @@ html.theme-light select option {
 .download-form input {
   flex: 1;
 }
+/* Botón cuadrado para desbloquear el contenido efímero del mensaje. Usa el
+   mismo acento que el botón de iniciar descarga: apagado queda atenuado como
+   el botón deshabilitado y encendido se ve a pleno color. El tooltip (title)
+   dice qué hace y si está activo. */
+.download-unlock-toggle {
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--user-gradient);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--user-bg-base);
+  cursor: pointer;
+  opacity: 0.55;
+  transition:
+    box-shadow 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.download-unlock-toggle:hover {
+  opacity: 0.8;
+}
+/* Apagado lleva una raya diagonal sobre el icono, como un botón de silencio. */
+.download-unlock-toggle-icon {
+  position: relative;
+  display: inline-flex;
+}
+.download-unlock-toggle:not(.active) .download-unlock-toggle-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+.download-unlock-toggle.active {
+  opacity: 1;
+}
+.download-unlock-toggle.active:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 24px var(--user-glow);
+}
+.download-unlock-toggle:active {
+  transform: translateY(0);
+}
+.download-unlock-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--user-glow);
+}
 .form-hint {
   display: block;
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 11px;
   color: var(--user-text-dim);
-}
-.form-options {
-  margin-top: 10px;
-}
-.form-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--user-text-dim);
-  cursor: pointer;
-  user-select: none;
-}
-.form-option input[type='checkbox'] {
-  margin: 0;
-  accent-color: var(--user-primary);
-  cursor: pointer;
 }
 /* Fila del token de acceso remoto (Ajustes): reusa la apariencia de los
    inputs de la app, pero a ancho completo en vez del input angosto de
@@ -1435,6 +1472,11 @@ footer {
   }
   .download-form input,
   .primary-button {
+    min-height: 44px;
+  }
+  .download-unlock-toggle {
+    flex: 0 0 auto;
+    width: 100%;
     min-height: 44px;
   }
   .primary-button {

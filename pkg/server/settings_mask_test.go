@@ -161,3 +161,41 @@ func TestHandleSettingsPreservesProxyState(t *testing.T) {
 		t.Errorf("el proxy fue desactivado al cambiar el tema (color_id)")
 	}
 }
+
+// TestHandleSettingsPersistsUnlockCallbacks comprueba que el botón de
+// desbloquear botones inline se guarda en SQLite y sobrevive al reinicio.
+func TestHandleSettingsPersistsUnlockCallbacks(t *testing.T) {
+	s := newMaskingTestServer(t)
+	if !s.GetConfig().UnlockCallbacks {
+		t.Fatal("unlock_callbacks debería arrancar activado por defecto")
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/api/settings",
+		strings.NewReader(`{"unlock_callbacks": false}`))
+	w := httptest.NewRecorder()
+	s.handleSettings(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("se esperaba 200, got %d: %s", w.Code, w.Body.String())
+	}
+
+	var resp struct {
+		Settings config.Config `json:"settings"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("no se pudo decodificar la respuesta: %v", err)
+	}
+	if resp.Settings.UnlockCallbacks {
+		t.Error("la respuesta debería devolver unlock_callbacks desactivado")
+	}
+	if s.GetConfig().UnlockCallbacks {
+		t.Error("s.config.UnlockCallbacks debería quedar desactivado")
+	}
+
+	saved, err := s.storage.LoadConfig(config.DefaultConfig(), "")
+	if err != nil {
+		t.Fatalf("no se pudo releer la configuración guardada: %v", err)
+	}
+	if saved.UnlockCallbacks {
+		t.Error("SQLite debería conservar unlock_callbacks desactivado")
+	}
+}

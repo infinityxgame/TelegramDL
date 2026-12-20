@@ -96,10 +96,7 @@ export default {
     adding: 'Adding…',
     rangeHint:
       'For message or story ranges (e.g.: .../100-250 or .../s/1-10), the maximum allowed is 500 per task.',
-    unlockCallbacksLabel:
-      'Press inline buttons on the message (ephemeral content)',
-    unlockCallbacksHint:
-      "Uncheck it to download only the message's visible file.",
+    unlockCallbacksLabel: 'Unlock message buttons (ephemeral)',
     statActive: 'ACTIVE',
     statActiveSub: 'of {n} allowed',
     statQueued: 'QUEUED',

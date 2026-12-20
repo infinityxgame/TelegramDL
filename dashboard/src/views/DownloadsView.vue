@@ -10,6 +10,7 @@ import {
   FileDown,
   Folder,
   Gauge,
+  MessageCircle,
   Menu,
   Pause,
   Play,
@@ -71,11 +72,26 @@ const emit = defineEmits([
   'pause-all',
   'resume-all',
   'cancel-all',
-  'reorder-downloads'
+  'reorder-downloads',
+  'update:settings'
 ])
 
 const inputUrl = ref('')
-const unlockCallbacks = ref(true)
+const unlockCallbacks = computed(
+  () => props.settings?.unlock_callbacks !== false
+)
+
+const toggleUnlockCallbacks = () => {
+  emit('update:settings', { unlock_callbacks: !unlockCallbacks.value })
+}
+
+// Mismo formato de tooltip que los interruptores del sidebar: nombre y estado.
+const unlockCallbacksTip = computed(
+  () =>
+    `${t('downloads.unlockCallbacksLabel')} — ${
+      unlockCallbacks.value ? t('sidebar.stateOn') : t('sidebar.stateOff')
+    }`
+)
 
 const statusPriority = (status) =>
   ({
@@ -328,6 +344,20 @@ const allActivePaused = computed(() => {
           @keyup.enter="handleStart"
         />
 
+        <button
+          type="button"
+          class="download-unlock-toggle"
+          :class="{ active: unlockCallbacks }"
+          :title="unlockCallbacksTip"
+          :aria-label="t('downloads.unlockCallbacksLabel')"
+          :aria-pressed="unlockCallbacks"
+          @click="toggleUnlockCallbacks"
+        >
+          <span class="download-unlock-toggle-icon">
+            <MessageCircle :size="18" />
+          </span>
+        </button>
+
         <AppButton
           variant="primary"
           :loading="loading"
@@ -341,15 +371,6 @@ const allActivePaused = computed(() => {
         </AppButton>
       </div>
       <small class="form-hint">{{ t('downloads.rangeHint') }}</small>
-      <div class="form-options">
-        <label class="form-option">
-          <input v-model="unlockCallbacks" type="checkbox" />
-          <span>{{ t('downloads.unlockCallbacksLabel') }}</span>
-        </label>
-        <small class="form-hint">{{
-          t('downloads.unlockCallbacksHint')
-        }}</small>
-      </div>
     </section>
 
     <!-- Métricas y Estadísticas -->

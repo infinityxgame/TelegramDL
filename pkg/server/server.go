@@ -2296,7 +2296,10 @@ func parseProxyURL(rawURL string) (config.SavedProxy, bool) {
 // EnqueueURL procesa una URL de Telegram o un enlace de proxy telegramdl://.
 // Si es una URL de proxy, lo guarda en la base de datos y lo activa automáticamente.
 func (s *Server) EnqueueURL(ctx context.Context, rawURL string) error {
-	return s.enqueueURL(ctx, rawURL, true)
+	s.mu.RLock()
+	unlockCallbacks := s.config.UnlockCallbacks
+	s.mu.RUnlock()
+	return s.enqueueURL(ctx, rawURL, unlockCallbacks)
 }
 
 // enqueueURL es el cuerpo de EnqueueURL con la opción de pulsar o no los
@@ -2504,6 +2507,9 @@ func (s *Server) handleStartDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	unlockCallbacks := true
+	s.mu.RLock()
+	unlockCallbacks = s.config.UnlockCallbacks
+	s.mu.RUnlock()
 	if body.UnlockCallbacks != nil {
 		unlockCallbacks = *body.UnlockCallbacks
 	}
@@ -3022,6 +3028,11 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	if v, ok := raw["sound_notification"]; ok && v != nil {
 		if b, ok := v.(bool); ok {
 			cfg.SoundNotification = b
+		}
+	}
+	if v, ok := raw["unlock_callbacks"]; ok && v != nil {
+		if b, ok := v.(bool); ok {
+			cfg.UnlockCallbacks = b
 		}
 	}
 	if v, ok := raw["shutdown_when_done"]; ok && v != nil {
