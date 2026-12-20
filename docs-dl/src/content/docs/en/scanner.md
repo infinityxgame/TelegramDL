@@ -103,3 +103,27 @@ The **"Name"** button in the top toolbar of the results table allows batch renam
 - **Download Selected**: Enqueues only checked items into the download queue.
 - **Download All**: Enqueues all filtered items displayed on screen.
 - **Pagination**: Organize result views in pages of **10, 25, 50, or 100** items per page for smooth navigation.
+
+
+---
+
+## Downloading ephemeral content with inline buttons
+
+The scanner can detect messages that do not contain a directly downloadable file but have inline buttons that unlock or deliver ephemeral media when pressed.
+
+- **Button detection**: these entries appear in the results as unlock actions, not as regular files. They are therefore excluded from the selection checkboxes and from **Download Selected** and **Download All**.
+- **Unlock content**: use the action button in the relevant row to press the message's inline button. If Telegram returns files, TelegramDL adds them to the download queue.
+- **Regular downloads**: files already visible in the message can still be downloaded using the usual actions; unlocking is a separate operation.
+
+### Enabling or disabling automatic unlocking
+
+In the link-entry form, the square button with the message icon controls **Unlock message buttons (ephemeral)**:
+
+- **Enabled**: when you add a link to a compatible message, TelegramDL attempts to press its inline buttons and enqueue the returned content.
+- **Disabled**: only the file already visible in the message is enqueued; inline buttons are not pressed.
+
+This option is saved in the local configuration and keeps its state after TelegramDL restarts. The button visually indicates whether the feature is enabled; hover over it to see its name and current state.
+
+:::caution[Content availability]
+Unlocking depends on the message remaining accessible and Telegram still allowing the button to run. TelegramDL cannot recover content that the source has deleted or that is no longer available. Files returned by a button are processed as new downloads and remain subject to the normal queue conditions.
+:::
