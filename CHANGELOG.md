@@ -13,6 +13,7 @@ Todas las novedades de TelegramDL se documentan en este archivo.
    - Detect inline callback buttons in the Historical Scanner that can unlock or deliver ephemeral media.
    - Unlock content directly from scanner results; returned files are added to the download queue.
    - Automatically press compatible message buttons when adding a message link, with an option to disable this behavior.
+   - Capture ephemeral media delivered through Telegram's dedicated MTProto updates in Listener Mode, respecting each monitored chat's automatic-download or manual-detection setting.
 
 #### 🚀 Improvements
 
@@ -28,6 +29,7 @@ Todas las novedades de TelegramDL se documentan en este archivo.
    - Detecta en el Escáner Histórico los botones inline de tipo callback que permiten desbloquear o entregar contenido multimedia efímero.
    - Permite desbloquear el contenido directamente desde los resultados del escáner; los archivos recibidos se añaden a la cola de descargas.
    - Puede pulsar automáticamente los botones compatibles al añadir el enlace de un mensaje, con una opción para desactivar este comportamiento.
+   - Captura contenido multimedia efímero recibido mediante las actualizaciones MTProto específicas de Telegram en el Modo Escucha, respetando el modo de descarga automática o detección manual de cada chat vigilado.
 
 #### 🚀 Mejoras
 
