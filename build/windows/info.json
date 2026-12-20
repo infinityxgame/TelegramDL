@@ -1,12 +1,12 @@
 {
 	"fixed": {
-		"file_version": "2.7.9",
-		"product_version": "2.7.9"
+		"file_version": "2.8.0",
+		"product_version": "2.8.0"
 	},
 	"info": {
 		"0409": {
-			"FileVersion": "2.7.9",
-			"ProductVersion": "2.7.9",
+			"FileVersion": "2.8.0",
+			"ProductVersion": "2.8.0",
 			"CompanyName": "Infinityxgame",
 			"FileDescription": "Telegram Downloader Desktop",
 			"LegalCopyright": "Copyright 2026, Infinityxgame",
