@@ -18,6 +18,7 @@ Todas las novedades de TelegramDL se documentan en este archivo.
 #### 🚀 Improvements
 
 1. **Ephemeral download controls**
+   - The release workflow can send the version's English and Spanish changelog to a configured Telegram chat or topic when the corresponding secrets are provided.
    - Added a message-button toggle beside the download URL field. Its state is saved locally and restored after restarting TelegramDL.
    - Callback-only scanner results are kept separate from regular file selection and bulk download actions.
 
@@ -34,6 +35,7 @@ Todas las novedades de TelegramDL se documentan en este archivo.
 #### 🚀 Mejoras
 
 1. **Controles de descarga efímera**
+   - El flujo de publicación puede enviar el changelog en español e inglés a un chat o tema de Telegram configurado, si se proporcionan los secretos correspondientes.
    - Se añadió un interruptor para los botones del mensaje junto al campo de URL de descarga. Su estado se guarda localmente y se restaura al reiniciar TelegramDL.
    - Los resultados del escáner que solo contienen botones callback se mantienen separados de la selección de archivos normales y de las descargas masivas.
 
