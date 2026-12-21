@@ -15,6 +15,10 @@
 /* eslint-disable prettier/prettier, no-unused-vars, no-empty -- extracción verbatim de index.html (SEC-07) */
 ;(function () {
   try {
+    // Restore the selected interface layout before the first Vue render.
+    if (localStorage.getItem('tgdl_interface_variant') === 'obsidian') {
+      document.documentElement.classList.add('interface-obsidian')
+    }
     const user = JSON.parse(localStorage.getItem('tgdl_user') || 'null')
     if (user && user.color_id !== undefined) {
       const themeMap = {
