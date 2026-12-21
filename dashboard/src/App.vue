@@ -1577,6 +1577,7 @@ onUnmounted(() => {
       :websocket-connected="websocketConnected"
       :settings="settings"
       :downloads="downloads"
+      :disk="disk"
       :user="authStatus.user"
       :speed-text="speedText"
       :shutdown-countdown="shutdownCountdown"

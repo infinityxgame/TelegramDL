@@ -760,6 +760,14 @@ export default {
   },
 
   obsidian: {
+    channelsSources: 'CANALES Y FUENTES',
+    sourcesWatching: 'fuentes configuradas',
+    noSources: 'Todavía no hay chats configurados',
+    manageSources: 'Administrar fuentes',
+    totalDownloadSpeed: 'Velocidad total',
+    activeConnections: 'Descargas activas',
+    diskSpace: 'Espacio en disco',
+
     quickControls: "Controles rápidos",
     close: "Cerrar",
     workspace: "ESPACIO DE TRABAJO",

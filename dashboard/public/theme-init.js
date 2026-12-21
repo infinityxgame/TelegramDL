@@ -363,18 +363,11 @@
             'linear-gradient(135deg, #007aff 0%, #0a84ff 50%, #5ac8fa 100%)'
         },
         24: {
-          primary: '#C41E3A',
-          accent: '#FF0066',
-          bgBase: '#0A0A0A',
-          bgTop: '#1A1A1A',
-          surface: '#1A1A1A',
-          surfaceLight: '#222222',
-          border: '#333333',
-          borderLight: '#454545',
-          iconBg: '#1A1A1A',
-          glow: 'rgba(255, 0, 102, 0.18)',
-          textDim: '#A3A3A3',
-          gradient: 'linear-gradient(120deg, #C41E3A 0%, #FF0066 100%)'
+          primary: '#39C8F2', accent: '#55E0D0',
+          bgBase: '#091522', bgTop: '#102236', surface: '#102033', surfaceLight: '#172B40',
+          border: '#29445B', borderLight: '#355A72', iconBg: '#17364B',
+          glow: 'rgba(57, 200, 242, 0.18)', textDim: '#91AABD',
+          gradient: 'linear-gradient(120deg, #39C8F2 0%, #55E0D0 100%)'
         }
       }
       const theme = themeMap[user.color_id] || themeMap[5]
