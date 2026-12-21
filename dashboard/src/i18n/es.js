@@ -765,7 +765,7 @@ export default {
     noSources: 'Todavía no hay chats configurados',
     manageSources: 'Administrar fuentes',
     totalDownloadSpeed: 'Velocidad total',
-    activeConnections: 'Descargas activas',
+    activeConnections: 'Tareas activas y en cola',
     diskSpace: 'Espacio en disco',
 
     quickControls: "Controles rápidos",

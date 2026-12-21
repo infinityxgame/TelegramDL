@@ -751,7 +751,7 @@ export default {
     noSources: 'No chats configured yet',
     manageSources: 'Manage sources',
     totalDownloadSpeed: 'Total download speed',
-    activeConnections: 'Active downloads',
+    activeConnections: 'Active and queued tasks',
     diskSpace: 'Disk space',
 
     quickControls: "Quick controls",
