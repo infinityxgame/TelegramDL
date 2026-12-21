@@ -1817,7 +1817,7 @@ footer {
   pointer-events: none;
 }
 .app-shell:not(.sidebar-collapsed) .sidebar-nav {
-  margin-top: -16px;
+  margin-top: 32px;
 }
 .app-shell.sidebar-collapsed .sidebar-nav {
   align-items: center;
