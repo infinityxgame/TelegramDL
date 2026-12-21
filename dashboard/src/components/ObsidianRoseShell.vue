@@ -26,7 +26,7 @@ const openView=v=>emit('navigate',v)
 </nav>
 
 <main class="or-main-stage"><div class="or-stage-heading"><div><span class="or-kicker">{{t('obsidian.workspace')}} / {{activeView.toUpperCase()}}</span><h1>{{viewTitle}}</h1></div><span v-if="activeView==='downloads'" class="or-stage-state or-stage-speed"><Activity :size="15"/>{{totalSpeed}}</span></div>
-<div v-if="message" class="obsidian-toast success">{{message}}</div><div v-if="error" class="obsidian-toast error">{{error}}</div><section class="obsidian-view-host"><slot/></section></main>
+<div v-if="message" class="obsidian-toast success" role="status">{{message}}</div><div v-if="error" class="obsidian-toast error" role="alert">{{error}}</div><section class="obsidian-view-host"><slot/></section></main>
 
 </div>
 <footer class="obsidian-statusbar"><span><i :class="{offline:!websocketConnected}"></i>{{websocketConnected?t('sidebar.serviceConnected'):t('sidebar.serviceDisconnected')}}</span><span><Activity :size="13"/>{{t('sidebar.currentLimit')}}: {{settings.max_concurrent_downloads}}</span><span><Activity :size="13"/>{{totalSpeed}}</span><span class="obsidian-status-spacer"></span><span>{{settings.minimize_to_tray?t('obsidian.trayEnabled'):t('obsidian.trayDisabled')}}</span></footer>
