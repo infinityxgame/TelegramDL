@@ -454,6 +454,28 @@ export const applyLoaderTheme = (colorId) => {
 // Clave propia para el tema del panel. No se guarda dentro de tgdl_user porque
 // la pantalla de acceso se pinta sin sesión y ahí tgdl_user se borra: el tema
 // elegido debe sobrevivir a una recarga aunque Telegram no esté conectado.
+const INTERFACE_VARIANT_STORAGE_KEY = 'tgdl_interface_variant'
+
+export const getStoredInterfaceVariant = () => {
+  try {
+    return localStorage.getItem(INTERFACE_VARIANT_STORAGE_KEY) === 'obsidian'
+      ? 'obsidian'
+      : 'classic'
+  } catch {
+    return 'classic'
+  }
+}
+
+export const applyInterfaceVariant = (variant) => {
+  const selected = variant === 'obsidian' ? 'obsidian' : 'classic'
+  document.documentElement.classList.toggle('interface-obsidian', selected === 'obsidian')
+  try {
+    localStorage.setItem(INTERFACE_VARIANT_STORAGE_KEY, selected)
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 const THEME_STORAGE_KEY = 'tgdl_theme'
 
 // Devuelve el tema guardado en este dispositivo, o null si no hay ninguno
@@ -533,6 +555,7 @@ export const loadPublicTheme = async () => {
 // la importación de App.vue; ahora es explícito para que importar el módulo
 // no pinte el DOM y sea comprobable.
 export const initTheme = () => {
+  applyInterfaceVariant(getStoredInterfaceVariant())
   const storedUser = JSON.parse(localStorage.getItem('tgdl_user') || 'null')
   const storedLoaderColor = localStorage.getItem('tgdl_loader_color')
   const storedTheme = getStoredThemeId()

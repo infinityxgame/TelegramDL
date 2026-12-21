@@ -5,7 +5,7 @@ import './style.css'
 // una clase que solo se pone en el <html> cuando uno de esos temas está
 // activo, así que con los colores de Telegram no hay ni una regla aplicada.
 import './themes-dl.css'
-import './obsidian-rose.css'
+import './obsidia-dl.css'
 import { isWailsRuntime } from './composables/useAuthToken'
 import * as AppBindings from './bindings/tgdown/app.js'
 

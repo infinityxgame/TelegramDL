@@ -26,6 +26,7 @@ import {
   applyTheme,
   getStoredThemeId,
   initTheme,
+  applyInterfaceVariant,
   loadPublicTheme,
   themeMap
 } from './utils/theme.js'
@@ -135,6 +136,7 @@ const settings = reactive({
   speed_limit: { value: 0, unit: 'MB' },
   min_free_space: { value: 0, unit: 'GB' },
   color_id: getStoredThemeId() ?? 5,
+  interface_variant: localStorage.getItem('tgdl_interface_variant') === 'obsidian' ? 'obsidian' : 'classic',
   loader_color_id: 5,
   download_folder: '',
   organize_by_chat: true,
@@ -177,6 +179,17 @@ const resetColor = () => {
 const resetLoaderColor = () => {
   settings.loader_color_id = settings.color_id
 }
+
+watch(
+  () => settings.interface_variant,
+  (newVal) => {
+    const variant = newVal === 'obsidian' ? 'obsidian' : 'classic'
+    settings.interface_variant = variant
+    localStorage.setItem('tgdl_interface_variant', variant)
+    applyInterfaceVariant(variant)
+  },
+  { immediate: true }
+)
 
 watch(
   () => settings.color_id,
@@ -1569,7 +1582,7 @@ onUnmounted(() => {
     />
 
     <ObsidianRoseShell
-      v-else-if="Number(settings.color_id) === 24"
+      v-else-if="settings.interface_variant === 'obsidian'"
       :active-view="activeView"
       :view-title="viewTitle"
       :total-speed="totalSpeed"

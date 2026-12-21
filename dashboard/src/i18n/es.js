@@ -440,6 +440,13 @@ export default {
     minimizeToTrayTitle: 'Minimizar al System Tray',
     minimizeToTraySub:
       'Esconde la ventana en la bandeja del sistema al minimizar',
+    interfaceVariantTitle: 'Variantes de interfaz',
+    interfaceVariantSub: 'Elige cómo se organiza el panel, independientemente del tema de color.',
+    interfaceVariantLabel: 'Diseño del panel',
+    interfaceClassic: 'Clásico',
+    interfaceClassicSub: 'Diseño tradicional de TelegramDL.',
+    interfaceObsidian: 'Obsidian',
+    interfaceObsidianSub: 'Espacio de trabajo con paneles, tarjetas e inspector.',
     themesTitle: 'Temas y color',
     themesSub: 'Color de acento, temas del panel y color del loader',
     accentTitle: 'Color de Acento y Tema',
