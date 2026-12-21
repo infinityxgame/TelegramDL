@@ -394,14 +394,6 @@ export const themeMap = {
     textDim: '#8e8e93',
     gradient: 'linear-gradient(135deg, #007aff 0%, #0a84ff 50%, #5ac8fa 100%)'
   },
-  24: {
-    name: 'Obsidian Rose', special: true,
-    primary: '#39C8F2', secondary: '#55E0D0', accent: '#55E0D0',
-    bgBase: '#091522', bgTop: '#102236', surface: '#102033', surfaceLight: '#172B40',
-    border: '#29445B', borderLight: '#355A72', iconBg: '#17364B',
-    glow: 'rgba(57, 200, 242, 0.18)', textDim: '#91AABD',
-    gradient: 'linear-gradient(120deg, #39C8F2 0%, #55E0D0 100%)'
-  }
 }
 
 // Clase que enciende el decorado de cada tema especial. Los colores de Telegram

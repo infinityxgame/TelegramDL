@@ -10,6 +10,7 @@ import {
 } from 'vue'
 import ObsidianRoseShell from './components/ObsidianRoseShell.vue'
 import DownloadsView from './views/DownloadsView.vue'
+import DownloadsClassicView from './views/DownloadsClassicView.vue'
 import ListenerView from './views/ListenerView.vue'
 import ScannerView from './views/ScannerView.vue'
 import LogsView from './views/LogsView.vue'
@@ -1980,7 +1981,7 @@ onUnmounted(() => {
 
         <!-- Contenedor Modular de Vistas -->
         <div class="view-container">
-          <DownloadsView
+          <DownloadsClassicView
             v-show="activeView === 'downloads'"
             :downloads="downloads"
             :disk="disk"
