@@ -1616,7 +1616,7 @@ onUnmounted(() => {
             <button
               :title="t('nav.downloads')"
               :aria-label="t('nav.downloads')"
-              :class="{ selected: activeView === 'downloads' }
+              :class="{ selected: activeView === 'downloads' }"
               @click="
                 () => {
                   activeView = 'downloads'
@@ -1629,7 +1629,7 @@ onUnmounted(() => {
             <button
               :title="t('nav.listener')"
               :aria-label="t('nav.listener')"
-              :class="{ selected: activeView === 'listener' }
+              :class="{ selected: activeView === 'listener' }"
               @click="
                 () => {
                   activeView = 'listener'
@@ -1642,7 +1642,7 @@ onUnmounted(() => {
             <button
               :title="t('nav.scanner')"
               :aria-label="t('nav.scanner')"
-              :class="{ selected: activeView === 'scanner' }
+              :class="{ selected: activeView === 'scanner' }"
               @click="
                 () => {
                   activeView = 'scanner'
@@ -1655,7 +1655,7 @@ onUnmounted(() => {
             <button
               :title="t('nav.logs')"
               :aria-label="t('nav.logs')"
-              :class="{ selected: activeView === 'logs' }
+              :class="{ selected: activeView === 'logs' }"
               @click="
                 () => {
                   activeView = 'logs'
@@ -1668,7 +1668,7 @@ onUnmounted(() => {
             <button
               :title="t('nav.settings')"
               :aria-label="t('nav.settings')"
-              :class="{ selected: activeView === 'settings' }
+              :class="{ selected: activeView === 'settings' }"
               @click="
                 () => {
                   activeView = 'settings'
