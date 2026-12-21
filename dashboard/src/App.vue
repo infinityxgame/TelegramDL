@@ -1586,6 +1586,8 @@ onUnmounted(() => {
       v-else-if="settings.interface_variant === 'obsidian'"
       :active-view="activeView"
       :view-title="viewTitle"
+      :version="version"
+      :logo-url="logoUrl"
       :total-speed="totalSpeed"
       :flood-wait-countdown="floodWaitCountdown"
       :websocket-connected="websocketConnected"

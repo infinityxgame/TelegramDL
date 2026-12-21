@@ -1,25 +1,20 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {ArrowDownToLine,Radio,Search,ScrollText,Settings2,Bell,Bot,Power,LogOut,UserCheck,Activity,Clock3,Gauge,X} from '../icons'
+import {ArrowDownToLine,Radio,Search,ScrollText,Settings2,Bell,Bot,Power,LogOut,Activity,Clock3,X} from '../icons'
 import {useI18n} from '../i18n'
 const {t}=useI18n()
-const props=defineProps({activeView:{type:String,default:'downloads'},viewTitle:{type:String,default:''},totalSpeed:{type:String,default:'0 B/s'},floodWaitCountdown:{type:Number,default:0},websocketConnected:{type:Boolean,default:false},settings:{type:Object,required:true},downloads:{type:Array,default:()=>[]},disk:{type:Object,default:null},user:{type:Object,default:null},speedText:{type:String,default:''},shutdownCountdown:{type:Number,default:0},message:{type:String,default:''},error:{type:String,default:''}})
+const props=defineProps({activeView:{type:String,default:'downloads'},viewTitle:{type:String,default:''},version:{type:String,default:''},logoUrl:{type:String,default:''},totalSpeed:{type:String,default:'0 B/s'},floodWaitCountdown:{type:Number,default:0},websocketConnected:{type:Boolean,default:false},settings:{type:Object,required:true},shutdownCountdown:{type:Number,default:0},message:{type:String,default:''},error:{type:String,default:''}})
 const emit=defineEmits(['navigate','toggle-setting','shutdown-toggle','logout'])
-const quickControlsOpen=ref(false),inspectorOpen=ref(true)
+const quickControlsOpen=ref(false)
 const navigation=computed(()=>[{id:'downloads',label:t('nav.downloads'),icon:ArrowDownToLine},{id:'listener',label:t('nav.listener'),icon:Radio},{id:'scanner',label:t('nav.scanner'),icon:Search},{id:'logs',label:t('nav.logs'),icon:ScrollText},{id:'settings',label:t('nav.settings'),icon:Settings2}])
-const activeDownloads=computed(()=>props.downloads.filter(x=>['downloading','queued','paused','pending'].includes(String(x.status||'').toLowerCase())))
-const sources=computed(()=>props.settings?.listener_chats||[])
-const progressOf=x=>Math.max(0,Math.min(100,Number(x.progress_percent??x.progress??x.percentage??0)))
-const statusLabel=x=>String(x.status||'').toLowerCase()==='downloading'?t('obsidian.downloading'):String(x.status||'').toLowerCase()==='paused'?t('obsidian.paused'):t('obsidian.queued')
-const sourceLabel=x=>x.name||x.title||String(x.id||'')
 const openView=v=>{quickControlsOpen.value=false;emit('navigate',v)}
 </script>
 <template>
-<div class="obsidian-workspace" :class="{ inspectorHidden: !inspectorOpen }">
+<div class="obsidian-workspace">
 <header class="or-topbar">
- <div class="or-brand"><span class="or-brand-mark">TG</span><span class="or-brand-copy"><strong>TelegramDL</strong><small>OBSIDIAN ROSE</small></span></div>
+ <div class="or-brand"><span class="or-brand-mark"><img :src="logoUrl" alt="" /></span><svg viewBox="0 0 130 45" class="brand-svg or-brand-svg" aria-label="TelegramDL"><text x="0" y="18" class="brand-logo-text"><tspan class="b1">T</tspan><tspan class="b2">e</tspan><tspan class="b3">l</tspan><tspan class="b4">e</tspan><tspan class="b5">g</tspan><tspan class="b6">r</tspan><tspan class="b7">a</tspan><tspan class="b8">m</tspan><tspan class="brand-accent b9">D</tspan><tspan class="brand-accent b10">L</tspan></text><text x="0" y="38" class="brand-version-text" v-if="version"><tspan v-for="(char, i) in ('v' + version).split('')" :key="i" :class="'b' + (i + 1)">{{char}}</tspan></text></svg></div>
  <div class="or-topbar-context"><i></i><strong>{{viewTitle}}</strong></div>
- <div class="or-topbar-actions"><span class="or-connection" :class="{offline:!websocketConnected}"><i></i>{{websocketConnected?t('sidebar.serviceConnected'):t('sidebar.serviceDisconnected')}}</span><span class="or-top-speed"><Activity :size="14"/>{{totalSpeed}}</span><button class="or-top-icon" type="button" :title="t('obsidian.quickControls')" @click="quickControlsOpen=!quickControlsOpen"><Settings2 :size="17"/></button><button class="or-top-icon" type="button" :title="inspectorOpen?t('obsidian.hideInspector'):t('obsidian.showQueue')" @click="inspectorOpen=!inspectorOpen"><Gauge :size="17"/></button></div>
+ <div class="or-topbar-actions"><span class="or-connection" :class="{offline:!websocketConnected}"><i></i>{{websocketConnected?t('sidebar.serviceConnected'):t('sidebar.serviceDisconnected')}}</span><span class="or-top-speed"><Activity :size="14"/>{{totalSpeed}}</span><button class="or-top-icon" type="button" :title="t('obsidian.quickControls')" @click="quickControlsOpen=!quickControlsOpen"><Settings2 :size="17"/></button></div>
  <div v-if="quickControlsOpen" class="obsidian-quick-popover"><div class="obsidian-popover-heading"><strong>{{t('obsidian.quickControls')}}</strong><button type="button" @click="quickControlsOpen=false"><X :size="15"/></button></div>
  <button type="button" :class="{enabled:settings.sound_notification}" @click="emit('toggle-setting','sound_notification')"><Bell :size="15"/><span>{{t('sidebar.soundLabel')}}</span><b>{{settings.sound_notification?t('sidebar.stateOn'):t('sidebar.stateOff')}}</b></button>
  <button type="button" :class="{enabled:settings.bot_notifications}" @click="emit('toggle-setting','bot_notifications')"><Bot :size="15"/><span>{{t('sidebar.botLabel')}}</span><b>{{settings.bot_notifications?t('sidebar.stateOn'):t('sidebar.stateOff')}}</b></button>
@@ -30,18 +25,10 @@ const openView=v=>{quickControlsOpen.value=false;emit('navigate',v)}
 <div v-if="floodWaitCountdown>0" class="obsidian-flood-banner"><Clock3 :size="14"/> FLOOD_WAIT · {{floodWaitCountdown}}s</div>
 <div class="or-app-body">
 <nav class="or-rail" :aria-label="t('sidebar.controlPanel')"><button v-for="item in navigation" :key="item.id" type="button" :class="{active:activeView===item.id}" :title="item.label" :aria-label="item.label" @click="openView(item.id)"><component :is="item.icon" :size="19"/><span class="or-rail-indicator"></span></button><div class="or-rail-spacer"></div><button type="button" :title="t('sidebar.logoutTip')" @click="emit('logout')"><LogOut :size="18"/></button></nav>
-<aside class="or-sources"><div class="or-pane-heading"><div><span class="or-kicker">{{t('obsidian.channelsSources')}}</span><h2>{{t('nav.listener')}}</h2></div><span class="or-source-total">{{sources.length}}</span></div>
-<div class="or-source-status" :class="{disabled:!settings.listener_enabled}"><i></i><span>{{settings.listener_enabled?t('sidebar.stateOn'):t('sidebar.stateOff')}}</span><small>{{t('obsidian.sourcesWatching')}}</small></div>
-<div v-if="!sources.length" class="or-no-sources"><Radio :size="22"/><span>{{t('obsidian.noSources')}}</span></div>
-<button v-for="chat in sources" :key="chat.topic_id?chat.id+':'+chat.topic_id:chat.id" type="button" class="or-source-item" @click="openView('listener')"><span class="or-source-avatar"><Radio :size="15"/></span><span class="or-source-copy"><strong :title="sourceLabel(chat)">{{sourceLabel(chat)}}</strong><small>{{chat.topic_name||chat.id}}</small></span><i :class="{muted:!settings.listener_enabled}"></i></button>
-<button class="or-manage-sources" type="button" @click="openView('listener')"><Settings2 :size="14"/>{{t('obsidian.manageSources')}}</button>
-<div class="or-source-foot"><span class="or-source-foot-icon"><UserCheck :size="15"/></span><span><strong>{{user?.first_name||t('obsidian.telegramAccount')}}</strong><small>{{speedText}}</small></span></div></aside>
+
 <main class="or-main-stage"><div class="or-stage-heading"><div><span class="or-kicker">{{t('obsidian.workspace')}} / {{activeView.toUpperCase()}}</span><h1>{{viewTitle}}</h1></div><span class="or-stage-state"><i :class="{offline:!websocketConnected}"></i>{{websocketConnected?t('sidebar.serviceConnected'):t('sidebar.serviceDisconnected')}}</span></div>
 <div v-if="message" class="obsidian-toast success">{{message}}</div><div v-if="error" class="obsidian-toast error">{{error}}</div><section class="obsidian-view-host"><slot/></section></main>
-<aside v-if="inspectorOpen" class="or-inspector"><section class="or-speed-panel"><span class="or-kicker">{{t('obsidian.liveInspector')}}</span><h2>{{t('obsidian.transferRate')}}</h2><div class="or-speed-gauge"><div class="or-gauge-inner"><strong>{{totalSpeed}}</strong><small>{{t('obsidian.totalDownloadSpeed')}}</small></div></div><div class="or-inspector-mini-stats"><div><strong>{{activeDownloads.length}}</strong><span>{{t('obsidian.activeConnections')}}</span></div><div><strong>{{settings.max_concurrent_downloads}}</strong><span>{{t('obsidian.activeLimit')}}</span></div></div></section>
-<section class="or-inspector-section"><div class="or-section-title"><h3>{{t('obsidian.downloadQueue')}}</h3><span>{{activeDownloads.length}}</span></div><div v-if="!activeDownloads.length" class="or-queue-empty">{{t('obsidian.queueClear')}}</div><button v-for="item in activeDownloads.slice(0,6)" :key="item.id" type="button" class="or-queue-item" @click="openView('downloads')"><span class="or-queue-top"><strong :title="item.file_name">{{item.file_name||t('obsidian.telegramMedia')}}</strong><small>{{progressOf(item)}}%</small></span><span class="or-queue-track"><i :style="{width:progressOf(item)+'%'}"></i></span><span class="or-queue-bottom"><span>{{statusLabel(item)}}</span><span>{{item.speed||''}}</span></span></button></section>
-<section v-if="disk" class="or-disk-panel"><div class="or-section-title"><h3>{{t('obsidian.diskSpace')}}</h3><strong>{{disk.percent}}%</strong></div><div class="or-disk-track"><i :style="{width:disk.percent+'%'}"></i></div><small>{{t('downloads.diskLabel',{total:disk.total_str,free:disk.projected_free_str})}}</small></section>
-<section class="or-quick-filters"><span class="or-kicker">{{t('obsidian.quickControls')}}</span><button type="button" @click="openView('scanner')"><Search :size="14"/>{{t('nav.scanner')}}</button><button type="button" @click="openView('logs')"><ScrollText :size="14"/>{{t('nav.logs')}}</button></section></aside>
+
 </div>
 <footer class="obsidian-statusbar"><span><i :class="{offline:!websocketConnected}"></i>{{websocketConnected?t('sidebar.serviceConnected'):t('sidebar.serviceDisconnected')}}</span><span><Gauge :size="13"/>{{t('sidebar.currentLimit')}}: {{settings.max_concurrent_downloads}}</span><span><Activity :size="13"/>{{speedText}}</span><span class="obsidian-status-spacer"></span><span>{{settings.minimize_to_tray?t('obsidian.trayEnabled'):t('obsidian.trayDisabled')}}</span></footer>
 </div>

@@ -732,3 +732,23 @@
   color: #423849;
 }
 
+
+/* Compact Obsidian shell: one navigation rail and an uninterrupted workspace. */
+.interface-obsidian .or-topbar { flex:0 0 66px; min-height:66px; }
+.interface-obsidian .or-brand { min-width:0; flex:0 0 auto; gap:10px; }
+.interface-obsidian .or-brand-mark { width:38px; height:38px; flex:none; overflow:hidden; border:1px solid var(--or-line); border-radius:10px; background:var(--or-surface); box-shadow:0 0 18px var(--user-glow); }
+.interface-obsidian .or-brand-mark img { display:block; width:100%; height:100%; object-fit:contain; }
+.interface-obsidian .or-brand-svg { width:120px; height:40px; overflow:visible; display:block; }
+.interface-obsidian .or-brand-svg .brand-logo-text { fill:var(--user-text); }
+.interface-obsidian .or-brand-svg .brand-version-text { fill:var(--user-text-dim); }
+.interface-obsidian .or-brand-svg .brand-logo-text .brand-accent { fill:var(--user-accent); }
+.interface-obsidian .or-brand-svg .brand-logo-text tspan,
+.interface-obsidian .or-brand-svg .brand-version-text tspan { opacity:0; fill-opacity:0; stroke:var(--user-text); stroke-width:.4; stroke-dasharray:80; stroke-dashoffset:80; display:inline-block; animation:brandSweepWritingLoop 8s ease-in-out infinite; }
+.interface-obsidian .or-brand-svg .brand-version-text tspan { stroke:var(--user-text-dim); fill:var(--user-text-dim); }
+.interface-obsidian .or-brand-svg .brand-logo-text .brand-accent { stroke:var(--user-accent); }
+.interface-obsidian .or-app-body { display:grid; grid-template-columns:58px minmax(0,1fr); flex:1 1 0; height:0; min-height:0; overflow:hidden; }
+.interface-obsidian .or-main-stage { min-width:0; min-height:0; height:100%; padding:18px 22px 12px; }
+.interface-obsidian .obsidian-view-host { min-height:0; flex:1 1 auto; }
+.interface-obsidian .obsidian-statusbar { flex:0 0 29px; min-height:29px; }
+@media(max-width:1180px) { .interface-obsidian .or-app-body { grid-template-columns:54px minmax(0,1fr); } }
+@media(max-width:760px) { .interface-obsidian .or-app-body { grid-template-columns:48px minmax(0,1fr); } .interface-obsidian .or-main-stage { padding:13px 11px 9px; } .interface-obsidian .or-brand-svg { width:112px; } }
