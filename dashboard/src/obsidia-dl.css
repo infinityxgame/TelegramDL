@@ -865,3 +865,18 @@
   }
   .interface-obsidian .obsidian-statusbar > span { font-size: 9px; }
 }
+
+
+/* The top bar and both side panels are absent in this shell: only rail + workspace remain. */
+.interface-obsidian .or-app-body {
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+@media(max-width:1180px) {
+  .interface-obsidian .or-app-body { grid-template-columns: 54px minmax(0, 1fr); }
+}
+@media(max-width:980px) {
+  .interface-obsidian .or-app-body { grid-template-columns: 52px minmax(0, 1fr); }
+}
+@media(max-width:760px) {
+  .interface-obsidian .or-app-body { grid-template-columns: 48px minmax(0, 1fr); }
+}
