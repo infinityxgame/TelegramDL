@@ -30,6 +30,8 @@ export default {
     scanner: 'Histórico',
     logs: 'Logs',
     settings: 'Ajustes',
+    collapseSidebar: 'Contraer menú lateral',
+    expandSidebar: 'Expandir menú lateral',
     openMenu: 'Abrir menú'
   },
 

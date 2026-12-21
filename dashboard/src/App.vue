@@ -31,6 +31,8 @@ import {
 import { useUpdater } from './composables/useUpdater'
 import {
   ArrowDownToLine,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Bell,
   Bot,
@@ -85,6 +87,11 @@ const hydrated = ref(false)
 const logoUrl = `${import.meta.env.BASE_URL}telegramdl-android-icon.svg`
 const activeView = ref('downloads')
 const mobileMenuOpen = ref(false)
+const sidebarCollapsed = ref(localStorage.getItem('tgdl_sidebar_collapsed') === 'true')
+const toggleSidebarCollapsed = () => {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  localStorage.setItem('tgdl_sidebar_collapsed', String(sidebarCollapsed.value))
+}
 const disk = ref(null)
 
 // ── Tema del panel (lógica en utils/theme.js: módulo sin estado reactivo) ──
@@ -1083,6 +1090,22 @@ if (typeof window !== 'undefined') {
   }
 }
 
+const onShutdownButtonClick = () => {
+  if (settings.shutdown_when_done) {
+    settings.shutdown_when_done = false
+    return
+  }
+  openConfirm({
+    title: t('settings.shutdownTitle'),
+    message: t('settings.shutdownText'),
+    confirmText: t('settings.shutdownConfirm'),
+    type: 'primary',
+    action: async () => {
+      settings.shutdown_when_done = true
+    }
+  })
+}
+
 const onShutdownToggle = (event) => {
   // El checkbox se revierte siempre: el estado es el que manda y solo cambia
   // al desarmar o al confirmar el modal; si no, quedaría marcado en la vista
@@ -1545,8 +1568,8 @@ onUnmounted(() => {
     />
 
     <!-- Estructura Principal de la Aplicación -->
-    <div v-else class="app-shell">
-      <aside class="sidebar" :class="{ 'mobile-open': mobileMenuOpen }">
+    <div v-else class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
+      <aside class="sidebar" :class="{ 'mobile-open': mobileMenuOpen, collapsed: sidebarCollapsed }">
         <div class="sidebar-main">
           <div class="brand">
             <span class="brand-mark"><img :src="logoUrl" alt="" /></span>
@@ -1591,7 +1614,9 @@ onUnmounted(() => {
           <p class="sidebar-copy">{{ t('sidebar.tagline') }}</p>
           <nav class="sidebar-nav">
             <button
-              :class="{ selected: activeView === 'downloads' }"
+              :title="t('nav.downloads')"
+              :aria-label="t('nav.downloads')"
+              :class="{ selected: activeView === 'downloads' }
               @click="
                 () => {
                   activeView = 'downloads'
@@ -1602,7 +1627,9 @@ onUnmounted(() => {
               <ArrowDownToLine :size="16" /> {{ t('nav.downloads') }}
             </button>
             <button
-              :class="{ selected: activeView === 'listener' }"
+              :title="t('nav.listener')"
+              :aria-label="t('nav.listener')"
+              :class="{ selected: activeView === 'listener' }
               @click="
                 () => {
                   activeView = 'listener'
@@ -1613,7 +1640,9 @@ onUnmounted(() => {
               <Radio :size="16" /> {{ t('nav.listener') }}
             </button>
             <button
-              :class="{ selected: activeView === 'scanner' }"
+              :title="t('nav.scanner')"
+              :aria-label="t('nav.scanner')"
+              :class="{ selected: activeView === 'scanner' }
               @click="
                 () => {
                   activeView = 'scanner'
@@ -1624,7 +1653,9 @@ onUnmounted(() => {
               <Search :size="16" /> {{ t('nav.scanner') }}
             </button>
             <button
-              :class="{ selected: activeView === 'logs' }"
+              :title="t('nav.logs')"
+              :aria-label="t('nav.logs')"
+              :class="{ selected: activeView === 'logs' }
               @click="
                 () => {
                   activeView = 'logs'
@@ -1635,7 +1666,9 @@ onUnmounted(() => {
               <ScrollText :size="16" /> {{ t('nav.logs') }}
             </button>
             <button
-              :class="{ selected: activeView === 'settings' }"
+              :title="t('nav.settings')"
+              :aria-label="t('nav.settings')"
+              :class="{ selected: activeView === 'settings' }
               @click="
                 () => {
                   activeView = 'settings'
@@ -1685,6 +1718,18 @@ onUnmounted(() => {
               <Bot :size="16" />
             </button>
             <button
+              v-if="sidebarCollapsed"
+              type="button"
+              class="sidebar-toggle sidebar-shutdown-icon"
+              :class="{ armed: settings.shutdown_when_done, pending: shutdownCountdown > 0 }"
+              :title="settings.shutdown_when_done ? t('sidebar.shutdownTipArmed') : t('sidebar.shutdownTipIdle')"
+              :aria-label="t('sidebar.shutdownLabel')"
+              :aria-pressed="settings.shutdown_when_done"
+              @click="onShutdownButtonClick"
+            >
+              <Power :size="16" />
+            </button>
+            <button
               type="button"
               class="sidebar-toggle"
               :class="{ armed: settings.close_when_done }"
@@ -1703,6 +1748,7 @@ onUnmounted(() => {
           </div>
 
           <div
+            v-if="!sidebarCollapsed"
             class="sidebar-shutdown"
             :class="{
               armed: settings.shutdown_when_done,
@@ -1782,6 +1828,18 @@ onUnmounted(() => {
           </div>
         </div>
       </aside>
+
+      <button
+        type="button"
+        class="sidebar-collapse-toggle"
+        :title="sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+        :aria-label="sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+        :aria-expanded="!sidebarCollapsed"
+        @click="toggleSidebarCollapsed"
+      >
+        <ArrowRight v-if="sidebarCollapsed" :size="17" />
+        <ArrowLeft v-else :size="17" />
+      </button>
 
       <main class="main-content">
         <header class="topbar">

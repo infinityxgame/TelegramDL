@@ -28,6 +28,8 @@ export default {
     scanner: 'Historical',
     logs: 'Logs',
     settings: 'Settings',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
     openMenu: 'Open menu'
   },
 
