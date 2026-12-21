@@ -389,3 +389,10 @@
 .obsidian-workspace .obsidian-view-host .log-message{color:#DCEBF3}
 .obsidian-workspace .obsidian-view-host .log-time,
 .obsidian-workspace .obsidian-view-host .log-category{color:#809CAF}
+
+.or-pipeline-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.or-card-visual{height:112px}
+.or-progress-ring{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:conic-gradient(#4CCEF2 var(--progress),#29445B 0);filter:drop-shadow(0 0 10px rgba(65,199,231,.18))}
+.or-progress-ring:before{content:'';position:absolute;inset:7px;border:1px solid #31556C;border-radius:50%;background:radial-gradient(circle at 50% 25%,#1A344A,#0B1C2B 78%)}
+.or-progress-ring b{position:relative;color:#E9FAFF;font:700 14px var(--or-font-display);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.or-card-visual{height:86px}.or-progress-ring{width:56px;height:56px}.or-progress-ring:before{inset:6px}.or-progress-ring b{font-size:12px}}
