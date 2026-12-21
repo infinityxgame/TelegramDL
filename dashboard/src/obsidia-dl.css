@@ -880,3 +880,39 @@
 @media(max-width:760px) {
   .interface-obsidian .or-app-body { grid-template-columns: 48px minmax(0, 1fr); }
 }
+
+
+/* Obsidian quick controls: individual icon toggles, matching the Classic sidebar. */
+.interface-obsidian .or-rail .or-rail-quick-control {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--or-line);
+  border-radius: 9px;
+  color: var(--or-muted);
+  background: var(--or-surface);
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.interface-obsidian .or-rail .or-rail-quick-control:hover {
+  color: var(--or-text);
+  border-color: var(--or-crimson);
+  background: var(--or-surface-raised);
+}
+.interface-obsidian .or-rail .or-rail-quick-control.armed {
+  color: var(--or-electric);
+  border-color: var(--or-crimson);
+  background: color-mix(in srgb, var(--or-electric) 10%, var(--or-surface));
+}
+.interface-obsidian .or-rail .or-rail-quick-control.pending {
+  color: #f59e0b;
+  border-color: #d97706;
+  animation: pulseWarning 1s infinite;
+}
+
+/* El contenido llega hasta el status bar: elimina la franja vacía inferior. */
+.interface-obsidian .or-main-stage { padding-bottom: 0; }
+.interface-obsidian .obsidian-view-host { padding-bottom: 0; }
