@@ -1106,6 +1106,44 @@ const sendTestNotification = async () => {
         </div>
 
         <div class="settings-accordion">
+          <!-- 2. Variante de interfaz: independiente de la paleta de color. -->
+          <AppAccordion
+            :title="t('settings.interfaceVariantTitle')"
+            :description="t('settings.interfaceVariantSub')"
+            :model-value="openSection === 'interface'"
+            @update:model-value="openSection = $event ? 'interface' : ''"
+          >
+            <template #icon>
+              <Settings2 :size="15" />
+            </template>
+
+            <div class="settings-group">
+              <span class="setting-label">{{ t('settings.interfaceVariantLabel') }}</span>
+              <div class="themes-list interface-variant-list">
+                <button
+                  type="button"
+                  class="theme-chip interface-variant-chip"
+                  :class="{ active: (props.settings.interface_variant || 'classic') === 'classic' }"
+                  :aria-pressed="(props.settings.interface_variant || 'classic') === 'classic'"
+                  @click="patch({ interface_variant: 'classic' })"
+                >
+                  <span class="theme-name">{{ t('settings.interfaceClassic') }}</span>
+                  <small>{{ t('settings.interfaceClassicSub') }}</small>
+                </button>
+                <button
+                  type="button"
+                  class="theme-chip interface-variant-chip"
+                  :class="{ active: props.settings.interface_variant === 'obsidian' }"
+                  :aria-pressed="props.settings.interface_variant === 'obsidian'"
+                  @click="patch({ interface_variant: 'obsidian' })"
+                >
+                  <span class="theme-name">{{ t('settings.interfaceObsidian') }}</span>
+                  <small>{{ t('settings.interfaceObsidianSub') }}</small>
+                </button>
+              </div>
+            </div>
+          </AppAccordion>
+
           <AppAccordion
             :title="t('settings.downloadsTitle')"
             :description="t('settings.downloadsSub')"
@@ -1288,44 +1326,6 @@ const sendTestNotification = async () => {
                     <span></span>
                   </label>
                 </div>
-              </div>
-            </div>
-          </AppAccordion>
-
-          <!-- 2. Variante de interfaz: independiente de la paleta de color. -->
-          <AppAccordion
-            :title="t('settings.interfaceVariantTitle')"
-            :description="t('settings.interfaceVariantSub')"
-            :model-value="openSection === 'interface'"
-            @update:model-value="openSection = $event ? 'interface' : ''"
-          >
-            <template #icon>
-              <Settings2 :size="15" />
-            </template>
-
-            <div class="settings-group">
-              <span class="setting-label">{{ t('settings.interfaceVariantLabel') }}</span>
-              <div class="themes-list interface-variant-list">
-                <button
-                  type="button"
-                  class="theme-chip interface-variant-chip"
-                  :class="{ active: (props.settings.interface_variant || 'classic') === 'classic' }"
-                  :aria-pressed="(props.settings.interface_variant || 'classic') === 'classic'"
-                  @click="patch({ interface_variant: 'classic' })"
-                >
-                  <span class="theme-name">{{ t('settings.interfaceClassic') }}</span>
-                  <small>{{ t('settings.interfaceClassicSub') }}</small>
-                </button>
-                <button
-                  type="button"
-                  class="theme-chip interface-variant-chip"
-                  :class="{ active: props.settings.interface_variant === 'obsidian' }"
-                  :aria-pressed="props.settings.interface_variant === 'obsidian'"
-                  @click="patch({ interface_variant: 'obsidian' })"
-                >
-                  <span class="theme-name">{{ t('settings.interfaceObsidian') }}</span>
-                  <small>{{ t('settings.interfaceObsidianSub') }}</small>
-                </button>
               </div>
             </div>
           </AppAccordion>
