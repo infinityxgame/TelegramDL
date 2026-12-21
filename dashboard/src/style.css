@@ -1799,7 +1799,7 @@ footer {
   padding: 18px 12px 58px;
 }
 .app-shell.sidebar-collapsed .sidebar-footer {
-  transform: translateY(-22px);
+  transform: translateY(-72px);
 }
 .app-shell.sidebar-collapsed .main-content { margin-left: 76px; }
 .app-shell.sidebar-collapsed .brand {
