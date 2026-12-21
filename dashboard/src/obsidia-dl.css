@@ -736,7 +736,7 @@
 /* Compact Obsidian shell: one navigation rail and an uninterrupted workspace. */
 .interface-obsidian .or-topbar { flex:0 0 66px; min-height:66px; }
 .interface-obsidian .or-brand { min-width:0; flex:0 0 auto; gap:10px; }
-.interface-obsidian .or-brand-mark { width:38px; height:38px; flex:none; overflow:hidden; border:1px solid var(--or-line); border-radius:10px; background:var(--or-surface); box-shadow:0 0 18px var(--user-glow); }
+.interface-obsidian .or-brand-mark { width:38px; height:38px; flex:none; overflow:hidden; border:1px solid var(--or-line); border-radius:10px; background:var(--or-surface); box-shadow:0 0 18px var(--user-glow); animation:brandFloat 5s ease-in-out infinite; }
 .interface-obsidian .or-brand-mark img { display:block; width:100%; height:100%; object-fit:contain; }
 .interface-obsidian .or-brand-svg { width:120px; height:40px; overflow:visible; display:block; }
 .interface-obsidian .or-brand-svg .brand-logo-text { fill:var(--user-text); }
