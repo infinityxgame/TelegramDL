@@ -1285,3 +1285,31 @@ html.theme-darling-red.interface-obsidian .or-session-disk-track i::before {
 @media (prefers-reduced-motion: reduce) {
   .interface-obsidian .or-session-disk-track i::before { animation: none !important; }
 }
+
+
+/* Logs: each active level filter keeps the same semantic color as Classic. */
+.interface-obsidian .obsidian-view-host .level-chip.active.error {
+  color: #e58b91;
+  border-color: #4a2b2d;
+  background: #251415;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.warn {
+  color: #f2c14b;
+  border-color: #4a3c1b;
+  background: #221a08;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.success {
+  color: #76c859;
+  border-color: #234a1b;
+  background: #0d220d;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.info {
+  color: #5ebcff;
+  border-color: #1b3e5b;
+  background: #0a1926;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.debug {
+  color: #9aa7b4;
+  border-color: #2c3540;
+  background: #141a21;
+}
