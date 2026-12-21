@@ -15,7 +15,7 @@ const sourceLabel=x=>x.name||x.title||String(x.id||'')
 const openView=v=>{quickControlsOpen.value=false;emit('navigate',v)}
 </script>
 <template>
-<div class="obsidian-workspace">
+<div class="obsidian-workspace" :class="{ inspectorHidden: !inspectorOpen }">
 <header class="or-topbar">
  <div class="or-brand"><span class="or-brand-mark">TG</span><span class="or-brand-copy"><strong>TelegramDL</strong><small>OBSIDIAN ROSE</small></span></div>
  <div class="or-topbar-context"><i></i><strong>{{viewTitle}}</strong></div>
