@@ -8,6 +8,7 @@ import {
   ref,
   watch
 } from 'vue'
+import ObsidianRoseShell from './components/ObsidianRoseShell.vue'
 import DownloadsView from './views/DownloadsView.vue'
 import ListenerView from './views/ListenerView.vue'
 import ScannerView from './views/ScannerView.vue'
@@ -1567,7 +1568,107 @@ onUnmounted(() => {
       @dismiss-proxy-notice="dismissProxyNotice"
     />
 
-    <!-- Estructura Principal de la Aplicación -->
+    <ObsidianRoseShell
+      v-else-if="Number(settings.color_id) === 24"
+      :active-view="activeView"
+      :view-title="viewTitle"
+      :total-speed="totalSpeed"
+      :flood-wait-countdown="floodWaitCountdown"
+      :websocket-connected="websocketConnected"
+      :settings="settings"
+      :downloads="downloads"
+      :user="authStatus.user"
+      :speed-text="speedText"
+      :shutdown-countdown="shutdownCountdown"
+      :message="message"
+      :error="error"
+      @navigate="(view) => (activeView = view)"
+      @toggle-setting="toggleSidebarSetting"
+      @shutdown-toggle="onShutdownToggle"
+      @logout="logoutTelegram"
+    >
+              <div class="view-container">
+                <DownloadsView
+                  v-show="activeView === 'downloads'"
+                  :downloads="downloads"
+                  :disk="disk"
+                  :settings="settings"
+                  :loading="loading"
+                  :flood-wait-countdown="floodWaitCountdown"
+                  :session-completed="sessionStats.completed"
+                  :session-skipped="sessionStats.skipped"
+                  @start-download="startDownload"
+                  @update:settings="updateDownloadsSettings"
+                  @pause-download="(id) => setDownloadPause(id, true)"
+                  @resume-download="(id) => setDownloadPause(id, false)"
+                  @cancel-download="cancelDownload"
+                  @retry-download="retryDownload"
+                  @delete-download="deleteDownload"
+                  @open-file="openFile"
+                  @open-folder="openFolder"
+                  @pause-all="pauseAllDownloads"
+                  @resume-all="resumeAllDownloads"
+                  @cancel-all="cancelAllDownloads"
+                  @reorder-downloads="reorderDownloads"
+                />
+
+                <ListenerView
+                  v-show="activeView === 'listener'"
+                  :active="activeView === 'listener'"
+                  :notify="showMessage"
+                  :disk="disk"
+                  :initialItems="listenerItems"
+                  :settings="settings"
+                />
+
+                <KeepAlive>
+                  <ScannerView
+                    v-show="activeView === 'scanner'"
+                    :active="activeView === 'scanner'"
+                    :notify="showMessage"
+                    :disk="disk"
+                    :settings="settings"
+                  />
+                </KeepAlive>
+
+                <LogsView
+                  v-show="activeView === 'logs'"
+                  :notify="showMessage"
+                  :logsSeq="logsSeq"
+                  :active="activeView === 'logs'"
+                />
+
+                <SettingsView
+                  v-show="activeView === 'settings'"
+                  :release-notes="releaseNotes"
+                  :version="version"
+                  :settings="settings"
+                  :saving="saving"
+                  :themeMap="themeMap"
+                  :api-token="token"
+                  :notify="showMessage"
+                  @update:settings="(partial) => Object.assign(settings, partial)"
+                  @save-settings="saveSettings"
+                  @clear-history="clearDownloadHistory"
+                  @reset-color="resetColor"
+                  @reset-loader-color="resetLoaderColor"
+                  @regenerate-token="regenerateToken"
+                />
+              </div>
+
+              <ConfirmModal
+                :show="modal.show"
+                :title="modal.title"
+                :message="modal.message"
+                :confirmText="modal.confirmText"
+                :cancelText="modal.cancelText"
+                :type="modal.type"
+                @confirm="handleConfirm"
+                @cancel="handleCancel"
+              />
+    </ObsidianRoseShell>
+
+    <!-- El shell clásico se conserva para los temas anteriores. -->
     <div v-else class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
       <aside class="sidebar" :class="{ 'mobile-open': mobileMenuOpen, collapsed: sidebarCollapsed }">
         <div class="sidebar-main">

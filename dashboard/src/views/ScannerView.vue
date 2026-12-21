@@ -722,8 +722,14 @@ const getKindIcon = (kind) => {
         </button>
       </div>
 
-      <!-- Fila 2: Filtros por Tipo + Fechas + Tamaños Mínimo/Máximo -->
-      <div class="scanner-row-2">
+      <details class="obsidian-scanner-filters">
+        <summary>
+          <Settings2 :size="15" />
+          <span>{{ t('obsidian.filters') }}</span>
+          <small>{{ t('scanner.photos') }} · {{ t('scanner.videos') }} · {{ t('scanner.startDateLabel') }} · {{ t('scanner.minSizeLabel') }}</small>
+        </summary>
+        <div class="obsidian-scanner-filter-content">
+          <div class="scanner-row-2">
         <div class="media-filters-group">
           <label class="filter-tag f-photos" :class="{ active: fPhotos }">
             <input v-model="fPhotos" type="checkbox" />
@@ -802,7 +808,9 @@ const getKindIcon = (kind) => {
             </div>
           </div>
         </div>
-      </div>
+          </div>
+        </div>
+      </details>
 
       <div v-if="error" class="scanner-error">
         <AlertCircle :size="14" /> {{ error }}

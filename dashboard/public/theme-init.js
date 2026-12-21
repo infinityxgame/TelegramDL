@@ -361,6 +361,20 @@
           textDim: '#8e8e93',
           gradient:
             'linear-gradient(135deg, #007aff 0%, #0a84ff 50%, #5ac8fa 100%)'
+        },
+        24: {
+          primary: '#C41E3A',
+          accent: '#FF0066',
+          bgBase: '#0A0A0A',
+          bgTop: '#1A1A1A',
+          surface: '#1A1A1A',
+          surfaceLight: '#222222',
+          border: '#333333',
+          borderLight: '#454545',
+          iconBg: '#1A1A1A',
+          glow: 'rgba(255, 0, 102, 0.18)',
+          textDim: '#A3A3A3',
+          gradient: 'linear-gradient(120deg, #C41E3A 0%, #FF0066 100%)'
         }
       }
       const theme = themeMap[user.color_id] || themeMap[5]
@@ -385,7 +399,8 @@
         20: 'theme-osx',
         21: 'theme-herbal-apothecary',
         22: 'theme-darling-red',
-        23: 'theme-udyat'
+        23: 'theme-udyat',
+        24: 'theme-obsidian-rose'
       }
       var lightThemeIds = [19]
       var themeId = themeMap[user.color_id] ? user.color_id : 5

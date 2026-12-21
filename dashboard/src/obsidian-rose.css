@@ -1,0 +1,335 @@
+/* Obsidian Rose — independent desktop workspace system */
+.obsidian-workspace {
+  --or-canvas: #0A0A0A;
+  --or-surface: #1A1A1A;
+  --or-surface-raised: #202020;
+  --or-surface-deep: #111111;
+  --or-crimson: #C41E3A;
+  --or-electric: #FF0066;
+  --or-line: #333333;
+  --or-line-soft: #292929;
+  --or-text: #F5F2F3;
+  --or-muted: #969094;
+  --or-faint: #666166;
+  --or-radius-sm: 7px;
+  --or-radius-md: 11px;
+  --or-radius-lg: 16px;
+  --or-shadow-panel: 0 16px 42px rgba(0,0,0,.34);
+  --or-shadow-float: 0 22px 58px rgba(0,0,0,.55);
+  --or-font-ui: 'DM Sans', 'Segoe UI', sans-serif;
+  --or-font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 760px;
+  min-height: 520px;
+  overflow: hidden;
+  color: var(--or-text);
+  background:
+    radial-gradient(ellipse at 76% -22%, rgba(196,30,58,.12), transparent 42%),
+    var(--or-canvas);
+  font-family: var(--or-font-ui);
+  isolation: isolate;
+}
+.obsidian-workspace * { box-sizing: border-box; }
+.obsidian-workspace button { font: inherit; }
+.obsidian-commandbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 76px;
+  padding: 0 25px;
+  background: rgba(10,10,10,.96);
+  border-bottom: 1px solid var(--or-line);
+}
+.obsidian-brand { display:flex; align-items:center; gap:11px; flex:0 0 190px; }
+.obsidian-brand-mark {
+  display:grid; place-items:center; width:37px; height:37px; border-radius:10px;
+  color:#fff; font:700 12px var(--or-font-display); letter-spacing:-.04em;
+  background:linear-gradient(145deg,var(--or-crimson),#650d25);
+  box-shadow:0 5px 18px rgba(196,30,58,.2);
+}
+.obsidian-brand-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.obsidian-brand-copy strong { font:700 14px var(--or-font-display); letter-spacing:-.03em; color:#fff; }
+.obsidian-brand-copy span { color:var(--or-electric); font-size:9px; font-weight:700; letter-spacing:.19em; }
+.obsidian-navigation { display:flex; align-self:stretch; align-items:center; gap:5px; min-width:0; }
+.obsidian-navigation button {
+  position:relative; display:flex; align-items:center; gap:8px; height:100%; padding:0 13px;
+  border:0; border-radius:0; background:transparent; color:var(--or-muted);
+  font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;
+  transition:color .16s ease, background .16s ease;
+}
+.obsidian-navigation button:hover { color:#fff; background:rgba(255,255,255,.035); }
+.obsidian-navigation button.active { color:#fff; }
+.obsidian-navigation button.active::after {
+  content:''; position:absolute; left:12px; right:12px; bottom:0; height:2px;
+  background:linear-gradient(90deg,var(--or-crimson),var(--or-electric));
+  box-shadow:0 0 12px rgba(255,0,102,.38);
+}
+.obsidian-command-meta { display:flex; align-items:center; gap:17px; margin-left:auto; white-space:nowrap; }
+.obsidian-connection,.obsidian-speed { display:flex; align-items:center; gap:7px; color:#B9B2B7; font-size:11px; }
+.obsidian-connection i,.obsidian-statusbar i { width:7px; height:7px; border-radius:50%; background:#FF0066; box-shadow:0 0 10px rgba(255,0,102,.45); }
+.obsidian-connection.offline i,.obsidian-statusbar i.offline { background:#777; box-shadow:none; }
+.obsidian-speed { color:#fff; font-variant-numeric:tabular-nums; }
+.obsidian-icon-button {
+  display:flex; align-items:center; gap:5px; padding:9px 10px; border:1px solid var(--or-line);
+  border-radius:8px; color:#E8E2E5; background:#171717; cursor:pointer;
+}
+.obsidian-icon-button:hover { border-color:var(--or-crimson); }
+.obsidian-quick-popover {
+  position:absolute; top:64px; right:22px; width:285px; padding:12px;
+  border:1px solid #414141; border-radius:12px; background:#181818; box-shadow:var(--or-shadow-float);
+}
+.obsidian-popover-heading { display:flex; align-items:center; justify-content:space-between; padding:3px 4px 10px; color:#fff; font-size:12px; }
+.obsidian-popover-heading button { display:grid; place-items:center; width:25px; height:25px; border:0; border-radius:6px; color:#aaa; background:transparent; cursor:pointer; }
+.obsidian-quick-popover > button {
+  display:flex; align-items:center; gap:10px; width:100%; padding:10px 7px;
+  border:0; border-radius:7px; color:#aaa; background:transparent; text-align:left; cursor:pointer;
+}
+.obsidian-quick-popover > button:hover { background:#242424; color:#fff; }
+.obsidian-quick-popover > button.enabled { color:#fff; }
+.obsidian-quick-popover > button.enabled svg { color:var(--or-electric); }
+.obsidian-quick-popover > button span { flex:1; font-size:12px; }
+.obsidian-quick-popover > button b { color:var(--or-muted); font-size:10px; font-weight:600; }
+.obsidian-shutdown-row { display:flex; align-items:center; justify-content:space-between; margin-top:7px; padding:11px 7px 3px; border-top:1px solid var(--or-line); color:#ddd; font-size:12px; }
+.obsidian-shutdown-row > span { display:flex; align-items:center; gap:9px; }
+.obsidian-switch input { position:absolute; opacity:0; pointer-events:none; }
+.obsidian-switch i { display:block; width:32px; height:18px; border-radius:20px; background:#444; cursor:pointer; position:relative; }
+.obsidian-switch i::after { content:''; position:absolute; width:12px; height:12px; top:3px; left:3px; border-radius:50%; background:#aaa; transition:transform .16s ease,background .16s ease; }
+.obsidian-switch input:checked + i { background:var(--or-crimson); }
+.obsidian-switch input:checked + i::after { transform:translateX(14px); background:#fff; }
+.obsidian-quick-popover > small { display:block; padding:8px 7px 0; color:var(--or-electric); font-size:10px; }
+.obsidian-flood-banner { display:flex; align-items:center; gap:8px; padding:8px 26px; color:#ffb9c8; background:rgba(196,30,58,.12); border-bottom:1px solid rgba(196,30,58,.28); font-size:11px; font-weight:700; letter-spacing:.06em; }
+.obsidian-workbench { display:grid; grid-template-columns:minmax(0,1fr) 326px; flex:1; min-height:0; transition:grid-template-columns .22s ease; }
+.obsidian-workbench.inspector-closed { grid-template-columns:minmax(0,1fr) 0; }
+.obsidian-stage { display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; padding:25px 28px 18px; }
+.obsidian-stage-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 18px; }
+.obsidian-overline { display:block; color:var(--or-electric); font-size:9px; font-weight:700; letter-spacing:.17em; }
+.obsidian-stage-heading h1 { margin:5px 0 0; color:#fff; font:600 24px var(--or-font-display); letter-spacing:-.045em; }
+.obsidian-inspector-toggle { display:flex; align-items:center; gap:8px; padding:8px 11px; border:1px solid var(--or-line); border-radius:8px; color:#BFB8BC; background:#151515; font-size:11px; cursor:pointer; }
+.obsidian-inspector-toggle:hover { border-color:var(--or-crimson); color:#fff; }
+.obsidian-view-host { flex:1; min-height:0; overflow:auto; padding:0 3px 14px 0; scrollbar-color:#454545 transparent; scrollbar-width:thin; }
+.obsidian-view-host > .view-container { min-height:100%; }
+.obsidian-view-host .panel,.obsidian-view-host .stat-card { border-radius:var(--or-radius-md); }
+.obsidian-view-host .panel { background:#151515; border-color:#303030; }
+.obsidian-view-host .listener-grid { grid-template-columns:minmax(0,1fr); }
+.obsidian-view-host .listener-hero { padding:19px 22px; border-radius:var(--or-radius-lg); background:linear-gradient(115deg,#1A1A1A,#111); border:1px solid #383035; }
+.obsidian-view-host .listener-config,.obsidian-view-host .listener-feed { padding:18px; }
+.obsidian-view-host .stats-grid { gap:10px; margin:0 0 14px; }
+.obsidian-view-host .stat-card { padding:13px 15px; background:#171717; border-color:#303030; }
+.obsidian-view-host .downloads-view { display:grid; gap:14px; }
+.obsidian-view-host .downloads-view > .panel { margin:0; }
+.obsidian-view-host .download-card,.obsidian-view-host .download-item { border-color:#333; background:#171717; }
+.obsidian-view-host button { transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease; }
+.obsidian-inspector { display:flex; flex-direction:column; min-width:0; overflow:auto; padding:23px 18px 16px; background:#111; border-left:1px solid var(--or-line); }
+.obsidian-inspector-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:17px; border-bottom:1px solid var(--or-line-soft); }
+.obsidian-inspector-head h2 { margin:5px 0 0; color:#fff; font:600 16px var(--or-font-display); letter-spacing:-.025em; }
+.obsidian-queue-count { display:grid; place-items:center; min-width:27px; height:27px; padding:0 7px; border-radius:8px; color:#fff; background:rgba(196,30,58,.22); border:1px solid rgba(196,30,58,.38); font-size:11px; font-weight:700; }
+.obsidian-inspector-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px 0; border-bottom:1px solid var(--or-line-soft); }
+.obsidian-inspector-stats > div { display:flex; flex-direction:column; gap:5px; min-width:0; padding:10px; border:1px solid #2D2D2D; border-radius:8px; background:#171717; }
+.obsidian-inspector-stats span { color:var(--or-muted); font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+.obsidian-inspector-stats strong { overflow:hidden; color:#fff; font:600 13px var(--or-font-display); text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-queue-empty { display:flex; flex-direction:column; align-items:center; gap:7px; margin:auto 0; padding:28px 8px; text-align:center; }
+.obsidian-empty-glyph { display:grid; place-items:center; width:48px; height:48px; margin-bottom:5px; border:1px solid #383035; border-radius:14px; color:var(--or-electric); background:rgba(255,0,102,.07); }
+.obsidian-queue-empty strong { color:#eee; font-size:12px; }
+.obsidian-queue-empty > span { color:var(--or-muted); font-size:10px; }
+.obsidian-queue-item { display:flex; flex-direction:column; gap:10px; width:100%; margin-top:11px; padding:12px; border:1px solid #303030; border-radius:9px; color:#ddd; background:#171717; text-align:left; cursor:pointer; }
+.obsidian-queue-item:hover { border-color:#713044; background:#1D1719; }
+.obsidian-queue-item-top,.obsidian-queue-item-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+.obsidian-queue-item-top strong { overflow:hidden; color:#eee; font-size:11px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-queue-item-top small { color:var(--or-electric); font-size:10px; font-variant-numeric:tabular-nums; }
+.obsidian-progress-track { display:block; width:100%; height:4px; overflow:hidden; border-radius:5px; background:#333; }
+.obsidian-progress-track i { display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,var(--or-crimson),var(--or-electric)); }
+.obsidian-queue-item-bottom { color:var(--or-muted); font-size:9px; }
+.obsidian-more-queue { margin-top:12px; padding:9px; border:1px solid #383035; border-radius:7px; color:#FF6B9F; background:transparent; font-size:10px; cursor:pointer; }
+.obsidian-inspector-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:15px; border-top:1px solid var(--or-line-soft); }
+.obsidian-user { display:flex; align-items:center; gap:9px; min-width:0; }
+.obsidian-user-avatar { display:grid; place-items:center; width:31px; height:31px; flex:none; border-radius:9px; color:var(--or-electric); background:#25131B; }
+.obsidian-user > span:last-child { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.obsidian-user strong { overflow:hidden; color:#eee; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-user small { color:var(--or-muted); font-size:9px; }
+.obsidian-logout { display:grid; place-items:center; width:31px; height:31px; border:1px solid #333; border-radius:8px; color:#aaa; background:#191919; cursor:pointer; }
+.obsidian-logout:hover { color:#fff; border-color:var(--or-crimson); }
+.obsidian-statusbar { display:flex; align-items:center; gap:20px; min-height:32px; padding:0 22px; border-top:1px solid var(--or-line); background:#0D0D0D; color:#8D858A; font-size:9px; }
+.obsidian-statusbar > span { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.obsidian-status-spacer { flex:1; }
+.obsidian-statusbar button { padding:4px 8px; border:1px solid transparent; border-radius:5px; color:#8D858A; background:transparent; font-size:9px; cursor:pointer; }
+.obsidian-statusbar button.active { color:var(--or-electric); border-color:#4A2533; }
+.obsidian-toast { flex:none; margin:0 0 12px; padding:10px 13px; border:1px solid #333; border-radius:8px; font-size:11px; }
+.obsidian-toast.success { color:#F3C6D4; background:rgba(196,30,58,.1); border-color:rgba(196,30,58,.3); }
+.obsidian-toast.error { color:#FF9CB7; background:rgba(196,30,58,.13); border-color:rgba(196,30,58,.4); }
+@media (max-width: 1120px) {
+  .obsidian-commandbar { gap:12px; padding:0 15px; }
+  .obsidian-brand { flex-basis:155px; }
+  .obsidian-navigation button { padding:0 8px; }
+  .obsidian-navigation button span { font-size:11px; }
+  .obsidian-workbench { grid-template-columns:minmax(0,1fr) 285px; }
+  .obsidian-workbench.inspector-closed { grid-template-columns:minmax(0,1fr) 0; }
+}
+@media (max-width: 900px) {
+  .obsidian-workspace { min-width:320px; }
+  .obsidian-commandbar { min-height:auto; flex-wrap:wrap; gap:8px; padding:10px 13px 0; }
+  .obsidian-brand { flex:1 1 130px; }
+  .obsidian-command-meta { margin-left:0; }
+  .obsidian-navigation { order:3; width:100%; min-height:43px; overflow-x:auto; }
+  .obsidian-navigation button { flex:1 0 auto; }
+  .obsidian-workbench,.obsidian-workbench.inspector-closed { display:flex; position:relative; }
+  .obsidian-stage { padding:17px 14px 12px; }
+  .obsidian-inspector { position:absolute; z-index:15; top:0; right:0; bottom:0; width:min(340px,88vw); box-shadow:var(--or-shadow-float); }
+  .obsidian-workbench.inspector-closed .obsidian-inspector { display:none; }
+  .obsidian-statusbar { gap:10px; padding:0 12px; overflow:auto; }
+  .obsidian-statusbar > span { font-size:8px; }
+}
+@media (max-width: 560px) {
+  .obsidian-connection span,.obsidian-speed { display:none; }
+  .obsidian-stage-heading h1 { font-size:20px; }
+  .obsidian-inspector-toggle span { display:none; }
+  .obsidian-statusbar > span:nth-child(2),.obsidian-statusbar > span:nth-child(3) { display:none; }
+}
+
+
+/* Component treatments: compact operational surfaces instead of the former stacked cards. */
+.obsidian-view-host .hero-card {
+  display:grid;
+  grid-template-columns:minmax(210px,.72fr) minmax(300px,1.28fr);
+  align-items:center;
+  gap:12px 24px;
+  padding:17px 20px;
+  border:1px solid #3A2B31;
+  border-radius:12px;
+  background:linear-gradient(110deg,#1B1719,#121212 68%);
+  box-shadow:none;
+}
+.obsidian-view-host .hero-card::after { display:none; }
+.obsidian-view-host .hero-copy h2 { margin:4px 0 5px; font:600 18px var(--or-font-display); }
+.obsidian-view-host .hero-copy p { max-width:440px; margin:0; color:#9D969A; font-size:11px; line-height:1.5; }
+.obsidian-view-host .hero-kicker { color:var(--or-electric); font-size:9px; letter-spacing:.14em; }
+.obsidian-view-host .download-form { gap:8px; margin:0; }
+.obsidian-view-host .download-form input { min-height:40px; border-radius:7px; background:#090909; border-color:#383838; }
+.obsidian-view-host .download-unlock-toggle { flex-basis:40px; min-height:40px; border-radius:7px; color:#fff; }
+.obsidian-view-host .download-form .app-button,
+.obsidian-view-host .download-form button:last-child { min-height:40px; border-radius:7px; }
+.obsidian-view-host .form-hint { grid-column:2; margin:-4px 0 0; font-size:9px; }
+.obsidian-view-host .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin:13px 0; padding:10px 0; border:1px solid #2D2D2D; border-radius:10px; background:#111; }
+.obsidian-view-host .stat-card { gap:10px; min-width:0; padding:4px 13px; border:0; border-right:1px solid #303030; border-radius:0; background:transparent; box-shadow:none; animation:none; }
+.obsidian-view-host .stat-card:last-child { border-right:0; }
+.obsidian-view-host .stat-card:hover { transform:none; box-shadow:none; border-color:#303030; }
+.obsidian-view-host .stat-icon { width:29px; height:29px; border-radius:8px; background:#24151B; color:#FF6699; }
+.obsidian-view-host .stat-card strong { color:#fff; font:600 17px var(--or-font-display); }
+.obsidian-view-host .stat-card small { font-size:9px; }
+.obsidian-view-host .stat-label { color:#A59CA1; font-size:9px; letter-spacing:.07em; text-transform:uppercase; }
+.obsidian-view-host .content-grid-single { display:block; }
+.obsidian-view-host .activity-panel,.obsidian-view-host .recent-panel { padding:15px; }
+.obsidian-view-host .panel-heading { margin-bottom:12px; }
+.obsidian-view-host .panel-heading h2 { font:600 15px var(--or-font-display); }
+.obsidian-view-host .download-row {
+  display:grid; grid-template-columns:22px 34px minmax(0,1fr) minmax(140px,.42fr);
+  gap:10px; align-items:center; margin:6px 0; padding:11px 12px;
+  border:1px solid #2D2D2D; border-radius:8px; background:#131313;
+}
+.obsidian-view-host .download-row:hover { border-color:#5B293A; background:#191416; }
+.obsidian-view-host .download-row .file-symbol { width:31px; height:31px; border-radius:8px; background:#25151B; color:#FF6699; }
+.obsidian-view-host .download-row .file-info { gap:4px; }
+.obsidian-view-host .download-row .file-info strong { color:#F5F1F3; font-size:11px; }
+.obsidian-view-host .download-row .file-info span { color:#8F878C; font-size:9px; }
+.obsidian-view-host .download-row .progress-track { height:4px; margin-top:5px; background:#333; }
+.obsidian-view-host .download-row .progress-fill { background:linear-gradient(90deg,var(--or-crimson),var(--or-electric)); box-shadow:0 0 9px rgba(255,0,102,.18); }
+.obsidian-view-host .download-row .row-side { align-items:flex-end; gap:7px; }
+.obsidian-view-host .download-row .row-progress b { color:#FF6699; font:600 12px var(--or-font-display); }
+.obsidian-view-host .download-row .row-actions { gap:4px; }
+.obsidian-view-host .download-row .row-actions button { min-height:25px; padding:3px 7px; border:1px solid #383838; border-radius:6px; color:#BDB5BA; background:#1B1B1B; font-size:9px; }
+.obsidian-view-host .recent-row { min-height:37px; border-bottom:1px solid #292929; color:#D8D2D6; }
+.obsidian-view-host .recent-row strong { font-size:10px; }
+.obsidian-view-host .listener-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.obsidian-view-host .listener-hero h2 { font:600 19px var(--or-font-display); }
+.obsidian-view-host .listener-hero p { max-width:560px; color:#9C9499; font-size:11px; }
+.obsidian-view-host .listener-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.obsidian-view-host .listener-config,.obsidian-view-host .listener-feed { padding:15px; }
+.obsidian-view-host .listener-add input { min-height:37px; border-radius:7px; background:#0B0B0B; border-color:#343434; }
+.obsidian-view-host .chat-chip { margin:8px 0; padding:12px; border:1px solid #303030; border-radius:9px; background:#141414; }
+.obsidian-view-host .chat-filters { display:flex; flex-wrap:wrap; gap:6px; margin-top:11px; padding-top:10px; border-top:1px solid #2D2D2D; }
+.obsidian-view-host .filter-tag { padding:5px 9px; border:1px solid #393939; border-radius:20px; color:#928A8F; background:#191919; font-size:9px; }
+.obsidian-view-host .filter-tag.active { border-color:rgba(255,0,102,.42); color:#FF8AB5; background:rgba(255,0,102,.09); }
+.obsidian-view-host .chat-chip-controls { gap:12px; }
+.obsidian-view-host .listener-item { margin:6px 0; padding:10px; border:1px solid #2F2F2F; border-radius:8px; background:#151515; }
+.obsidian-view-host .listener-item .file-info strong { color:#F5F1F3; font-size:11px; }
+.obsidian-view-host .listener-item .file-info span { color:#91898E; font-size:9px; }
+.obsidian-view-host .logs-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 17px; border:1px solid #343034; border-radius:10px; background:#151315; }
+.obsidian-view-host .logs-hero h2 { margin:4px 0; font:600 16px var(--or-font-display); }
+.obsidian-view-host .logs-hero p { margin:0; color:#938B90; font-size:10px; }
+.obsidian-view-host .logs-counters { gap:8px; }
+.obsidian-view-host .logs-counters .counter { min-width:65px; padding:8px; border:1px solid #303030; border-radius:7px; background:#1B1B1B; }
+.obsidian-view-host .logs-counters .counter strong { color:#fff; font:600 15px var(--or-font-display); }
+.obsidian-view-host .logs-panel { position:relative; margin-top:12px; overflow:hidden; }
+.obsidian-view-host .logs-toolbar { gap:10px; padding:11px; border-bottom:1px solid #303030; background:#151515; }
+.obsidian-view-host .level-chip { border-radius:6px; border-color:#383838; background:#1A1A1A; color:#9E969B; font-size:9px; }
+.obsidian-view-host .level-chip.active { border-color:#693044; background:#29151D; color:#FF8AB5; }
+.obsidian-view-host .logs-list { background:#0E0E0E; }
+.obsidian-view-host .log-row { border-bottom:1px solid #222; font-size:10px; }
+.obsidian-view-host .log-time,.obsidian-view-host .log-category { color:#777; }
+.obsidian-view-host .log-message { color:#D8D2D6; }
+.obsidian-view-host .log-detail { color:#91888D; }
+.obsidian-view-host .settings-panel-full { padding:16px; }
+.obsidian-view-host .settings-accordion { gap:8px; }
+.obsidian-view-host .settings-accordion > * { border-radius:9px; border-color:#303030; background:#151515; }
+.obsidian-view-host .settings-accordion button { border-radius:7px; }
+.obsidian-view-host .settings-group { border-color:#303030; background:#171717; }
+.obsidian-view-host .setting-label,.obsidian-view-host .setting-line strong { color:#EDE7EA; }
+.obsidian-view-host .setting-line small,.obsidian-view-host .helper-text { color:#948B90; }
+.obsidian-view-host input,.obsidian-view-host select,.obsidian-view-host textarea { accent-color:var(--or-electric); }
+.obsidian-view-host input[type="checkbox"] { accent-color:var(--or-electric); }
+@media (max-width: 900px) {
+  .obsidian-view-host .hero-card { grid-template-columns:1fr; }
+  .obsidian-view-host .form-hint { grid-column:1; }
+  .obsidian-view-host .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .obsidian-view-host .stat-card:nth-child(2) { border-right:0; }
+  .obsidian-view-host .stat-card:nth-child(n+3) { padding-top:10px; }
+  .obsidian-view-host .download-row { grid-template-columns:30px minmax(0,1fr); }
+  .obsidian-view-host .download-row .row-side { grid-column:2; align-items:flex-start; }
+}
+@media (max-width: 560px) {
+  .obsidian-view-host .logs-hero { align-items:flex-start; flex-direction:column; }
+  .obsidian-view-host .logs-toolbar { flex-wrap:wrap; }
+  .obsidian-view-host .chat-chip-main { align-items:flex-start; flex-wrap:wrap; }
+  .obsidian-view-host .chat-chip-controls { width:100%; }
+}
+
+
+/* Historical scanner: keep the target/action row visible and tuck the advanced filters into a contextual disclosure. */
+.obsidian-view-host .scanner-search-panel { display:flex; flex-direction:column; gap:12px; padding:16px; }
+.obsidian-view-host .scanner-search-panel > .panel-heading { margin:0; }
+.obsidian-view-host .scanner-search-panel .subtitle { margin:4px 0; color:#938B90; font-size:10px; }
+.obsidian-view-host .scanner-search-panel .flood-warning-text { margin:5px 0 0; color:#C18B9C; font-size:9px; }
+.obsidian-view-host .scanner-row-1 { display:flex; align-items:center; gap:8px; }
+.obsidian-view-host .scanner-row-1 .field-target { flex:1; min-width:150px; }
+.obsidian-view-host .scanner-row-1 .scanner-input { min-height:38px; border-radius:7px; background:#0A0A0A; border-color:#343434; }
+.obsidian-view-host .scanner-row-1 button { min-height:36px; border-radius:7px; }
+.obsidian-scanner-filters { position:relative; border:1px solid #343034; border-radius:9px; background:#121212; }
+.obsidian-scanner-filters > summary { display:flex; align-items:center; gap:9px; min-height:40px; padding:0 12px; color:#F0E9ED; font-size:11px; font-weight:600; cursor:pointer; list-style:none; }
+.obsidian-scanner-filters > summary::-webkit-details-marker { display:none; }
+.obsidian-scanner-filters > summary::after { content:'⌄'; margin-left:auto; color:var(--or-electric); font-size:15px; }
+.obsidian-scanner-filters[open] > summary { border-bottom:1px solid #302B2E; color:#FF8AB5; }
+.obsidian-scanner-filters[open] > summary::after { content:'⌃'; }
+.obsidian-scanner-filters > summary small { overflow:hidden; color:#817980; font-size:9px; font-weight:400; text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-scanner-filter-content { padding:13px; }
+.obsidian-view-host .scanner-row-2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,.8fr) minmax(220px,.8fr); gap:14px; align-items:end; }
+.obsidian-view-host .media-filters-group { display:flex; flex-wrap:wrap; gap:6px; }
+.obsidian-view-host .date-filters-group,.obsidian-view-host .size-filters-group { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.obsidian-view-host .scanner-row-2 .compact-label { color:#9C9399; font-size:9px; }
+.obsidian-view-host .scanner-row-2 .compact-input,.obsidian-view-host .scanner-row-2 .compact-number { min-width:0; width:100%; min-height:34px; border-radius:6px; background:#090909; border-color:#343434; color:#eee; }
+.obsidian-view-host .scanner-row-2 .filter-tag { padding:6px 9px; }
+.obsidian-view-host .scanner-results-panel { margin-top:12px; }
+.obsidian-view-host .scanner-table { border-color:#303030; }
+.obsidian-view-host .scanner-table th { background:#171717; color:#A79EA3; }
+.obsidian-view-host .scanner-table td { border-color:#292929; color:#DAD3D7; }
+.obsidian-view-host .scanner-table tr:hover td { background:#1B1518; }
+.obsidian-view-host .scanner-results-panel .results-toolbar { gap:6px; }
+.obsidian-view-host .scanner-results-panel .btn-compact { min-height:29px; border-radius:6px; font-size:9px; }
+@media (max-width: 900px) {
+  .obsidian-view-host .scanner-row-1 { flex-wrap:wrap; }
+  .obsidian-view-host .scanner-row-1 .field-target { flex-basis:100%; }
+  .obsidian-view-host .scanner-row-2 { grid-template-columns:1fr; }
+}

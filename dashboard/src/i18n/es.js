@@ -759,6 +759,30 @@ export default {
     audioBlocked: 'Audio bloqueado por el navegador:'
   },
 
+  obsidian: {
+    quickControls: "Controles rápidos",
+    close: "Cerrar",
+    workspace: "ESPACIO DE TRABAJO",
+    liveInspector: "INSPECTOR EN VIVO",
+    downloadQueue: "Cola de descargas",
+    activeLimit: "Límite activo",
+    transferRate: "Velocidad de transferencia",
+    queueClear: "La cola está vacía",
+    queueHint: "Las nuevas descargas aparecerán aquí.",
+    viewAllQueue: "Ver las {n} descargas activas",
+    hideInspector: "Ocultar inspector",
+    showQueue: "Mostrar cola",
+    downloading: "Descargando",
+    paused: "En pausa",
+    queued: "En cola",
+    systemTray: "Bandeja del sistema",
+    telegramMedia: "Archivo multimedia de Telegram",
+    telegramAccount: "Cuenta de Telegram",
+    trayEnabled: 'Bandeja activada',
+    trayDisabled: 'Bandeja desactivada',
+    filters: 'Tipos de archivo, fechas y tamaños',
+  },
+
   tray: {
     open: 'Abrir Telegram DL',
     exit: 'Salir',

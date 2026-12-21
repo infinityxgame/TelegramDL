@@ -745,6 +745,30 @@ export default {
     audioBlocked: 'Audio blocked by browser:'
   },
 
+  obsidian: {
+    quickControls: "Quick controls",
+    close: "Close",
+    workspace: "WORKSPACE",
+    liveInspector: "LIVE INSPECTOR",
+    downloadQueue: "Download queue",
+    activeLimit: "Active limit",
+    transferRate: "Transfer rate",
+    queueClear: "Queue is clear",
+    queueHint: "New downloads will appear here.",
+    viewAllQueue: "View all {n} active downloads",
+    hideInspector: "Hide inspector",
+    showQueue: "Show queue",
+    downloading: "Downloading",
+    paused: "Paused",
+    queued: "Queued",
+    systemTray: "System tray",
+    telegramMedia: "Telegram media",
+    telegramAccount: "Telegram account",
+    trayEnabled: 'Tray enabled',
+    trayDisabled: 'Tray disabled',
+    filters: 'Media, dates and file sizes',
+  },
+
   tray: {
     open: 'Open Telegram DL',
     exit: 'Exit',
