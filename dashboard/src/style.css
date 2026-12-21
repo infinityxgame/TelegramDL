@@ -1765,9 +1765,20 @@ footer {
 
 
 /* Sidebar colapsable: reglas compartidas por todos los temas. */
+.sidebar,
+.main-content {
+  transition: width 0.28s cubic-bezier(0.2, 0.75, 0.25, 1),
+    margin-left 0.28s cubic-bezier(0.2, 0.75, 0.25, 1),
+    padding 0.28s ease;
+}
 .app-shell.sidebar-collapsed .sidebar { width: 76px; padding-left: 12px; padding-right: 12px; }
 .app-shell.sidebar-collapsed .main-content { margin-left: 76px; }
-.app-shell.sidebar-collapsed .brand { justify-content: center; }
+.app-shell.sidebar-collapsed .brand { justify-content: center; margin-bottom: 28px; }
+.app-shell.sidebar-collapsed .sidebar-nav { margin-top: 0; }
+.sidebar-nav button {
+  transition: width 0.28s ease, height 0.28s ease, padding 0.28s ease,
+    gap 0.28s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
 .app-shell.sidebar-collapsed .brand-text,
 .app-shell.sidebar-collapsed .sidebar-copy { display: none; }
 .app-shell.sidebar-collapsed .sidebar-nav { align-items: center; }
@@ -1797,11 +1808,31 @@ footer {
 .app-shell.sidebar-collapsed .sidebar-status > span:not(.status-dot) { display: none; }
 .app-shell.sidebar-collapsed .sidebar-bottom { display: none; }
 .sidebar-collapse-toggle {
-  position: fixed; z-index: 120; top: 50%; left: 230px; transform: translate(-50%, -50%);
-  display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
-  border: 1px solid var(--user-border); border-radius: 50%; color: var(--user-text-dim);
-  background: var(--user-surface); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18); cursor: pointer;
-  transition: left 0.25s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  position: fixed;
+  z-index: 120;
+  top: 50%;
+  left: 230px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 42px !important;
+  min-width: 42px;
+  max-width: 42px;
+  height: 42px !important;
+  min-height: 42px;
+  max-height: 42px;
+  aspect-ratio: 1 / 1;
+  padding: 0 !important;
+  border: 1px solid var(--user-border);
+  border-radius: 50% !important;
+  color: var(--user-text-dim);
+  background: var(--user-surface);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: left 0.28s cubic-bezier(0.2, 0.75, 0.25, 1),
+    color 0.2s ease, border-color 0.2s ease, background 0.2s ease,
+    transform 0.2s ease, box-shadow 0.2s ease;
 }
 .sidebar-collapse-toggle:hover,
 .sidebar-collapse-toggle:focus-visible {
