@@ -95,6 +95,7 @@ html.theme-light select option {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-bottom: 12px;
   font: 700 20px 'Space Grotesk';
   color: #f3f8ff;
 }
@@ -1770,6 +1771,8 @@ footer {
 .app-shell.sidebar-collapsed .brand-text,
 .app-shell.sidebar-collapsed .sidebar-copy { display: none; }
 .app-shell.sidebar-collapsed .sidebar-nav { align-items: center; }
+.app-shell.sidebar-collapsed .sidebar-nav { margin-top: 12px; }
+.app-shell.sidebar-collapsed .sidebar-nav button.selected::before { display: none; }
 .app-shell.sidebar-collapsed .sidebar-nav button {
   width: 44px; height: 44px; justify-content: center; padding: 0; gap: 0; font-size: 0; transform: none;
 }
@@ -1795,8 +1798,8 @@ footer {
 .app-shell.sidebar-collapsed .sidebar-bottom { display: none; }
 .sidebar-collapse-toggle {
   position: fixed; z-index: 120; top: 50%; left: 230px; transform: translate(-50%, -50%);
-  display: grid; place-items: center; width: 28px; height: 48px; padding: 0;
-  border: 1px solid var(--user-border); border-radius: 999px; color: var(--user-text-dim);
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+  border: 1px solid var(--user-border); border-radius: 50%; color: var(--user-text-dim);
   background: var(--user-surface); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18); cursor: pointer;
   transition: left 0.25s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
