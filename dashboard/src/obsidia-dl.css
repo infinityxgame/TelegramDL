@@ -778,3 +778,90 @@
   fill: #ffffff;
   stroke: #ffffff;
 }
+
+
+/* Obsidian shell: compact vertical identity and navigation rail, no top header. */
+.interface-obsidian .or-rail {
+  position: relative;
+  z-index: 35;
+  gap: 9px;
+  padding: 13px 0 10px;
+}
+.interface-obsidian .or-rail-brand {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 9px;
+  overflow: hidden;
+  border: 1px solid var(--or-line);
+  border-radius: 11px;
+  background: var(--or-surface);
+  box-shadow: 0 0 18px var(--user-glow);
+  animation: brandFloat 5s ease-in-out infinite;
+}
+.interface-obsidian .or-rail-brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.interface-obsidian .or-rail .or-rail-quick-trigger,
+.interface-obsidian .or-rail .or-rail-logout {
+  flex: none;
+  border: 1px solid var(--or-line);
+  background: var(--or-surface);
+}
+.interface-obsidian .or-rail .or-rail-quick-trigger {
+  color: var(--or-electric);
+}
+.interface-obsidian .or-rail .or-rail-quick-trigger:hover,
+.interface-obsidian .or-rail .or-rail-logout:hover {
+  color: var(--or-text);
+  border-color: var(--or-crimson);
+  background: var(--or-surface-raised);
+}
+.interface-obsidian .or-rail-quick-popover {
+  position: absolute;
+  top: auto;
+  right: auto;
+  bottom: 55px;
+  left: 64px;
+  z-index: 80;
+  width: min(250px, calc(100vw - 80px));
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  box-shadow: 0 16px 42px rgba(0,0,0,.38);
+}
+.interface-obsidian .or-stage-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--or-electric);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.interface-obsidian .or-stage-speed svg { color: var(--or-electric); }
+.interface-obsidian .obsidian-statusbar {
+  flex: 0 0 36px;
+  min-height: 36px;
+  gap: 22px;
+  padding: 0 22px;
+  font-size: 10px;
+}
+.interface-obsidian .obsidian-statusbar > span { font-size: 10px; }
+@media(max-width:760px) {
+  .interface-obsidian .or-rail { padding-top: 10px; }
+  .interface-obsidian .or-rail-brand { width: 35px; height: 35px; }
+  .interface-obsidian .or-rail-quick-popover { left: 54px; bottom: 51px; }
+  .interface-obsidian .or-inspector { bottom: 36px; }
+  .interface-obsidian .obsidian-statusbar {
+    flex: 0 0 34px;
+    min-height: 34px;
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .interface-obsidian .obsidian-statusbar > span { font-size: 9px; }
+}
