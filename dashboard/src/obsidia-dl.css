@@ -920,8 +920,13 @@
 html.interface-obsidian .obsidian-workspace .or-main-stage {
   padding-bottom: 0 !important;
 }
+html.interface-obsidian .obsidian-workspace > .obsidian-statusbar {
+  /* Neutraliza el margin: 24px 0 0 del selector global footer. */
+  margin-top: 0 !important;
+}
 html.interface-obsidian .obsidian-workspace .obsidian-view-host {
-  padding-bottom: 0 !important;
+  /* El espacio inferior pertenece al área desplazable, no al footer. */
+  padding-bottom: 24px !important;
 }
 html.interface-obsidian .obsidian-workspace .obsidian-view-host > .view-container {
   padding-bottom: 0 !important;
