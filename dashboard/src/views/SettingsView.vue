@@ -1304,18 +1304,8 @@ const sendTestNotification = async () => {
               <Palette :size="15" />
             </template>
 
-          <!-- Variantes de interfaz: se seleccionan antes que la paleta. -->
-          <AppAccordion
-            :title="t('settings.interfaceVariantTitle')"
-            :description="t('settings.interfaceVariantSub')"
-            :model-value="openSection === 'themes'"
-            @update:model-value="openSection = $event ? 'themes' : ''"
-          >
-            <template #icon>
-              <Settings2 :size="15" />
-            </template>
-
-            <div class="settings-group">
+            <!-- Variantes de interfaz: primero, antes de las paletas. -->
+            <div class="settings-group color-group interface-variant-group">
               <span class="setting-label">{{ t('settings.interfaceVariantLabel') }}</span>
               <div class="themes-list interface-variant-list">
                 <button
@@ -1340,7 +1330,6 @@ const sendTestNotification = async () => {
                 </button>
               </div>
             </div>
-          </AppAccordion>
 
             <div class="settings-columns">
               <!-- Paleta de Color y Tema -->
