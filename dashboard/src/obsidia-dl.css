@@ -28,7 +28,7 @@
   overflow: hidden;
   color: var(--or-text);
   background:
-    radial-gradient(ellipse at 76% -22%, rgba(196,30,58,.12), transparent 42%),
+    radial-gradient(ellipse at 76% -22%, color-mix(in srgb, var(--or-crimson) 12%, transparent), transparent 42%),
     var(--or-canvas);
   font-family: var(--or-font-ui);
   isolation: isolate;
@@ -72,7 +72,7 @@
 }
 .obsidian-command-meta { display:flex; align-items:center; gap:17px; margin-left:auto; white-space:nowrap; }
 .obsidian-connection,.obsidian-speed { display:flex; align-items:center; gap:7px; color:#B9B2B7; font-size:11px; }
-.obsidian-connection i,.obsidian-statusbar i { width:7px; height:7px; border-radius:50%; background:var(--or-electric); box-shadow:0 0 10px rgba(255,0,102,.45); }
+.obsidian-connection i,.obsidian-statusbar i { width:7px; height:7px; border-radius:50%; background:var(--or-electric); box-shadow:0 0 10px color-mix(in srgb, var(--or-crimson) 45%, transparent); }
 .obsidian-connection.offline i,.obsidian-statusbar i.offline { background:#777; box-shadow:none; }
 .obsidian-speed { color:#fff; font-variant-numeric:tabular-nums; }
 .obsidian-icon-button {
@@ -103,7 +103,7 @@
 .obsidian-switch input:checked + i { background:var(--or-crimson); }
 .obsidian-switch input:checked + i::after { transform:translateX(14px); background:#fff; }
 .obsidian-quick-popover > small { display:block; padding:8px 7px 0; color:var(--or-electric); font-size:10px; }
-.obsidian-flood-banner { display:flex; align-items:center; gap:8px; padding:8px 26px; color:#ffb9c8; background:rgba(196,30,58,.12); border-bottom:1px solid rgba(196,30,58,.28); font-size:11px; font-weight:700; letter-spacing:.06em; }
+.obsidian-flood-banner { display:flex; align-items:center; gap:8px; padding:8px 26px; color:#ffb9c8; background:color-mix(in srgb, var(--or-crimson) 12%, transparent); border-bottom:1px solid color-mix(in srgb, var(--or-crimson) 28%, transparent); font-size:11px; font-weight:700; letter-spacing:.06em; }
 .obsidian-workbench { display:grid; grid-template-columns:minmax(0,1fr) 326px; flex:1; min-height:0; transition:grid-template-columns .22s ease; }
 .obsidian-workbench.inspector-closed { grid-template-columns:minmax(0,1fr) 0; }
 .obsidian-stage { display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; padding:25px 28px 18px; }
@@ -117,7 +117,7 @@
 .obsidian-view-host .panel,.obsidian-view-host .stat-card { border-radius:var(--or-radius-md); }
 .obsidian-view-host .panel { background:var(--or-surface); border-color:var(--or-line); }
 .obsidian-view-host .listener-grid { grid-template-columns:minmax(0,1fr); }
-.obsidian-view-host .listener-hero { padding:19px 22px; border-radius:var(--or-radius-lg); background:linear-gradient(115deg,var(--or-surface),var(--or-canvas)); border:1px solid #383035; }
+.obsidian-view-host .listener-hero { padding:19px 22px; border-radius:var(--or-radius-lg); background:linear-gradient(115deg,var(--or-surface),var(--or-canvas)); border:1px solid var(--or-line); }
 .obsidian-view-host .listener-config,.obsidian-view-host .listener-feed { padding:18px; }
 .obsidian-view-host .stats-grid { gap:10px; margin:0 0 14px; }
 .obsidian-view-host .stat-card { padding:13px 15px; background:var(--or-surface); border-color:var(--or-line); }
@@ -128,40 +128,40 @@
 .obsidian-inspector { display:flex; flex-direction:column; min-width:0; overflow:auto; padding:23px 18px 16px; background:var(--or-canvas); border-left:1px solid var(--or-line); }
 .obsidian-inspector-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:17px; border-bottom:1px solid var(--or-line-soft); }
 .obsidian-inspector-head h2 { margin:5px 0 0; color:#fff; font:600 16px var(--or-font-display); letter-spacing:-.025em; }
-.obsidian-queue-count { display:grid; place-items:center; min-width:27px; height:27px; padding:0 7px; border-radius:8px; color:#fff; background:rgba(196,30,58,.22); border:1px solid rgba(196,30,58,.38); font-size:11px; font-weight:700; }
+.obsidian-queue-count { display:grid; place-items:center; min-width:27px; height:27px; padding:0 7px; border-radius:8px; color:#fff; background:color-mix(in srgb, var(--or-crimson) 22%, transparent); border:1px solid color-mix(in srgb, var(--or-crimson) 38%, transparent); font-size:11px; font-weight:700; }
 .obsidian-inspector-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px 0; border-bottom:1px solid var(--or-line-soft); }
 .obsidian-inspector-stats > div { display:flex; flex-direction:column; gap:5px; min-width:0; padding:10px; border:1px solid var(--or-line); border-radius:8px; background:var(--or-surface); }
 .obsidian-inspector-stats span { color:var(--or-muted); font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
 .obsidian-inspector-stats strong { overflow:hidden; color:#fff; font:600 13px var(--or-font-display); text-overflow:ellipsis; white-space:nowrap; }
 .obsidian-queue-empty { display:flex; flex-direction:column; align-items:center; gap:7px; margin:auto 0; padding:28px 8px; text-align:center; }
-.obsidian-empty-glyph { display:grid; place-items:center; width:48px; height:48px; margin-bottom:5px; border:1px solid #383035; border-radius:14px; color:var(--or-electric); background:rgba(255,0,102,.07); }
+.obsidian-empty-glyph { display:grid; place-items:center; width:48px; height:48px; margin-bottom:5px; border:1px solid var(--or-line); border-radius:14px; color:var(--or-electric); background:color-mix(in srgb, var(--or-crimson) 7%, transparent); }
 .obsidian-queue-empty strong { color:#eee; font-size:12px; }
 .obsidian-queue-empty > span { color:var(--or-muted); font-size:10px; }
 .obsidian-queue-item { display:flex; flex-direction:column; gap:10px; width:100%; margin-top:11px; padding:12px; border:1px solid var(--or-line); border-radius:9px; color:#ddd; background:var(--or-surface); text-align:left; cursor:pointer; }
-.obsidian-queue-item:hover { border-color:#713044; background:#1D1719; }
+.obsidian-queue-item:hover { border-color:var(--or-crimson); background:var(--or-surface); }
 .obsidian-queue-item-top,.obsidian-queue-item-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
 .obsidian-queue-item-top strong { overflow:hidden; color:#eee; font-size:11px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
 .obsidian-queue-item-top small { color:var(--or-electric); font-size:10px; font-variant-numeric:tabular-nums; }
 .obsidian-progress-track { display:block; width:100%; height:4px; overflow:hidden; border-radius:5px; background:var(--or-line); }
 .obsidian-progress-track i { display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,var(--or-crimson),var(--or-electric)); }
 .obsidian-queue-item-bottom { color:var(--or-muted); font-size:9px; }
-.obsidian-more-queue { margin-top:12px; padding:9px; border:1px solid #383035; border-radius:7px; color:#FF6B9F; background:transparent; font-size:10px; cursor:pointer; }
+.obsidian-more-queue { margin-top:12px; padding:9px; border:1px solid var(--or-line); border-radius:7px; color:var(--or-electric); background:transparent; font-size:10px; cursor:pointer; }
 .obsidian-inspector-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:15px; border-top:1px solid var(--or-line-soft); }
 .obsidian-user { display:flex; align-items:center; gap:9px; min-width:0; }
-.obsidian-user-avatar { display:grid; place-items:center; width:31px; height:31px; flex:none; border-radius:9px; color:var(--or-electric); background:#25131B; }
+.obsidian-user-avatar { display:grid; place-items:center; width:31px; height:31px; flex:none; border-radius:9px; color:var(--or-electric); background:var(--or-surface-raised); }
 .obsidian-user > span:last-child { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .obsidian-user strong { overflow:hidden; color:#eee; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
 .obsidian-user small { color:var(--or-muted); font-size:9px; }
 .obsidian-logout { display:grid; place-items:center; width:31px; height:31px; border:1px solid var(--or-line); border-radius:8px; color:#aaa; background:#191919; cursor:pointer; }
 .obsidian-logout:hover { color:#fff; border-color:var(--or-crimson); }
-.obsidian-statusbar { display:flex; align-items:center; gap:20px; min-height:32px; padding:0 22px; border-top:1px solid var(--or-line); background:#0D0D0D; color:#8D858A; font-size:9px; }
+.obsidian-statusbar { display:flex; align-items:center; gap:20px; min-height:32px; padding:0 22px; border-top:1px solid var(--or-line); background:var(--or-canvas); color:var(--or-muted); font-size:9px; }
 .obsidian-statusbar > span { display:flex; align-items:center; gap:7px; white-space:nowrap; }
 .obsidian-status-spacer { flex:1; }
-.obsidian-statusbar button { padding:4px 8px; border:1px solid transparent; border-radius:5px; color:#8D858A; background:transparent; font-size:9px; cursor:pointer; }
+.obsidian-statusbar button { padding:4px 8px; border:1px solid transparent; border-radius:5px; color:var(--or-muted); background:transparent; font-size:9px; cursor:pointer; }
 .obsidian-statusbar button.active { color:var(--or-electric); border-color:#4A2533; }
 .obsidian-toast { flex:none; margin:0 0 12px; padding:10px 13px; border:1px solid var(--or-line); border-radius:8px; font-size:11px; }
-.obsidian-toast.success { color:#F3C6D4; background:rgba(196,30,58,.1); border-color:rgba(196,30,58,.3); }
-.obsidian-toast.error { color:#FF9CB7; background:rgba(196,30,58,.13); border-color:rgba(196,30,58,.4); }
+.obsidian-toast.success { color:#F3C6D4; background:color-mix(in srgb, var(--or-crimson) 10%, transparent); border-color:color-mix(in srgb, var(--or-crimson) 30%, transparent); }
+.obsidian-toast.error { color:#FF9CB7; background:color-mix(in srgb, var(--or-crimson) 13%, transparent); border-color:color-mix(in srgb, var(--or-crimson) 40%, transparent); }
 @media (max-width: 1120px) {
   .obsidian-commandbar { gap:12px; padding:0 15px; }
   .obsidian-brand { flex-basis:155px; }
@@ -218,7 +218,7 @@
 .obsidian-view-host .stat-card { gap:10px; min-width:0; padding:4px 13px; border:0; border-right:1px solid var(--or-line); border-radius:0; background:transparent; box-shadow:none; animation:none; }
 .obsidian-view-host .stat-card:last-child { border-right:0; }
 .obsidian-view-host .stat-card:hover { transform:none; box-shadow:none; border-color:var(--or-line); }
-.obsidian-view-host .stat-icon { width:29px; height:29px; border-radius:8px; background:#24151B; color:var(--or-electric); }
+.obsidian-view-host .stat-icon { width:29px; height:29px; border-radius:8px; background:var(--or-surface-raised); color:var(--or-electric); }
 .obsidian-view-host .stat-card strong { color:#fff; font:600 17px var(--or-font-display); }
 .obsidian-view-host .stat-card small { font-size:9px; }
 .obsidian-view-host .stat-label { color:#A59CA1; font-size:9px; letter-spacing:.07em; text-transform:uppercase; }
@@ -231,17 +231,17 @@
   gap:10px; align-items:center; margin:6px 0; padding:11px 12px;
   border:1px solid var(--or-line); border-radius:8px; background:#131313;
 }
-.obsidian-view-host .download-row:hover { border-color:#5B293A; background:#191416; }
+.obsidian-view-host .download-row:hover { border-color:var(--or-crimson); background:var(--or-surface); }
 .obsidian-view-host .download-row .file-symbol { width:31px; height:31px; border-radius:8px; background:#25151B; color:var(--or-electric); }
 .obsidian-view-host .download-row .file-info { gap:4px; }
 .obsidian-view-host .download-row .file-info strong { color:#F5F1F3; font-size:11px; }
 .obsidian-view-host .download-row .file-info span { color:#8F878C; font-size:9px; }
 .obsidian-view-host .download-row .progress-track { height:4px; margin-top:5px; background:var(--or-line); }
-.obsidian-view-host .download-row .progress-fill { background:linear-gradient(90deg,var(--or-crimson),var(--or-electric)); box-shadow:0 0 9px rgba(255,0,102,.18); }
+.obsidian-view-host .download-row .progress-fill { background:linear-gradient(90deg,var(--or-crimson),var(--or-electric)); box-shadow:0 0 9px color-mix(in srgb, var(--or-crimson) 18%, transparent); }
 .obsidian-view-host .download-row .row-side { align-items:flex-end; gap:7px; }
 .obsidian-view-host .download-row .row-progress b { color:var(--or-electric); font:600 12px var(--or-font-display); }
 .obsidian-view-host .download-row .row-actions { gap:4px; }
-.obsidian-view-host .download-row .row-actions button { min-height:25px; padding:3px 7px; border:1px solid var(--or-line); border-radius:6px; color:#BDB5BA; background:#1B1B1B; font-size:9px; }
+.obsidian-view-host .download-row .row-actions button { min-height:25px; padding:3px 7px; border:1px solid var(--or-line); border-radius:6px; color:#BDB5BA; background:var(--or-surface); font-size:9px; }
 .obsidian-view-host .recent-row { min-height:37px; border-bottom:1px solid #292929; color:#D8D2D6; }
 .obsidian-view-host .recent-row strong { font-size:10px; }
 .obsidian-view-host .listener-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; }
@@ -262,7 +262,7 @@
 .obsidian-view-host .logs-hero h2 { margin:4px 0; font:600 16px var(--or-font-display); }
 .obsidian-view-host .logs-hero p { margin:0; color:#938B90; font-size:10px; }
 .obsidian-view-host .logs-counters { gap:8px; }
-.obsidian-view-host .logs-counters .counter { min-width:65px; padding:8px; border:1px solid var(--or-line); border-radius:7px; background:#1B1B1B; }
+.obsidian-view-host .logs-counters .counter { min-width:65px; padding:8px; border:1px solid var(--or-line); border-radius:7px; background:var(--or-surface); }
 .obsidian-view-host .logs-counters .counter strong { color:#fff; font:600 15px var(--or-font-display); }
 .obsidian-view-host .logs-panel { position:relative; margin-top:12px; overflow:hidden; }
 .obsidian-view-host .logs-toolbar { gap:10px; padding:11px; border-bottom:1px solid var(--or-line); background:var(--or-surface); }
