@@ -747,11 +747,11 @@
 .interface-obsidian .or-brand-svg .brand-version-text tspan { stroke:var(--user-text-dim); fill:var(--user-text-dim); }
 .interface-obsidian .or-brand-svg .brand-logo-text .brand-accent { stroke:var(--user-accent); }
 .interface-obsidian .or-app-body { display:grid; grid-template-columns:58px minmax(0,1fr); flex:1 1 0; height:0; min-height:0; overflow:hidden; }
-.interface-obsidian .or-main-stage { min-width:0; min-height:0; height:100%; padding:18px 22px 12px; }
+.interface-obsidian .or-main-stage { min-width:0; min-height:0; height:100%; padding:18px 22px 0; }
 .interface-obsidian .obsidian-view-host { min-height:0; flex:1 1 auto; }
 .interface-obsidian .obsidian-statusbar { flex:0 0 29px; min-height:29px; }
 @media(max-width:1180px) { .interface-obsidian .or-app-body { grid-template-columns:54px minmax(0,1fr); } }
-@media(max-width:760px) { .interface-obsidian .or-app-body { grid-template-columns:48px minmax(0,1fr); } .interface-obsidian .or-main-stage { padding:13px 11px 9px; } .interface-obsidian .or-brand-svg { width:112px; } }
+@media(max-width:760px) { .interface-obsidian .or-app-body { grid-template-columns:48px minmax(0,1fr); } .interface-obsidian .or-main-stage { padding:13px 11px 0; } .interface-obsidian .or-brand-svg { width:112px; } }
 
 
 /* Obsidian downloads: the circular indicator is the sole progress display. */
@@ -913,8 +913,17 @@
   animation: pulseWarning 1s infinite;
 }
 
-/* La raíz real del shell es .obsidian-workspace (no .interface-obsidian).
-   Quitar el padding inferior de ambos niveles elimina la franja marcada sobre
-   la barra de estado, sin cambiar los márgenes superiores ni laterales. */
-.obsidian-workspace .or-main-stage { padding-bottom: 0; }
-.obsidian-workspace .obsidian-view-host { padding-bottom: 0; }
+
+
+/* Eliminar la banda inferior resaltada en la referencia. Se aplica sobre
+   la clase de variante en <html> y sobre los contenedores reales del shell. */
+html.interface-obsidian .obsidian-workspace .or-main-stage {
+  padding-bottom: 0 !important;
+}
+html.interface-obsidian .obsidian-workspace .obsidian-view-host {
+  padding-bottom: 0 !important;
+}
+html.interface-obsidian .obsidian-workspace .obsidian-view-host > .view-container {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
