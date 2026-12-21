@@ -1796,13 +1796,14 @@ footer {
 }
 .app-shell.sidebar-collapsed .sidebar {
   width: 76px;
-  padding: 18px 12px 58px;
+  padding: 18px 12px 18px;
 }
 .app-shell.sidebar-collapsed .sidebar-footer {
   transform: none;
 }
 .app-shell.sidebar-collapsed .main-content { margin-left: 76px; }
 .app-shell.sidebar-collapsed .brand {
+  width: 100%;
   justify-content: center;
   margin-bottom: 28px;
 }
@@ -1817,7 +1818,7 @@ footer {
 }
 .app-shell.sidebar-collapsed .sidebar-nav {
   align-items: center;
-  margin-top: -34px;
+  margin-top: -58px;
 }
 .sidebar-nav button {
   transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
