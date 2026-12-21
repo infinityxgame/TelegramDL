@@ -752,3 +752,29 @@
 .interface-obsidian .obsidian-statusbar { flex:0 0 29px; min-height:29px; }
 @media(max-width:1180px) { .interface-obsidian .or-app-body { grid-template-columns:54px minmax(0,1fr); } }
 @media(max-width:760px) { .interface-obsidian .or-app-body { grid-template-columns:48px minmax(0,1fr); } .interface-obsidian .or-main-stage { padding:13px 11px 9px; } .interface-obsidian .or-brand-svg { width:112px; } }
+
+
+/* Obsidian downloads: the circular indicator is the sole progress display. */
+.interface-obsidian .or-card-progress-row {
+  display: none;
+}
+
+/* Improve readability across download cards and their file/source metadata. */
+.interface-obsidian .or-card-source { font-size: 10px; }
+.interface-obsidian .or-file-kind { font-size: 8px; }
+.interface-obsidian .or-card-name { font-size: 12px; }
+.interface-obsidian .or-card-size { font-size: 10px; }
+.interface-obsidian .or-card-meta { font-size: 10px; }
+.interface-obsidian .or-card-error { font-size: 10px; }
+.interface-obsidian .or-card-progress-row strong { font-size: 11px; }
+.interface-obsidian .or-history-info strong { font-size: 11px; }
+.interface-obsidian .or-history-info > span { font-size: 10px; }
+.interface-obsidian .or-history-art > span { font-size: 8px; }
+
+/* Keep the animated TelegramDL wordmark legible on every palette.
+   Silent Cherry intentionally retains its dark lettering. */
+.interface-obsidian:not(.theme-silent-cherry) .or-brand-svg .brand-logo-text,
+.interface-obsidian:not(.theme-silent-cherry) .or-brand-svg .brand-logo-text tspan:not(.brand-accent) {
+  fill: #ffffff;
+  stroke: #ffffff;
+}
