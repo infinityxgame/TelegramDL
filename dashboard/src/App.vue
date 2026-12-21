@@ -1611,7 +1611,6 @@ onUnmounted(() => {
               <Menu v-else :size="20" />
             </button>
           </div>
-          <p class="sidebar-copy">{{ t('sidebar.tagline') }}</p>
           <nav class="sidebar-nav">
             <button
               :title="t('nav.downloads')"

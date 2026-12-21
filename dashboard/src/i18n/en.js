@@ -34,7 +34,6 @@ export default {
   },
 
   sidebar: {
-    tagline: 'Personal download center',
     soundLabel: 'App sound',
     botLabel: 'Bot alerts',
     closeLabel: 'Close when done',
