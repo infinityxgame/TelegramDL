@@ -437,6 +437,12 @@
   box-shadow: 0 0 8px var(--tc-ribbon);
 }
 
+/* En el sidebar compacto se oculta el punto rojo de la vista activa:
+   el icono seleccionado ya identifica la sección y el punto queda descentrado. */
+.theme-twilight-comet .app-shell.sidebar-collapsed .sidebar-nav button.selected::after {
+  display: none;
+}
+
 /* Los enlaces de ayuda ya eran de un rojo fijo: se alinean con el cordón. */
 .theme-twilight-comet .inline-link,
 .theme-twilight-comet .inline-link:visited {
