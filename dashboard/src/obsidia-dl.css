@@ -913,6 +913,8 @@
   animation: pulseWarning 1s infinite;
 }
 
-/* El contenido llega hasta el status bar: elimina la franja vacía inferior. */
-.interface-obsidian .or-main-stage { padding-bottom: 0; }
-.interface-obsidian .obsidian-view-host { padding-bottom: 0; }
+/* La raíz real del shell es .obsidian-workspace (no .interface-obsidian).
+   Quitar el padding inferior de ambos niveles elimina la franja marcada sobre
+   la barra de estado, sin cambiar los márgenes superiores ni laterales. */
+.obsidian-workspace .or-main-stage { padding-bottom: 0; }
+.obsidian-workspace .obsidian-view-host { padding-bottom: 0; }
