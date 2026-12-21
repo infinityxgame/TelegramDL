@@ -1113,3 +1113,69 @@ html.interface-obsidian .obsidian-workspace .obsidian-view-host > .view-containe
   box-shadow: 0 10px 30px rgba(0,0,0,.32);
   animation: toastIn .25s ease-out;
 }
+
+
+/* Final Obsidian download layout refinements. */
+.interface-obsidian .or-session-disk {
+  margin-top: 0;
+}
+
+.interface-obsidian .or-link-input {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #142C40;
+}
+.interface-obsidian .or-link-input input {
+  box-sizing: border-box;
+  min-width: 0;
+  padding-left: 7px;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep the native select chevrons visible over every palette. */
+html.interface-obsidian:not(.theme-silent-cherry) .or-downloads-view .pager-select,
+html.interface-obsidian:not(.theme-silent-cherry) .history-pager .pager-select {
+  color: #F1F6FA;
+  background-color: var(--or-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #F1F6FA 50%),
+    linear-gradient(135deg, #F1F6FA 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 10px) 55%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+html.interface-obsidian:not(.theme-silent-cherry) .or-downloads-view .pager-select:open,
+html.interface-obsidian:not(.theme-silent-cherry) .history-pager .pager-select:open {
+  background-image:
+    linear-gradient(135deg, transparent 50%, #F1F6FA 50%),
+    linear-gradient(45deg, #F1F6FA 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 45%,
+    calc(100% - 10px) 45%;
+}
+html.interface-obsidian.theme-silent-cherry .or-downloads-view .pager-select,
+html.interface-obsidian.theme-silent-cherry .history-pager .pager-select {
+  color: #171717;
+  background-color: var(--or-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #171717 50%),
+    linear-gradient(135deg, #171717 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 10px) 55%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+html.interface-obsidian.theme-silent-cherry .or-downloads-view .pager-select:open,
+html.interface-obsidian.theme-silent-cherry .history-pager .pager-select:open {
+  background-image:
+    linear-gradient(135deg, transparent 50%, #171717 50%),
+    linear-gradient(45deg, #171717 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 45%,
+    calc(100% - 10px) 45%;
+}
