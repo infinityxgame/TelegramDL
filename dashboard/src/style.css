@@ -1799,7 +1799,7 @@ footer {
   padding: 18px 12px 58px;
 }
 .app-shell.sidebar-collapsed .sidebar-footer {
-  transform: translateY(-72px);
+  transform: none;
 }
 .app-shell.sidebar-collapsed .main-content { margin-left: 76px; }
 .app-shell.sidebar-collapsed .brand {
@@ -1817,7 +1817,7 @@ footer {
 }
 .app-shell.sidebar-collapsed .sidebar-nav {
   align-items: center;
-  margin-top: 0;
+  margin-top: -34px;
 }
 .sidebar-nav button {
   transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
