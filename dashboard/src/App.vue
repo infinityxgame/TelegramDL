@@ -1624,7 +1624,7 @@ onUnmounted(() => {
                 }
               "
             >
-              <ArrowDownToLine :size="16" /><span class="sidebar-nav-label">{{ t('nav.downloads') }}</span>
+              <ArrowDownToLine :size="16" /> {{ t('nav.downloads') }}
             </button>
             <button
               :title="t('nav.listener')"
@@ -1637,7 +1637,7 @@ onUnmounted(() => {
                 }
               "
             >
-              <Radio :size="16" /><span class="sidebar-nav-label">{{ t('nav.listener') }}</span>
+              <Radio :size="16" /> {{ t('nav.listener') }}
             </button>
             <button
               :title="t('nav.scanner')"
@@ -1650,7 +1650,7 @@ onUnmounted(() => {
                 }
               "
             >
-              <Search :size="16" /><span class="sidebar-nav-label">{{ t('nav.scanner') }}</span>
+              <Search :size="16" /> {{ t('nav.scanner') }}
             </button>
             <button
               :title="t('nav.logs')"
@@ -1663,7 +1663,7 @@ onUnmounted(() => {
                 }
               "
             >
-              <ScrollText :size="16" /><span class="sidebar-nav-label">{{ t('nav.logs') }}</span>
+              <ScrollText :size="16" /> {{ t('nav.logs') }}
             </button>
             <button
               :title="t('nav.settings')"
@@ -1676,7 +1676,7 @@ onUnmounted(() => {
                 }
               "
             >
-              <Settings2 :size="16" /><span class="sidebar-nav-label">{{ t('nav.settings') }}</span>
+              <Settings2 :size="16" /> {{ t('nav.settings') }}
             </button>
           </nav>
         </div>
