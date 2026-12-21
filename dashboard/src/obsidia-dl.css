@@ -450,3 +450,285 @@
 .interface-obsidian .obsidian-view-host .log-message { color: var(--or-text); }
 .interface-obsidian .or-progress-ring { background: conic-gradient(var(--or-crimson) var(--progress),var(--or-line) 0); }
 .interface-obsidian .or-progress-ring:before { border-color: var(--or-line); }
+
+/* Keep the Obsidian workstation fully driven by the selected TelegramDL palette.
+   The original reference used blue/cyan accents; these overrides remove those
+   fixed colors so every palette (including warm and light ones) is respected. */
+.interface-obsidian .obsidian-workspace {
+  --or-canvas: var(--user-bg-base);
+  --or-surface: var(--user-surface);
+  --or-surface-raised: var(--user-surface-light);
+  --or-surface-deep: color-mix(in srgb, var(--user-bg-base) 76%, #000);
+  --or-crimson: var(--user-primary);
+  --or-electric: var(--user-accent);
+  --or-line: var(--user-border);
+  --or-line-soft: color-mix(in srgb, var(--user-border) 72%, transparent);
+  --or-muted: var(--user-text-dim);
+  --or-text: #F1F3F5;
+  color: var(--or-text);
+  background:
+    radial-gradient(ellipse at 50% -30%, var(--user-glow) 0%, transparent 48%),
+    var(--or-canvas);
+}
+.interface-obsidian .or-topbar,
+.interface-obsidian .or-statusbar,
+.interface-obsidian .obsidian-statusbar,
+.interface-obsidian .or-rail {
+  background: var(--or-canvas);
+  border-color: var(--or-line);
+}
+.interface-obsidian .or-brand-mark {
+  color: #fff;
+  background: var(--user-gradient);
+  box-shadow: 0 0 20px var(--user-glow);
+}
+.interface-obsidian .or-brand-copy small,
+.interface-obsidian .or-kicker,
+.interface-obsidian .or-section-title > span,
+.interface-obsidian .or-section-title > strong,
+.interface-obsidian .or-top-speed svg,
+.interface-obsidian .or-connection i,
+.interface-obsidian .or-stage-state i,
+.interface-obsidian .or-statusbar i,
+.interface-obsidian .or-rail button.active,
+.interface-obsidian .or-rail-indicator,
+.interface-obsidian .or-source-avatar,
+.interface-obsidian .or-source-foot-icon,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-queue-top small,
+.interface-obsidian .or-card-file-icon,
+.interface-obsidian .or-card-progress-row strong,
+.interface-obsidian .or-card-meta svg {
+  color: var(--or-electric);
+}
+.interface-obsidian .or-rail button.active,
+.interface-obsidian .or-source-total,
+.interface-obsidian .or-source-avatar,
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-foot-icon,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-queue-empty > span,
+.interface-obsidian .or-card-file-icon {
+  background: color-mix(in srgb, var(--or-electric) 12%, var(--or-surface));
+}
+.interface-obsidian .or-top-icon,
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-item:hover,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-inspector-mini-stats > div,
+.interface-obsidian .or-queue-item,
+.interface-obsidian .or-quick-filters button,
+.interface-obsidian .or-download-composer,
+.interface-obsidian .or-link-input,
+.interface-obsidian .or-session-strip,
+.interface-obsidian .or-download-card,
+.interface-obsidian .or-history-card,
+.interface-obsidian .or-pager-select {
+  border-color: var(--or-line);
+}
+.interface-obsidian .or-sources,
+.interface-obsidian .or-inspector {
+  background: linear-gradient(180deg, var(--user-bg-top), var(--or-canvas));
+}
+.interface-obsidian .or-main-stage {
+  background: radial-gradient(ellipse at 45% 0%, var(--user-glow), transparent 55%);
+}
+.interface-obsidian .or-download-composer {
+  background: linear-gradient(115deg, var(--user-bg-top), var(--or-surface) 72%);
+}
+.interface-obsidian .or-link-input,
+.interface-obsidian .or-session-strip,
+.interface-obsidian .or-download-card,
+.interface-obsidian .or-history-card,
+.interface-obsidian .or-inspector-mini-stats > div,
+.interface-obsidian .or-queue-item,
+.interface-obsidian .or-quick-filters button,
+.interface-obsidian .or-top-icon {
+  background-color: var(--or-surface);
+}
+.interface-obsidian .or-link-input:focus-within,
+.interface-obsidian .or-download-card:hover,
+.interface-obsidian .or-card-actions button:hover,
+.interface-obsidian .or-history-actions button:hover {
+  border-color: var(--or-crimson);
+}
+.interface-obsidian .or-link-input:focus-within,
+.interface-obsidian .or-download-card.is-drag-over {
+  box-shadow: 0 0 0 3px var(--user-glow);
+}
+.interface-obsidian .or-link-input,
+.interface-obsidian .or-link-input input,
+.interface-obsidian .or-source-item,
+.interface-obsidian .or-quick-filters button,
+.interface-obsidian .or-card-actions button,
+.interface-obsidian .or-history-actions button {
+  color: var(--or-text);
+}
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-item,
+.interface-obsidian .or-source-copy strong,
+.interface-obsidian .or-source-copy small,
+.interface-obsidian .or-source-foot strong,
+.interface-obsidian .or-source-foot small,
+.interface-obsidian .or-pane-heading h2,
+.interface-obsidian .or-stage-heading h1,
+.interface-obsidian .or-speed-panel h2,
+.interface-obsidian .or-inspector-mini-stats strong,
+.interface-obsidian .or-inspector-mini-stats span,
+.interface-obsidian .or-section-title h3,
+.interface-obsidian .or-queue-item,
+.interface-obsidian .or-queue-top small,
+.interface-obsidian .or-queue-bottom,
+.interface-obsidian .or-disk-panel small,
+.interface-obsidian .or-composer-copy h2,
+.interface-obsidian .or-composer-copy p,
+.interface-obsidian .or-session-strip span,
+.interface-obsidian .or-session-strip strong,
+.interface-obsidian .or-card-source,
+.interface-obsidian .or-card-name,
+.interface-obsidian .or-card-size,
+.interface-obsidian .or-card-meta,
+.interface-obsidian .or-history-info strong,
+.interface-obsidian .or-history-info > span {
+  color: var(--or-text);
+}
+.interface-obsidian .or-source-copy small,
+.interface-obsidian .or-source-foot small,
+.interface-obsidian .or-composer-copy p,
+.interface-obsidian .or-session-strip span,
+.interface-obsidian .or-card-size,
+.interface-obsidian .or-card-meta,
+.interface-obsidian .or-history-info > span,
+.interface-obsidian .or-queue-bottom,
+.interface-obsidian .or-disk-panel small {
+  color: var(--or-muted);
+}
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-item:hover,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-rail button:hover,
+.interface-obsidian .or-quick-filters button:hover {
+  border-color: var(--or-line);
+  background-color: color-mix(in srgb, var(--or-primary) 12%, var(--or-surface));
+}
+.interface-obsidian .or-source-status i,
+.interface-obsidian .or-source-item > i,
+.interface-obsidian .or-queue-track i,
+.interface-obsidian .or-disk-track i,
+.interface-obsidian .or-card-progress-track i {
+  background: var(--user-gradient);
+}
+.interface-obsidian .or-queue-track,
+.interface-obsidian .or-disk-track,
+.interface-obsidian .or-card-progress-track {
+  background: var(--or-line);
+}
+.interface-obsidian .or-speed-gauge {
+  background: conic-gradient(from 225deg, var(--or-crimson) 0deg, var(--or-electric) 245deg, var(--or-line) 246deg 270deg, transparent 271deg);
+}
+.interface-obsidian .or-gauge-inner {
+  border-color: var(--or-line);
+  background: radial-gradient(circle at 50% 25%, var(--or-surface-raised), var(--or-surface) 72%);
+}
+.interface-obsidian .or-card-visual,
+.interface-obsidian .or-history-art {
+  color: var(--or-electric);
+  background: radial-gradient(circle at 50% 45%, var(--user-glow), transparent 52%), linear-gradient(135deg, var(--or-surface-raised), var(--or-surface));
+}
+.interface-obsidian .or-card-file-icon {
+  border-color: color-mix(in srgb, var(--or-electric) 35%, var(--or-line));
+  color: var(--or-electric);
+}
+.interface-obsidian .or-card-progress-track i,
+.interface-obsidian .or-progress-ring {
+  background: var(--user-gradient);
+}
+.interface-obsidian .or-progress-ring {
+  background: conic-gradient(var(--or-crimson) var(--progress), var(--or-line) 0);
+  filter: drop-shadow(0 0 10px var(--user-glow));
+}
+.interface-obsidian .or-progress-ring::before {
+  border-color: var(--or-line);
+  background: radial-gradient(circle at 50% 25%, var(--or-surface-raised), var(--or-surface) 78%);
+}
+.interface-obsidian .or-pipeline-empty,
+.interface-obsidian .or-collection-empty {
+  border-color: var(--or-line);
+  color: var(--or-muted);
+}
+.interface-obsidian .or-pipeline-empty > span {
+  color: var(--or-electric);
+  background: color-mix(in srgb, var(--or-electric) 12%, var(--or-surface));
+}
+.interface-obsidian .or-pipeline-empty strong,
+.interface-obsidian .or-pipeline-empty small {
+  color: var(--or-text);
+}
+.interface-obsidian .obsidian-view-host .panel,
+.interface-obsidian .obsidian-view-host .listener-config,
+.interface-obsidian .obsidian-view-host .listener-feed,
+.interface-obsidian .obsidian-view-host .chat-chip,
+.interface-obsidian .obsidian-view-host .settings-card,
+.interface-obsidian .obsidian-view-host .settings-section,
+.interface-obsidian .obsidian-view-host .scanner-panel,
+.interface-obsidian .obsidian-view-host .logs-list {
+  background: var(--or-surface);
+  border-color: var(--or-line);
+}
+.interface-obsidian .obsidian-view-host .listener-hero,
+.interface-obsidian .obsidian-view-host .logs-hero {
+  background: linear-gradient(115deg, var(--user-bg-top), var(--or-surface) 70%);
+  border-color: var(--or-line);
+}
+.interface-obsidian .obsidian-view-host input:not([type=checkbox]):not([type=radio]),
+.interface-obsidian .obsidian-view-host select,
+.interface-obsidian .obsidian-view-host textarea {
+  color: var(--or-text);
+  background: var(--or-surface-deep);
+  border-color: var(--or-line);
+}
+.interface-obsidian .obsidian-view-host input:focus,
+.interface-obsidian .obsidian-view-host select:focus,
+.interface-obsidian .obsidian-view-host textarea:focus {
+  border-color: var(--or-crimson);
+  box-shadow: 0 0 0 3px var(--user-glow);
+}
+.interface-obsidian .obsidian-view-host .filter-tag.active,
+.interface-obsidian .obsidian-view-host .chat-filter.active,
+.interface-obsidian .obsidian-view-host .level-chip.active {
+  color: var(--or-electric);
+  border-color: var(--or-crimson);
+  background: color-mix(in srgb, var(--or-primary) 13%, var(--or-surface));
+}
+.interface-obsidian .obsidian-view-host .progress-fill,
+.interface-obsidian .obsidian-view-host .disk-bar .fill {
+  background: var(--user-gradient);
+}
+
+/* The light Silent Cherry palette needs dark foregrounds in the Obsidian shell. */
+.theme-light .interface-obsidian .obsidian-workspace {
+  --or-text: #302936;
+  --or-muted: #6b6270;
+}
+.theme-light .interface-obsidian .or-brand-copy strong,
+.theme-light .interface-obsidian .or-stage-heading h1,
+.theme-light .interface-obsidian .or-pane-heading h2,
+.theme-light .interface-obsidian .or-speed-panel h2,
+.theme-light .interface-obsidian .or-inspector-mini-stats strong,
+.theme-light .interface-obsidian .or-section-title h3,
+.theme-light .interface-obsidian .or-composer-copy h2,
+.theme-light .interface-obsidian .or-session-strip strong,
+.theme-light .interface-obsidian .or-card-name,
+.theme-light .interface-obsidian .or-history-info strong {
+  color: #302936;
+}
+.theme-light .interface-obsidian .or-brand-mark { color: #302936; }
+.theme-light .interface-obsidian .or-source-item,
+.theme-light .interface-obsidian .or-source-copy strong,
+.theme-light .interface-obsidian .or-source-foot strong,
+.theme-light .interface-obsidian .or-queue-item,
+.theme-light .interface-obsidian .or-card-actions button,
+.theme-light .interface-obsidian .or-history-actions button {
+  color: #423849;
+}
+
