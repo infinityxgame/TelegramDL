@@ -2070,7 +2070,7 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row selec
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   min-width: 66px;
-  padding: 7px 28px 7px 10px !important;
+  padding: 13px 28px 13px 15px !important;
   background-color: #F8E4EB !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
@@ -2078,8 +2078,7 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row selec
   border: 1px solid #D99BAD !important;
   border-radius: 9px !important;
   color: #49313B !important;
-  font: inherit;
-  font-size: 12px !important;
+  font: inherit !important;
 }
 
 
@@ -2170,14 +2169,14 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .
 }
 
 
-/* Silent Cherry Obsidian: match the unit selectors to the numeric fields.
-   The shared .speed-row input padding makes the number field 44px tall. */
+/* Silent Cherry Obsidian: mirror the numeric input's 13px vertical and 15px left padding.
+   Keep the same 44px outer height while inheriting the input's typography. */
 html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row select {
   height: 44px !important;
   min-height: 44px !important;
   box-sizing: border-box !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
+  padding: 13px 28px 13px 15px !important;
+  font: inherit !important;
 }
 
 /* Keep the program version in the same deep cherry tone as the repository link. */
