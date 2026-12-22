@@ -2177,21 +2177,25 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .
 }
 
 
-/* Silent Cherry Obsidian: give the numeric field and its unit selector
-   identical outer geometry instead of relying on native control sizing. */
-html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row input,
-html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row select {
+/* Silent Cherry Obsidian: keep the unit selector and numeric field on the
+   same outer height; remove vertical padding that can distort native selects. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > input[type="number"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > select {
   height: 44px !important;
   min-height: 44px !important;
   box-sizing: border-box !important;
   font: inherit !important;
-  line-height: 16px !important;
+  line-height: normal !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
 }
-html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row input {
-  padding: 13px 15px !important;
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > input[type="number"] {
+  padding-left: 15px !important;
+  padding-right: 15px !important;
 }
-html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row select {
-  padding: 13px 28px 13px 15px !important;
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > select {
+  padding-left: 15px !important;
+  padding-right: 28px !important;
 }
 
 /* Keep the program version in the same deep cherry tone as the repository link. */
