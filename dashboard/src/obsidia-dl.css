@@ -1764,3 +1764,98 @@ html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-connec
 html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-view-host {
   scrollbar-color: #d4a9b8 transparent;
 }
+
+
+/* Silent Cherry follow-up: match the Classic panel's readable controls and accents. */
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-service,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-limit,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-speed-limit,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-total-speed,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-account,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-version,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar svg {
+  color: #38252D !important;
+}
+
+/* File-type labels in the download history were inheriting a pale foreground. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-art > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-visual .or-file-kind {
+  color: #8F2948 !important;
+  background: #F8DDE7;
+  border-color: #D99BAD;
+}
+
+/* Both disk indicators use the same theme gradient as Classic's .disk-bar .fill. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .disk-bar .fill {
+  background: var(--user-gradient) !important;
+}
+
+/* The log viewport follows Classic: theme base surface, with distinct readable rows. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list {
+  background: var(--user-bg-base) !important;
+  border-color: var(--user-border) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-row {
+  color: #49313B;
+  background: transparent;
+  border-bottom-color: #EAD5DD;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-row:hover {
+  background: var(--user-surface) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-message {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-time,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-category,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-detail {
+  color: #806A73 !important;
+}
+
+/* Native selects and custom dropdown/popover menus must not fall back to gray OS surfaces. */
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace select option,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select option {
+  color: #49313B !important;
+  background-color: #FFF9FB !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="menu"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="listbox"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .dropdown-menu,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .name-dropdown,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .bulk-name-dropdown,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-name-mode-dropdown,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .topic-picker,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-menu,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-dropdown {
+  color: #49313B !important;
+  background: #FFF9FB !important;
+  border-color: #E4C4CF !important;
+  box-shadow: 0 8px 24px rgba(105,48,68,.14);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="menu"] button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="option"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .dropdown-menu button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .name-dropdown button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .bulk-name-dropdown button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-name-mode-dropdown button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-menu button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-dropdown button {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="menu"] button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="option"]:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .dropdown-menu button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .name-dropdown button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .bulk-name-dropdown button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-name-mode-dropdown button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-menu button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-dropdown button:hover {
+  color: #38252D !important;
+  background: #F8E8EE !important;
+}
