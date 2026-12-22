@@ -2276,3 +2276,75 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-vi
   color: #49313B !important;
   background: #FFF9FB !important;
 }
+
+
+/* Silent Cherry: Scanner/History media filters must retain the same per-type
+   colors as the Listener, despite the generic active-filter theme override. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-photos.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-photos.active:hover {
+  color: #101820 !important;
+  background: #38bdf8 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-videos.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-videos.active:hover {
+  color: #101820 !important;
+  background: #c084fc !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(192, 132, 252, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-audios.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-audios.active:hover {
+  color: #101820 !important;
+  background: #4ade80 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(74, 222, 128, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-docs.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-docs.active:hover {
+  color: #101820 !important;
+  background: #94a3b8 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(148, 163, 184, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-stickers.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-stickers.active:hover {
+  color: #101820 !important;
+  background: #f472b6 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, .3) !important;
+}
+
+/* Scanner minimum/maximum size unit controls: match Logs' source selector. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select {
+  display: inline-flex !important;
+  flex: 0 0 68px !important;
+  min-width: 68px !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select__control {
+  width: 68px !important;
+  min-width: 68px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 25px 0 9px !important;
+  color: #49313B !important;
+  background-color: #F8E4EB !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 10px !important;
+  color-scheme: light;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select__control:focus {
+  border-color: #B03A56 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(176, 58, 86, .14) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select__control option {
+  color: #49313B !important;
+  background: #FFF9FB !important;
+}
