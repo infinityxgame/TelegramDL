@@ -1365,3 +1365,22 @@ html.interface-obsidian.theme-silent-cherry .or-link-input input::placeholder {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+/* Unify the title size of the first card across Obsidian views. */
+.interface-obsidian .obsidian-view-host .view-container > .panel:first-child .panel-heading h2,
+.interface-obsidian .obsidian-view-host .scanner-search-panel .panel-heading h2,
+.interface-obsidian .obsidian-view-host .hero-copy h2,
+.interface-obsidian .obsidian-view-host .logs-hero-info h2,
+.interface-obsidian .obsidian-view-host .or-composer-copy h2 {
+  font-size: 18px !important;
+  line-height: 1.3;
+}
+.interface-obsidian .obsidian-view-host .view-container > .panel:first-child .panel-heading h2 svg,
+.interface-obsidian .obsidian-view-host .scanner-search-panel .panel-heading h2 svg,
+.interface-obsidian .obsidian-view-host .hero-copy h2 svg,
+.interface-obsidian .obsidian-view-host .logs-hero-info h2 svg,
+.interface-obsidian .obsidian-view-host .or-composer-copy h2 svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
