@@ -49,7 +49,7 @@ export default {
     logoutTip: 'Cerrar sesión de Telegram',
     serviceConnected: 'Servicio conectado',
     serviceDisconnected: 'Servicio desconectado',
-    currentLimit: 'LÍMITE ACTUAL',
+    currentLimit: 'Límite actual',
     downloadsCount: '{n} descargas',
     controlPanel: 'PANEL DE CONTROL',
     totalSpeed: 'Velocidad total: {speed}',
