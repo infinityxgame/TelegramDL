@@ -1936,8 +1936,16 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .userbot-control
 html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-disk-track > i,
 html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-disk-track > i,
 html.theme-silent-cherry.interface-obsidian .obsidian-view-host .disk-bar .fill {
-  background: var(--user-gradient) !important;
-  background-image: none !important;
+  /* Match the exact Silent Cherry gradient used by Classic.
+     Keep this explicit image after the background shorthand so it cannot be reset. */
+  background: transparent !important;
+  background-image: linear-gradient(
+    120deg,
+    #e05275 0%,
+    #b82d55 50%,
+    #21a096 100%
+  ) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, #b82d55, transparent 65%) !important;
   opacity: 1 !important;
 }
 
