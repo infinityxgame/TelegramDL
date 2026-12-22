@@ -2135,3 +2135,36 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view t
   border-color: var(--user-primary) !important;
   box-shadow: 0 0 0 3px var(--user-glow) !important;
 }
+
+
+/* Silent Cherry Settings: flatten nested white cards so each accordion reads
+   as one continuous light-gray surface, like the Classic settings panel. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body > *,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-columns,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-group,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .setting-group,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .setting-line,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .setting-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-section,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .notif-section,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .proxy-section {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Remove white inset surfaces from generic wrappers while keeping actual
+   form controls, buttons, switches and status badges independently styled. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body div:not(.accordion-icon),
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body section,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body article {
+  background-color: transparent !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body textarea {
+  background-color: var(--user-bg-base) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body select {
+  background-color: #F8E4EB !important;
+}
