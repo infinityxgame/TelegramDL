@@ -1859,3 +1859,84 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-dropd
   color: #38252D !important;
   background: #F8E8EE !important;
 }
+
+
+/* Silent Cherry: make Logs search and every native selector match the Classic palette. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box {
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 8px;
+  color: #963552 !important;
+  background: #F8E4EB !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box:focus-within {
+  border-color: #B03A56 !important;
+  box-shadow: 0 0 0 3px rgba(176,58,86,.14) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box input {
+  min-height: 36px;
+  color: #49313B !important;
+  background: transparent !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box input::placeholder {
+  color: #806A73 !important;
+  opacity: 1;
+}
+
+/* Sort, page-size, history filters and Settings unit selectors use the same
+   rose-tinted control surface as the Classic panel's Silent Cherry theme. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .history-pager .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view select {
+  color: #49313B !important;
+  background-color: #F8E4EB !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 8px;
+  box-shadow: none;
+  color-scheme: light;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select:focus,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select:focus,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select:focus {
+  border-color: #B03A56 !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(176,58,86,.14) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select option,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select option,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select option {
+  color: #49313B !important;
+  background: #FFF9FB !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+}
+
+/* Settings has several compact unit/mode selectors; keep their dimensions but
+   apply the exact same light rose surface and readable text as Classic. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-line select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .proxy-inline-fields select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .userbot-controls select {
+  color: #49313B !important;
+  background-color: #F8E4EB !important;
+  border-color: #D99BAD !important;
+}
+
+/* Ensure both disk-space indicators really render the Classic theme gradient. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .disk-bar .fill {
+  background: var(--user-gradient) !important;
+  background-image: none !important;
+  opacity: 1 !important;
+}
