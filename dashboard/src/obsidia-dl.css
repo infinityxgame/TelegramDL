@@ -1474,3 +1474,293 @@ html.interface-obsidian.theme-silent-cherry .or-link-input input::placeholder {
     width: 100%;
   }
 }
+
+
+/* Silent Cherry — accessibility pass for the Obsidian interface.
+   Keep the rose palette, but switch every workstation surface to light-theme
+   contrast instead of carrying the dark-interface white text and black cards. */
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace {
+  --or-text: #38252D;
+  --or-muted: #705B64;
+  --or-faint: #806D75;
+  color: var(--or-text);
+  color-scheme: light;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-stage-heading h1,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-head h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-stats strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-empty strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item-top strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-user strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-total-speed,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-account,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h1,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h3,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h4,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-copy h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-card strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-line strong {
+  color: #38252D !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-connection,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-toggle,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item-bottom,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-user small,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host small,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-copy p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-hero p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-line small,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .helper-text,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-card small {
+  color: #705B64 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-commandbar {
+  background: #fff9fb;
+  border-bottom-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-brand-copy strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-speed {
+  color: #38252D !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button:hover {
+  background: rgba(176,58,86,.08);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-icon-button,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-toggle,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-logout {
+  color: #62434F;
+  background: #fff8fa;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-quick-popover {
+  color: #38252D;
+  background: #fff9fb;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-popover-heading,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-quick-popover > button,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-shutdown-row {
+  color: #49313B;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-quick-popover > button:hover {
+  color: #38252D;
+  background: #f8e8ee;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-switch i {
+  background: #d9c4cc;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-switch i::after {
+  background: #fff;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-stage,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector {
+  background: var(--user-bg-base);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector {
+  border-left-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-stats > div,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-icon-button {
+  background: #fff9fb;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-empty > span {
+  color: #806a73;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar {
+  background: #fff9fb;
+  border-top-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-version {
+  border-left-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .panel,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-hero,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-group,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-accordion > * {
+  color: #38252D;
+  background: #fff9fb;
+  border-color: #e6cbd4;
+  box-shadow: 0 3px 12px rgba(105,48,68,.045);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-hero {
+  background: linear-gradient(115deg, #fff8fa, #f8eaf0);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stats-grid,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stats-grid .stat-card {
+  background: #fff8fa;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-chip,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .obsidian-scanner-filters,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-1 .scanner-input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-add input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-2 .compact-input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-2 .compact-number {
+  color: #38252D;
+  background: #fff9fb;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host textarea {
+  color: #38252D;
+  background-color: #fff9fb;
+  border-color: #dfc1cb;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host textarea::placeholder {
+  color: #927d85;
+  opacity: 1;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row .file-info strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-item .file-info strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .recent-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-message,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table td {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row .file-info span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-item .file-info span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-time,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-category,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-detail,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table th,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-2 .compact-label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-search-panel .subtitle,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-scanner-filters summary small {
+  color: #806a73 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row .row-actions button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .level-chip,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-results-panel .btn-compact {
+  color: #62434F;
+  background: #fff5f8;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .level-chip.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.active {
+  color: #8f2948;
+  background: #f8dfe8;
+  border-color: #d99bad;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table th {
+  background: #f8eaf0;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table tr:hover td,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .recent-row:hover {
+  background: #fbedf2;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-name,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-info strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-info > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-size,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-meta {
+  color: #62434F;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-download-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-download-composer,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip {
+  background: #fff9fb;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-visual,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-art {
+  color: #9b3656;
+  background: linear-gradient(135deg, #f8e5ec, #f2dce5);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-file-icon,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-drag-handle,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-actions button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-actions button {
+  color: #8f2948;
+  background: #fff5f8;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-composer-copy h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-heading h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-title h3,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip strong {
+  color: #38252D !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-composer-copy p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-composer-hint,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-title > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-title > strong {
+  color: #705B64 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-link-input {
+  background: #f8e4eb !important;
+  border-color: #d99bad !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-link-input input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-link-input input::placeholder {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace svg,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host svg {
+  color: inherit;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-kicker,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-kicker,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .obsidian-overline {
+  color: #963552 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-empty-glyph,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-icon {
+  color: #963552;
+  background: #f8e4eb;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-toast.success {
+  color: #286746;
+  background: #e8f5ed;
+  border-color: #b8dec7;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-toast.error {
+  color: #9b2945;
+  background: #fbe9ed;
+  border-color: #e8b8c4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-flood-banner {
+  color: #8f2948;
+  background: #f9e5ec;
+  border-bottom-color: #e6c3cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar i,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-connection i {
+  box-shadow: none;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-view-host {
+  scrollbar-color: #d4a9b8 transparent;
+}
