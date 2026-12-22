@@ -1969,3 +1969,15 @@ footer {
   .app-shell.sidebar-collapsed .sidebar-user-badge .user-info { display: flex; }
   .app-shell.sidebar-collapsed .sidebar-status { display: none; }
 }
+
+/* Keep the download speed and minimum free-space unit selectors exactly as
+   tall as their adjacent numeric fields in every theme and interface. */
+.settings-view .speed-row > input[type="number"],
+.settings-view .speed-row > select {
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: normal !important;
+}
