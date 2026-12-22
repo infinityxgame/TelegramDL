@@ -1422,3 +1422,50 @@ html.interface-obsidian.theme-silent-cherry .or-link-input input::placeholder {
   font-size: 12px !important;
   line-height: 1.55;
 }
+
+/* Compact the new-download composer and align its range note with the search field. */
+.interface-obsidian .obsidian-view-host .or-download-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, auto);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 2px;
+  padding: 14px 18px !important;
+}
+.interface-obsidian .obsidian-view-host .or-composer-copy {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.interface-obsidian .obsidian-view-host .or-composer-copy > p {
+  margin-bottom: 0;
+}
+.interface-obsidian .obsidian-view-host .or-composer-controls {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.interface-obsidian .obsidian-view-host .or-composer-hint {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  margin: 0 !important;
+  transform: translateY(-1px);
+}
+@media (max-width: 900px) {
+  .interface-obsidian .obsidian-view-host .or-download-composer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 8px;
+  }
+  .interface-obsidian .obsidian-view-host .or-composer-copy,
+  .interface-obsidian .obsidian-view-host .or-composer-controls,
+  .interface-obsidian .obsidian-view-host .or-composer-hint {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .interface-obsidian .obsidian-view-host .or-composer-controls {
+    width: 100%;
+  }
+}
