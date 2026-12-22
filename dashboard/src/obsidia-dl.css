@@ -2184,8 +2184,11 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .about-version {
   color: #8F2948 !important;
 }
 
-/* Use only the Classic Silent Cherry clear-history button color treatment. */
-html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button {
+/* Match the Classic Silent Cherry clear-history button colors in every state. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button:focus-visible {
+  color: var(--light-alert) !important;
   background: var(--light-alert-bg) !important;
   border-color: color-mix(in srgb, var(--light-alert), transparent 78%) !important;
 }
