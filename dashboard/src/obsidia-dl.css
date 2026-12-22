@@ -154,9 +154,12 @@
 .obsidian-user small { color:var(--or-muted); font-size:9px; }
 .obsidian-logout { display:grid; place-items:center; width:31px; height:31px; border:1px solid var(--or-line); border-radius:8px; color:#aaa; background:#191919; cursor:pointer; }
 .obsidian-logout:hover { color:#fff; border-color:var(--or-crimson); }
-.obsidian-statusbar { display:flex; align-items:center; gap:20px; min-height:32px; padding:0 22px; border-top:1px solid var(--or-line); background:var(--or-canvas); color:var(--or-muted); font-size:9px; }
+.obsidian-statusbar { display:flex; align-items:center; gap:18px; min-height:34px; padding:0 18px; border-top:1px solid var(--or-line); background:var(--or-canvas); color:var(--or-muted); font-size:9px; }
 .obsidian-statusbar > span { display:flex; align-items:center; gap:7px; white-space:nowrap; }
 .obsidian-status-spacer { flex:1; }
+.obsidian-statusbar .status-total-speed { color:var(--or-text); font-variant-numeric:tabular-nums; }
+.obsidian-statusbar .status-account { min-width:0; max-width:220px; overflow:hidden; color:var(--or-text); text-overflow:ellipsis; }
+.obsidian-statusbar .status-version { padding-left:14px; border-left:1px solid var(--or-line); color:var(--or-muted); font-variant-numeric:tabular-nums; }
 .obsidian-statusbar button { padding:4px 8px; border:1px solid transparent; border-radius:5px; color:var(--or-muted); background:transparent; font-size:9px; cursor:pointer; }
 .obsidian-statusbar button.active { color:var(--or-electric); border-color:#4A2533; }
 .obsidian-toast { flex:none; margin:0 0 12px; padding:10px 13px; border:1px solid var(--or-line); border-radius:8px; font-size:11px; }
@@ -181,8 +184,10 @@
   .obsidian-stage { padding:17px 14px 12px; }
   .obsidian-inspector { position:absolute; z-index:15; top:0; right:0; bottom:0; width:min(340px,88vw); box-shadow:var(--or-shadow-float); }
   .obsidian-workbench.inspector-closed .obsidian-inspector { display:none; }
-  .obsidian-statusbar { gap:10px; padding:0 12px; overflow:auto; }
-  .obsidian-statusbar > span { font-size:8px; }
+  .obsidian-statusbar { gap:12px; padding:0 10px; overflow-x:auto; overflow-y:hidden; }
+  .obsidian-statusbar > span { flex:none; font-size:8px; }
+  .obsidian-statusbar .status-account { max-width:120px; }
+  .obsidian-statusbar .status-version { padding-left:10px; }
 }
 @media (max-width: 560px) {
   .obsidian-connection span,.obsidian-speed { display:none; }

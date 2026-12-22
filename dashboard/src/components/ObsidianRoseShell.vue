@@ -3,10 +3,11 @@ import {computed,ref} from 'vue'
 import {ArrowDownToLine,Radio,Search,ScrollText,Settings2,Bell,Bot,Power,LogOut,Activity,Clock3} from '../icons'
 import {useI18n} from '../i18n'
 const {t}=useI18n()
-const props=defineProps({activeView:{type:String,default:'downloads'},viewTitle:{type:String,default:''},version:{type:String,default:''},logoUrl:{type:String,default:''},totalSpeed:{type:String,default:'0 B/s'},floodWaitCountdown:{type:Number,default:0},websocketConnected:{type:Boolean,default:false},settings:{type:Object,required:true},shutdownCountdown:{type:Number,default:0},message:{type:String,default:''},error:{type:String,default:''}})
+const props=defineProps({activeView:{type:String,default:'downloads'},viewTitle:{type:String,default:''},version:{type:String,default:''},logoUrl:{type:String,default:''},totalSpeed:{type:String,default:'0 B/s'},speedText:{type:String,default:''},downloads:{type:Array,default:()=>[]},user:{type:Object,default:null},floodWaitCountdown:{type:Number,default:0},websocketConnected:{type:Boolean,default:false},settings:{type:Object,required:true},shutdownCountdown:{type:Number,default:0},message:{type:String,default:''},error:{type:String,default:''}})
 const emit=defineEmits(['navigate','toggle-setting','shutdown-toggle','logout'])
 const navigation=computed(()=>[{id:'downloads',label:t('nav.downloads'),icon:ArrowDownToLine},{id:'listener',label:t('nav.listener'),icon:Radio},{id:'scanner',label:t('nav.scanner'),icon:Search},{id:'logs',label:t('nav.logs'),icon:ScrollText},{id:'settings',label:t('nav.settings'),icon:Settings2}])
 const openView=v=>emit('navigate',v)
+const accountName=computed(()=>[props.user?.first_name,props.user?.last_name].filter(Boolean).join(' ').trim()|| (props.user?.username?`@${props.user.username}`:props.user?.phone||'Telegram'))
 </script>
 <template>
 <div class="obsidian-workspace">
@@ -29,6 +30,6 @@ const openView=v=>emit('navigate',v)
 <div v-if="message" class="obsidian-toast success" role="status">{{message}}</div><div v-if="error" class="obsidian-toast error" role="alert">{{error}}</div><section class="obsidian-view-host"><slot/></section></main>
 
 </div>
-<footer class="obsidian-statusbar"><span><i :class="{offline:!websocketConnected}"></i>{{websocketConnected?t('sidebar.serviceConnected'):t('sidebar.serviceDisconnected')}}</span><span><Activity :size="13"/>{{t('sidebar.currentLimit')}}: {{settings.max_concurrent_downloads}}</span><span><Activity :size="13"/>{{totalSpeed}}</span><span class="obsidian-status-spacer"></span><span>{{settings.minimize_to_tray?t('obsidian.trayEnabled'):t('obsidian.trayDisabled')}}</span></footer>
+<footer class="obsidian-statusbar"><span class="status-service"><i :class="{offline:!websocketConnected}"></i>{{websocketConnected?t('sidebar.serviceConnected'):t('sidebar.serviceDisconnected')}}</span><span class="status-limit">{{t('sidebar.currentLimit')}}: {{settings.max_concurrent_downloads}} archivos</span><span class="status-speed-limit">{{Number(settings.speed_limit?.value)>0?`Velocidad de descarga: ${speedText}`:speedText}}</span><span class="status-total-speed"><Activity :size="13"/>{{totalSpeed}}</span><span class="obsidian-status-spacer"></span><span class="status-account" :title="accountName">{{accountName}}</span><span class="status-version">TelegramDL v{{version}}</span></footer>
 </div>
 </template>
