@@ -2081,3 +2081,57 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row selec
   font: inherit;
   font-size: 12px !important;
 }
+
+
+/* Silent Cherry Settings: match Classic's light-gray accordion surfaces and fields. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-block {
+  background: color-mix(in srgb, var(--user-surface), transparent 12%) !important;
+  border-color: var(--user-border) !important;
+  box-shadow: 0 10px 30px var(--sc-shadow) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-block.open {
+  background: color-mix(in srgb, var(--user-surface), transparent 12%) !important;
+  border-color: var(--user-border) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-header {
+  color: var(--light-ink) !important;
+  background: transparent !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-header:hover {
+  background: color-mix(in srgb, var(--user-surface-light), transparent 28%) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-title strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-title small,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-chevron {
+  color: var(--light-ink) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body {
+  background: transparent !important;
+  border-top-color: var(--user-border) !important;
+}
+
+/* Settings text fields, token boxes and numeric inputs use the same light
+   base surface and border variables as the Classic Silent Cherry controls. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view textarea,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .token-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .notif-input-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .speed-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .proxy-input {
+  background: var(--user-bg-base) !important;
+  border: 1px solid var(--user-border-light) !important;
+  color: var(--light-ink) !important;
+  box-shadow: none !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view textarea::placeholder {
+  color: var(--light-ink-soft) !important;
+  opacity: 1 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view textarea:focus {
+  border-color: var(--user-primary) !important;
+  box-shadow: 0 0 0 3px var(--user-glow) !important;
+}
