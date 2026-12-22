@@ -25,7 +25,7 @@ const openView=v=>emit('navigate',v)
  <button class="or-rail-logout" type="button" :title="t('sidebar.logoutTip')" @click="emit('logout')"><LogOut :size="18"/></button>
 </nav>
 
-<main class="or-main-stage"><div class="or-stage-heading"><div><span class="or-kicker">{{t('obsidian.workspace')}} / {{activeView.toUpperCase()}}</span><h1>{{viewTitle}}</h1></div><span v-if="activeView==='downloads'" class="or-stage-state or-stage-speed"><Activity :size="15"/>{{totalSpeed}}</span></div>
+<main class="or-main-stage"><div class="or-stage-heading"><div><h1>{{viewTitle}}</h1></div><span v-if="activeView==='downloads'" class="or-stage-state or-stage-speed"><Activity :size="15"/>{{totalSpeed}}</span></div>
 <div v-if="message" class="obsidian-toast success" role="status">{{message}}</div><div v-if="error" class="obsidian-toast error" role="alert">{{error}}</div><section class="obsidian-view-host"><slot/></section></main>
 
 </div>
