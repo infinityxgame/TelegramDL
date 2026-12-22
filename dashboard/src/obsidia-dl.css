@@ -1345,23 +1345,23 @@ html.interface-obsidian.theme-silent-cherry .or-link-input input::placeholder {
 
 /* Improve readability of the Scanner search card and Logs overview card. */
 .interface-obsidian .obsidian-view-host .scanner-search-panel .panel-heading h2 {
-  font-size: 23px;
+  font-size: 18px;
   line-height: 1.3;
 }
 .interface-obsidian .obsidian-view-host .scanner-search-panel .subtitle {
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .interface-obsidian .obsidian-view-host .scanner-search-panel .flood-warning-text {
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .interface-obsidian .obsidian-view-host .logs-hero-info > p {
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.65;
 }
 .interface-obsidian .obsidian-view-host .logs-hero-info .log-path {
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
