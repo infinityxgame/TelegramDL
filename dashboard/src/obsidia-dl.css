@@ -1940,3 +1940,144 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .disk-bar .fill 
   background-image: none !important;
   opacity: 1 !important;
 }
+
+
+/* Silent Cherry — Settings finishing pass, aligned with the Classic theme. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .about-row a,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .about-version {
+  color: #A92F50 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button {
+  color: #FFFFFF !important;
+  background: #A92F50 !important;
+  border-color: #A92F50 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button svg {
+  color: #FFFFFF !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button:hover {
+  color: #FFFFFF !important;
+  background: #8F2948 !important;
+  border-color: #8F2948 !important;
+}
+
+/* Telegram notification credentials and proxy fields: dark placeholders. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row input::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .proxy-input::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .token-row input::placeholder {
+  color: #49313B !important;
+  opacity: .78 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .proxy-input {
+  color: #38252D !important;
+}
+
+/* Bot file naming selector: same surface, border and arrow treatment as Logs origins. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  padding-right: 30px !important;
+  background-color: #F8E4EB !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 9px !important;
+  color: #49313B !important;
+}
+
+/* Detected chat badge: stronger hierarchy and dark readable text. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-chat-badge,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-chat-badge small {
+  color: #38252D !important;
+  font-size: 13px !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-chat-badge strong {
+  color: #38252D !important;
+  font-size: 14px !important;
+  font-weight: 700;
+}
+
+/* Remote access status/notice (enabled or disabled) should be easy to read. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-note,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .remote-access-status,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .remote-status {
+  color: #38252D !important;
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+
+/* Remove the gray range-input slab and use the dark cherry accent for both sliders. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 100%;
+  height: 22px;
+  margin: 5px 0;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  accent-color: #A92F50;
+  cursor: pointer;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #E7C5D0;
+  border: 0;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -5px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #A92F50;
+  box-shadow: 0 0 0 1px #A92F50;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #E7C5D0;
+  border: 0;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: #A92F50;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #A92F50;
+  box-shadow: 0 0 0 1px #A92F50;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Speed limit and minimum free-space unit pickers match the Logs origins select. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  min-width: 66px;
+  padding: 7px 28px 7px 10px !important;
+  background-color: #F8E4EB !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 9px !important;
+  color: #49313B !important;
+  font: inherit;
+  font-size: 12px !important;
+}
