@@ -2170,10 +2170,11 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .
 }
 
 
-/* Silent Cherry Obsidian: align unit selectors with the adjacent numeric fields. */
+/* Silent Cherry Obsidian: match the unit selectors to the numeric fields.
+   The shared .speed-row input padding makes the number field 44px tall. */
 html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row select {
-  height: 38px !important;
-  min-height: 38px !important;
+  height: 44px !important;
+  min-height: 44px !important;
   box-sizing: border-box !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
