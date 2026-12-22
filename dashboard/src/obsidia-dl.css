@@ -1384,3 +1384,41 @@ html.interface-obsidian.theme-silent-cherry .or-link-input input::placeholder {
   height: 18px;
   flex: 0 0 18px;
 }
+
+/* Match the introductory typography of every Obsidian view to Scanner/History. */
+.interface-obsidian .obsidian-view-host .listener-hero .hero-kicker,
+.interface-obsidian .obsidian-view-host .logs-hero-info .hero-kicker,
+.interface-obsidian .obsidian-view-host .settings-panel-full > .panel-heading .eyebrow,
+.interface-obsidian .obsidian-view-host .or-composer-copy .or-kicker {
+  font-size: 9px !important;
+  line-height: 1.4;
+  letter-spacing: .14em;
+}
+.interface-obsidian .obsidian-view-host .listener-hero .hero-kicker svg,
+.interface-obsidian .obsidian-view-host .logs-hero-info .hero-kicker svg,
+.interface-obsidian .obsidian-view-host .settings-panel-full > .panel-heading .eyebrow svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+}
+.interface-obsidian .obsidian-view-host .listener-hero h2,
+.interface-obsidian .obsidian-view-host .logs-hero-info h2,
+.interface-obsidian .obsidian-view-host .settings-panel-full > .panel-heading h2,
+.interface-obsidian .obsidian-view-host .or-composer-copy h2 {
+  font-size: 18px !important;
+  line-height: 1.3;
+}
+.interface-obsidian .obsidian-view-host .listener-hero p,
+.interface-obsidian .obsidian-view-host .logs-hero-info > p,
+.interface-obsidian .obsidian-view-host .or-composer-copy > p {
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+.interface-obsidian .obsidian-view-host .logs-hero-info .log-path {
+  font-size: 12px !important;
+  line-height: 1.55;
+}
+.interface-obsidian .obsidian-view-host .or-composer-hint {
+  font-size: 12px !important;
+  line-height: 1.55;
+}
