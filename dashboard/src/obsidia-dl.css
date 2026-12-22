@@ -2348,3 +2348,25 @@ html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .s
   color: #49313B !important;
   background: #FFF9FB !important;
 }
+
+
+/* Silent Cherry Obsidian navigation: use the exact two pink surfaces from
+   the Classic sidebar (selected = sakura-deep, hover = sakura). */
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active,
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active:hover {
+  color: #a94a67 !important;
+  background: color-mix(in srgb, var(--sc-sakura-deep) 40%, transparent) !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active svg {
+  color: #a94a67 !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active .or-rail-indicator {
+  background: #a94a67 !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button:not(.active):hover {
+  color: #a94a67 !important;
+  background: color-mix(in srgb, var(--sc-sakura) 30%, transparent) !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button:not(.active):hover svg {
+  color: #a94a67 !important;
+}
