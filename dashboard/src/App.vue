@@ -144,6 +144,7 @@ const settings = reactive({
   minimize_to_tray: false,
   sound_notification: true,
   unlock_callbacks: true,
+  thumbnails_enabled: false,
   bot_notifications: false,
   bot_file_naming_mode: 'auto',
   shutdown_when_done: false,
@@ -325,7 +326,8 @@ const syncSettings = async (nextSettings) => {
       'sound_notification',
       'bot_notifications',
       'close_when_done',
-      'unlock_callbacks'
+      'unlock_callbacks',
+      'thumbnails_enabled'
     ]) {
       delete incoming[key]
     }

@@ -2378,3 +2378,47 @@ html.theme-silent-cherry.interface-obsidian .or-rail > button:not(.active):hover
 html.theme-silent-cherry.interface-obsidian .or-rail > button:not(.active):hover svg {
   color: #a94a67 !important;
 }
+
+/* Botón de miniaturas del historial: mismo lenguaje que los interruptores
+   de la barra lateral, con estado activo cuando las miniaturas están visibles. */
+.interface-obsidian .or-thumbnail-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--or-line);
+  border-radius: 8px;
+  color: var(--or-muted);
+  background: var(--or-surface);
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.interface-obsidian .or-thumbnail-toggle:hover,
+.interface-obsidian .or-thumbnail-toggle.active {
+  color: var(--or-electric);
+  border-color: var(--or-crimson);
+  background: color-mix(in srgb, var(--or-electric) 10%, var(--or-surface));
+}
+.interface-obsidian .or-thumbnail-toggle:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+@keyframes orThumbnailSpin {
+  to { transform: rotate(360deg); }
+}
+.interface-obsidian .or-thumbnail-toggle .or-thumbnail-spin {
+  animation: orThumbnailSpin .85s linear infinite;
+}
+
+/* Miniatura cacheada dentro del marco de arte del historial. */
+.interface-obsidian .or-history-art .or-history-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

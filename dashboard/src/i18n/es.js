@@ -101,6 +101,7 @@ export default {
     rangeHint:
       'Para rangos de mensajes o historias (ej: .../100-250 o .../s/1-10), el máximo permitido es de 500 por tarea.',
     unlockCallbacksLabel: 'Desbloquear botones del mensaje (efímero)',
+    thumbnailsLabel: 'Miniaturas del historial (requiere ffmpeg)',
     statActive: 'ACTIVAS',
     statActiveSub: 'de {n} permitidas',
     statQueued: 'EN COLA',
@@ -139,6 +140,21 @@ export default {
       sizeDesc: 'Tamaño (mayor)',
       sizeAsc: 'Tamaño (menor)',
       status: 'Estado'
+    },
+    ffmpeg: {
+      title: 'Las miniaturas requieren ffmpeg',
+      intro:
+        'Las miniaturas de fotos, videos y audio con portada se generan con ffmpeg en el equipo que ejecuta tgdown. Instálalo y vuelve a activar el botón; si ya estaba instalado, reinicia la aplicación para que lo detecte.',
+      serverPlatform: 'Equipo del servidor',
+      windows: 'Windows',
+      windowsCommand: 'winget install Gyan.FFmpeg',
+      macos: 'macOS',
+      macosCommand: 'brew install ffmpeg',
+      linux: 'Linux',
+      linuxNote:
+        'Cada distribución usa un gestor de paquetes distinto. Ejemplos:',
+      linuxCommands:
+        'sudo apt install ffmpeg\nsudo dnf install ffmpeg\nsudo pacman -S ffmpeg'
     },
     openFolder: 'Abrir carpeta',
     openFile: 'Abrir archivo',

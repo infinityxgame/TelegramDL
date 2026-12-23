@@ -98,6 +98,7 @@ export default {
     rangeHint:
       'For message or story ranges (e.g.: .../100-250 or .../s/1-10), the maximum allowed is 500 per task.',
     unlockCallbacksLabel: 'Unlock message buttons (ephemeral)',
+    thumbnailsLabel: 'History thumbnails (requires ffmpeg)',
     statActive: 'ACTIVE',
     statActiveSub: 'of {n} allowed',
     statQueued: 'QUEUED',
@@ -136,6 +137,21 @@ export default {
       sizeDesc: 'Size (largest)',
       sizeAsc: 'Size (smallest)',
       status: 'Status'
+    },
+    ffmpeg: {
+      title: 'Thumbnails require ffmpeg',
+      intro:
+        'Thumbnails for photos, videos and audio with cover art are generated with ffmpeg on the computer running tgdown. Install it and turn the button on again; if it was already installed, restart the application so it is detected.',
+      serverPlatform: 'Server computer',
+      windows: 'Windows',
+      windowsCommand: 'winget install Gyan.FFmpeg',
+      macos: 'macOS',
+      macosCommand: 'brew install ffmpeg',
+      linux: 'Linux',
+      linuxNote:
+        'Each distribution uses a different package manager. Examples:',
+      linuxCommands:
+        'sudo apt install ffmpeg\nsudo dnf install ffmpeg\nsudo pacman -S ffmpeg'
     },
     openFolder: 'Open folder',
     openFile: 'Open file',

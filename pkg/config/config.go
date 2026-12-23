@@ -229,10 +229,13 @@ type Config struct {
 	// UnlockCallbacks controla si al pegar un enlace de un mensaje con botones
 	// callback se pulsan para descargar el contenido efímero. Se persiste en
 	// SQLite y por defecto está activado.
-	UnlockCallbacks bool       `json:"unlock_callbacks"`
-	ColorID         *int       `json:"color_id"`
-	LoaderColorID   *int       `json:"loader_color_id"`
-	SpeedLimit      SpeedLimit `json:"speed_limit"`
+	UnlockCallbacks bool `json:"unlock_callbacks"`
+	// ThumbnailsEnabled muestra miniaturas de fotos, videos y audio con
+	// portada en el historial. Se persiste en SQLite y requiere ffmpeg.
+	ThumbnailsEnabled bool       `json:"thumbnails_enabled"`
+	ColorID           *int       `json:"color_id"`
+	LoaderColorID     *int       `json:"loader_color_id"`
+	SpeedLimit        SpeedLimit `json:"speed_limit"`
 	// MinFreeSpace es el espacio mínimo que debe quedar libre en el disco de
 	// descargas. Al llegar a esa reserva, las descargas en curso se pausan en
 	// lugar de seguir llenando el disco. Valor 0 desactiva la reserva.
@@ -580,6 +583,7 @@ func DefaultConfig() Config {
 		MinimizeToTray:         false,
 		SoundNotification:      true,
 		UnlockCallbacks:        true,
+		ThumbnailsEnabled:      false,
 		ColorID:                nil,
 		LoaderColorID:          nil,
 		SpeedLimit: SpeedLimit{
@@ -590,18 +594,18 @@ func DefaultConfig() Config {
 			Value: 0,
 			Unit:  "GB",
 		},
-		ListenerEnabled:   true,
-		ListenerChats:     []ListenerChat{},
-		ListenerChatIDs:   []int64{},
-		BotFileNamingMode: "auto",
+		ListenerEnabled:          true,
+		ListenerChats:            []ListenerChat{},
+		ListenerChatIDs:          []int64{},
+		BotFileNamingMode:        "auto",
 		UserbotMessageTTLSeconds: 10,
-		ProxyEnabled:      false,
-		ProxyType:         "socks5",
-		ProxyHost:         "",
-		ProxyPort:         1080,
-		ProxyUsername:     "",
-		ProxyPassword:     "",
-		ProxySecret:       "",
+		ProxyEnabled:             false,
+		ProxyType:                "socks5",
+		ProxyHost:                "",
+		ProxyPort:                1080,
+		ProxyUsername:            "",
+		ProxyPassword:            "",
+		ProxySecret:              "",
 	}
 }
 
@@ -731,7 +735,11 @@ func NormalizeConfig(raw Config) Config {
 	}
 
 	// Normalizar campos de notificaciones
-	if raw.UserbotMessageTTLSeconds < 1 { raw.UserbotMessageTTLSeconds = 10 } else if raw.UserbotMessageTTLSeconds > 3600 { raw.UserbotMessageTTLSeconds = 3600 }
+	if raw.UserbotMessageTTLSeconds < 1 {
+		raw.UserbotMessageTTLSeconds = 10
+	} else if raw.UserbotMessageTTLSeconds > 3600 {
+		raw.UserbotMessageTTLSeconds = 3600
+	}
 	raw.NotificationBotToken = strings.TrimSpace(raw.NotificationBotToken)
 	if raw.NotificationTopicID != nil && *raw.NotificationTopicID <= 0 {
 		raw.NotificationTopicID = nil

@@ -386,3 +386,25 @@ func TestUnlockCallbacksPersistence(t *testing.T) {
 		t.Fatal("unlock_callbacks debería persistir desactivado en SQLite")
 	}
 }
+
+func TestThumbnailsEnabledPersistence(t *testing.T) {
+	st := newTestStorage(t)
+
+	if config.DefaultConfig().ThumbnailsEnabled {
+		t.Fatal("thumbnails_enabled debería estar desactivado por defecto")
+	}
+
+	cfg := config.DefaultConfig()
+	cfg.ThumbnailsEnabled = true
+	if err := st.SaveConfig(cfg); err != nil {
+		t.Fatalf("error saving config: %v", err)
+	}
+
+	loaded, err := st.LoadConfig(config.DefaultConfig(), "")
+	if err != nil {
+		t.Fatalf("error reloading config: %v", err)
+	}
+	if !loaded.ThumbnailsEnabled {
+		t.Fatal("thumbnails_enabled debería persistir activado en SQLite")
+	}
+}

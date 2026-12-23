@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import {
   Activity,
   ArrowUpRight,
@@ -14,9 +14,9 @@ import {
   CheckCircle2,
   Clock3,
   ExternalLink,
-  FileCheck,
   Folder,
-  Gauge,
+  Image,
+  Loader2,
   MessageCircle,
   Menu,
   Pause,
@@ -27,12 +27,15 @@ import {
   X
 } from '../icons'
 import { useI18n } from '../i18n'
+import { useAuthToken } from '../composables/useAuthToken'
 
 import AppButton from '../components/AppButton.vue'
 import AppPill from '../components/AppPill.vue'
 import AppPagination from '../components/AppPagination.vue'
+import FfmpegHelpModal from '../components/FfmpegHelpModal.vue'
 
 const { t, has } = useI18n()
+const { authHeaders } = useAuthToken()
 
 const props = defineProps({
   downloads: {
@@ -416,6 +419,187 @@ const fileExtension = (item) => {
   const ext = name.includes('.') ? name.split('.').pop() : ''
   return ext ? ext.toUpperCase() : 'FILE'
 }
+
+// --- Miniaturas del historial -----------------------------------------------
+// El servidor genera y cachea JPEG con ffmpeg; aquí se piden con el token y se
+// convierten en blob URLs para no exponer la API en un <img> sin cabeceras.
+const thumbnailsEnabled = computed(
+  () => props.settings?.thumbnails_enabled === true
+)
+
+const thumbnailUrls = reactive(new Map())
+const thumbnailMisses = new Set()
+const thumbnailQueue = []
+const activeThumbnails = new Map()
+const THUMBNAIL_LOADS = 2
+let activeThumbnailLoads = 0
+let thumbnailEpoch = 0
+let thumbnailsDisposed = false
+
+const thumbnailsTip = computed(
+  () =>
+    `${t('downloads.thumbnailsLabel')} — ${
+      thumbnailsEnabled.value ? t('sidebar.stateOn') : t('sidebar.stateOff')
+    }`
+)
+
+const canShowThumbnail = (item) =>
+  ['completed', 'skipped'].includes(item.status) &&
+  Boolean(String(item.file_path || '').trim()) &&
+  ['video', 'audio', 'image'].includes(fileKind(item))
+
+const revokeThumbnail = (id) => {
+  const url = thumbnailUrls.get(id)
+  if (!url) return
+  URL.revokeObjectURL(url)
+  thumbnailUrls.delete(id)
+}
+
+const clearThumbnails = () => {
+  thumbnailEpoch += 1
+  thumbnailQueue.length = 0
+  for (const url of thumbnailUrls.values()) URL.revokeObjectURL(url)
+  thumbnailUrls.clear()
+  thumbnailMisses.clear()
+}
+
+const loadThumbnail = async (item, epoch) => {
+  try {
+    const response = await fetch(
+      `/api/downloads/thumbnail?id=${encodeURIComponent(item.id)}`,
+      { headers: { ...authHeaders() } }
+    )
+    if (response.status === 204 || response.status === 404) {
+      thumbnailMisses.add(item.id)
+      return
+    }
+    if (response.status === 401 || response.status === 403) {
+      thumbnailMisses.add(item.id)
+      console.error('Thumbnail request was not authorized:', response.status)
+      return
+    }
+    if (!response.ok) {
+      throw new Error(`${response.status} ${response.statusText}`)
+    }
+    const blob = await response.blob()
+    if (!blob.size) return
+    if (
+      thumbnailsDisposed ||
+      epoch !== thumbnailEpoch ||
+      !thumbnailsEnabled.value ||
+      !recentDownloads.value.some((entry) => entry.id === item.id)
+    ) {
+      return
+    }
+    const url = URL.createObjectURL(blob)
+    revokeThumbnail(item.id)
+    thumbnailUrls.set(item.id, url)
+  } catch (err) {
+    console.error('Error loading thumbnail:', err)
+  } finally {
+    if (activeThumbnails.get(item.id) === epoch) {
+      activeThumbnails.delete(item.id)
+    }
+  }
+}
+
+const pumpThumbnailQueue = () => {
+  while (
+    !thumbnailsDisposed &&
+    activeThumbnailLoads < THUMBNAIL_LOADS &&
+    thumbnailQueue.length
+  ) {
+    const job = thumbnailQueue.shift()
+    if (job.epoch !== thumbnailEpoch || !thumbnailsEnabled.value) continue
+    if (activeThumbnails.get(job.item.id) === job.epoch) continue
+    if (thumbnailUrls.has(job.item.id) || thumbnailMisses.has(job.item.id)) {
+      continue
+    }
+    activeThumbnails.set(job.item.id, job.epoch)
+    activeThumbnailLoads += 1
+    loadThumbnail(job.item, job.epoch).finally(() => {
+      activeThumbnailLoads -= 1
+      pumpThumbnailQueue()
+    })
+  }
+}
+
+const enqueueThumbnail = (item) => {
+  if (thumbnailUrls.has(item.id) || thumbnailMisses.has(item.id)) return
+  if (activeThumbnails.get(item.id) === thumbnailEpoch) return
+  if (
+    thumbnailQueue.some(
+      (job) => job.epoch === thumbnailEpoch && job.item.id === item.id
+    )
+  ) {
+    return
+  }
+  thumbnailQueue.push({ item, epoch: thumbnailEpoch })
+  pumpThumbnailQueue()
+}
+
+const syncThumbnails = (enabled, items) => {
+  if (!enabled) {
+    clearThumbnails()
+    return
+  }
+  const visibleIds = new Set(items.map((item) => item.id))
+  for (const id of [...thumbnailUrls.keys()]) {
+    if (!visibleIds.has(id)) revokeThumbnail(id)
+  }
+  for (let i = thumbnailQueue.length - 1; i >= 0; i -= 1) {
+    if (!visibleIds.has(thumbnailQueue[i].item.id)) thumbnailQueue.splice(i, 1)
+  }
+  for (const item of items) {
+    if (canShowThumbnail(item)) enqueueThumbnail(item)
+  }
+}
+
+watch(
+  () => [thumbnailsEnabled.value, recentDownloads.value],
+  ([enabled, items]) => syncThumbnails(enabled, items),
+  { immediate: true }
+)
+
+const thumbnailBusy = ref(false)
+const ffmpegHelpOpen = ref(false)
+const ffmpegPlatform = ref('')
+
+const toggleThumbnails = async () => {
+  if (thumbnailBusy.value) return
+  if (thumbnailsEnabled.value) {
+    emit('update:settings', { thumbnails_enabled: false })
+    return
+  }
+  thumbnailBusy.value = true
+  try {
+    const response = await fetch('/api/thumbnails/status', {
+      headers: { ...authHeaders() }
+    })
+    const data = await response.json().catch((parseErr) => {
+      console.error('Could not parse ffmpeg status response:', parseErr)
+      return {}
+    })
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || t('common.serverError'))
+    }
+    if (data.ffmpeg_available !== true) {
+      ffmpegPlatform.value = data.platform || ''
+      ffmpegHelpOpen.value = true
+      return
+    }
+    emit('update:settings', { thumbnails_enabled: true })
+  } catch (err) {
+    console.error('Error checking ffmpeg availability:', err)
+  } finally {
+    thumbnailBusy.value = false
+  }
+}
+
+onBeforeUnmount(() => {
+  thumbnailsDisposed = true
+  clearThumbnails()
+})
 </script>
 
 <template>
@@ -438,10 +622,11 @@ const fileExtension = (item) => {
    </article>
   </div>
  </section>
- <section class="or-collection-section"><div class="or-section-heading"><div><span class="or-kicker">{{t('downloads.historyKicker')}}</span><h2>{{t('downloads.historyTitle')}}</h2></div><div class="or-section-actions"><select v-model="historySort" class="pager-select" :title="t('downloads.sortLabel')" :aria-label="t('downloads.sortLabel')"><option v-for="key in HISTORY_SORT_KEYS" :key="key" :value="key">{{t('downloads.sort.'+key)}}</option></select><AppPill>{{t('downloads.historyTotal',{n:historyDownloads.length})}}</AppPill></div></div>
+ <section class="or-collection-section"><div class="or-section-heading"><div><span class="or-kicker">{{t('downloads.historyKicker')}}</span><h2>{{t('downloads.historyTitle')}}</h2></div><div class="or-section-actions"><button type="button" class="or-thumbnail-toggle" :class="{active:thumbnailsEnabled}" :title="thumbnailsTip" :aria-label="t('downloads.thumbnailsLabel')" :aria-pressed="thumbnailsEnabled" :disabled="thumbnailBusy" @click="toggleThumbnails"><Loader2 v-if="thumbnailBusy" :size="16" class="or-thumbnail-spin"/><Image v-else :size="16"/></button><select v-model="historySort" class="pager-select" :title="t('downloads.sortLabel')" :aria-label="t('downloads.sortLabel')"><option v-for="key in HISTORY_SORT_KEYS" :key="key" :value="key">{{t('downloads.sort.'+key)}}</option></select><AppPill>{{t('downloads.historyTotal',{n:historyDownloads.length})}}</AppPill></div></div>
   <div v-if="!recentDownloads.length" class="or-collection-empty">{{t('downloads.historyEmpty')}}</div>
-  <div v-else class="or-collection-grid"><article v-for="item in recentDownloads" :key="item.id" class="or-history-card" :class="['kind-'+fileKind(item),item.status]"><div class="or-history-art"><span>{{fileExtension(item)}}</span><component :is="fileKindIcon(item)" :size="31"/><i v-if="item.status==='completed'"><CheckCircle2 :size="17"/></i></div><div class="or-history-info"><strong :title="item.file_name">{{item.file_name}}</strong><span>{{item.total_str}}</span><span class="or-history-status">{{item.error&&item.error.includes('FLOOD_WAIT')?'FLOOD_WAIT':statusText(item.status)}}</span></div><div class="or-history-actions"><button v-if="['completed','skipped'].includes(item.status)" type="button" :title="t('downloads.openFolder')" @click="emit('open-folder',item)"><Folder :size="14"/></button><button v-if="item.status==='completed'" type="button" :title="t('downloads.openFile')" @click="emit('open-file',item)"><ExternalLink :size="14"/></button><button v-if="['failed','cancelled'].includes(item.status)" type="button" :title="t('downloads.retryDownload')" @click="emit('retry-download',item)"><RotateCcw :size="14"/></button><button v-if="['completed','failed','cancelled','skipped'].includes(item.status)" type="button" class="danger" :title="t('downloads.deleteEntry')" @click="emit('delete-download',item)"><Trash2 :size="14"/></button></div></article></div>
+  <div v-else class="or-collection-grid"><article v-for="item in recentDownloads" :key="item.id" class="or-history-card" :class="['kind-'+fileKind(item),item.status]"><div class="or-history-art" :class="{'has-thumbnail':Boolean(thumbnailUrls.get(item.id))}"><img v-if="thumbnailUrls.get(item.id)" class="or-history-thumb" :src="thumbnailUrls.get(item.id)" alt="" loading="lazy" decoding="async"/><template v-else><span>{{fileExtension(item)}}</span><component :is="fileKindIcon(item)" :size="31"/></template><i v-if="item.status==='completed'"><CheckCircle2 :size="17"/></i></div><div class="or-history-info"><strong :title="item.file_name">{{item.file_name}}</strong><span>{{item.total_str}}</span><span class="or-history-status">{{item.error&&item.error.includes('FLOOD_WAIT')?'FLOOD_WAIT':statusText(item.status)}}</span></div><div class="or-history-actions"><button v-if="['completed','skipped'].includes(item.status)" type="button" :title="t('downloads.openFolder')" @click="emit('open-folder',item)"><Folder :size="14"/></button><button v-if="item.status==='completed'" type="button" :title="t('downloads.openFile')" @click="emit('open-file',item)"><ExternalLink :size="14"/></button><button v-if="['failed','cancelled'].includes(item.status)" type="button" :title="t('downloads.retryDownload')" @click="emit('retry-download',item)"><RotateCcw :size="14"/></button><button v-if="['completed','failed','cancelled','skipped'].includes(item.status)" type="button" class="danger" :title="t('downloads.deleteEntry')" @click="emit('delete-download',item)"><Trash2 :size="14"/></button></div></article></div>
   <AppPagination v-if="historyDownloads.length" v-model:page="historyPage" v-model:size="pageSize" :total="historyDownloads.length" :sizes="PAGE_SIZES"/>
  </section>
+ <FfmpegHelpModal :show="ffmpegHelpOpen" :platform="ffmpegPlatform" @close="ffmpegHelpOpen=false"/>
 </div>
 </template>
