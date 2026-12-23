@@ -432,8 +432,12 @@ const thumbnailMisses = new Set()
 const thumbnailQueue = []
 const activeThumbnails = new Map()
 const THUMBNAIL_LOADS = 2
+const THUMBNAIL_RETRY_DELAY = 200
+const THUMBNAIL_RETRY_MAX = 20
 let activeThumbnailLoads = 0
 let thumbnailEpoch = 0
+let thumbnailRetryTimer = null
+let thumbnailRetryAttempts = 0
 let thumbnailsDisposed = false
 
 const thumbnailsTip = computed(
@@ -458,9 +462,37 @@ const revokeThumbnail = (id) => {
 const clearThumbnails = () => {
   thumbnailEpoch += 1
   thumbnailQueue.length = 0
+  clearTimeout(thumbnailRetryTimer)
+  thumbnailRetryTimer = null
+  thumbnailRetryAttempts = 0
   for (const url of thumbnailUrls.values()) URL.revokeObjectURL(url)
   thumbnailUrls.clear()
   thumbnailMisses.clear()
+}
+
+// El servidor devuelve 409 mientras el ajuste aún no se ha guardado. No se
+// marca el elemento como sin miniatura: se reintenta en unos milisegundos.
+const scheduleThumbnailRetry = (epoch) => {
+  if (
+    thumbnailRetryTimer ||
+    thumbnailsDisposed ||
+    epoch !== thumbnailEpoch ||
+    thumbnailRetryAttempts >= THUMBNAIL_RETRY_MAX
+  ) {
+    return
+  }
+  thumbnailRetryAttempts += 1
+  thumbnailRetryTimer = setTimeout(() => {
+    thumbnailRetryTimer = null
+    if (
+      thumbnailsDisposed ||
+      epoch !== thumbnailEpoch ||
+      !thumbnailsEnabled.value
+    ) {
+      return
+    }
+    syncThumbnails(true, recentDownloads.value)
+  }, THUMBNAIL_RETRY_DELAY)
 }
 
 const loadThumbnail = async (item, epoch) => {
@@ -469,6 +501,10 @@ const loadThumbnail = async (item, epoch) => {
       `/api/downloads/thumbnail?id=${encodeURIComponent(item.id)}`,
       { headers: { ...authHeaders() } }
     )
+    if (response.status === 409) {
+      scheduleThumbnailRetry(epoch)
+      return
+    }
     if (response.status === 204 || response.status === 404) {
       thumbnailMisses.add(item.id)
       return

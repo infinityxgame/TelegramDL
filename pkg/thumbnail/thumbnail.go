@@ -52,12 +52,49 @@ type Manager struct {
 
 // NewManager creates a thumbnail manager that stores cached images in cacheDir.
 func NewManager(cacheDir string) *Manager {
+	cleanupLegacyCache(cacheDir)
 	return &Manager{
 		cacheDir: cacheDir,
 		timeout:  20 * time.Second,
 		sem:      make(chan struct{}, 2),
 		lookPath: defaultLookPath,
 		run:      runFFmpeg,
+	}
+}
+
+// cleanupLegacyCache borra las miniaturas del formato anterior (hash plano sin
+// prefijo de elemento). Eran imposibles de asociar a un ID al eliminar una
+// entrada del historial; se regeneran bajo demanda con el formato nuevo.
+func cleanupLegacyCache(cacheDir string) {
+	if strings.TrimSpace(cacheDir) == "" {
+		return
+	}
+	entries, err := os.ReadDir(cacheDir)
+	if err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			log.Printf("[THUMBNAIL] could not inspect cache directory %s: %v", cacheDir, err)
+		}
+		return
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		name := entry.Name()
+		var isLegacy bool
+		switch {
+		case strings.HasSuffix(name, ".jpg"):
+			isLegacy = len(name) == 64+len(".jpg")
+		case strings.HasSuffix(name, ".none"):
+			isLegacy = len(name) == 64+len(".none")
+		}
+		if !isLegacy {
+			continue
+		}
+		path := filepath.Join(cacheDir, name)
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Printf("[THUMBNAIL] could not remove legacy cached thumbnail %s: %v", path, err)
+		}
 	}
 }
 
@@ -270,13 +307,75 @@ func (m *Manager) Resolve(ctx context.Context, item storage.DownloadItem, downlo
 	return "", OutcomeNone, nil
 }
 
+// Remove borra las miniaturas y marcas de un elemento del historial. El
+// nombre de caché incluye el hash del ID como prefijo para localizarlas sin
+// depender de que el archivo original siga existiendo.
+func (m *Manager) Remove(id string) {
+	if m == nil || m.cacheDir == "" || strings.TrimSpace(id) == "" {
+		return
+	}
+	prefix := cacheItemPrefix(id) + "-"
+	entries, err := os.ReadDir(m.cacheDir)
+	if err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			log.Printf("[THUMBNAIL] could not inspect cache directory %s: %v", m.cacheDir, err)
+		}
+		return
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		name := entry.Name()
+		if !strings.HasPrefix(name, prefix) {
+			continue
+		}
+		if !strings.HasSuffix(name, ".jpg") && !strings.HasSuffix(name, ".none") {
+			continue
+		}
+		path := filepath.Join(m.cacheDir, name)
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Printf("[THUMBNAIL] could not remove cached thumbnail %s: %v", path, err)
+		}
+	}
+}
+
+// Clear borra todas las miniaturas cacheadas (por ejemplo al vaciar el
+// historial completo).
+func (m *Manager) Clear() {
+	if m == nil || m.cacheDir == "" {
+		return
+	}
+	entries, err := os.ReadDir(m.cacheDir)
+	if err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			log.Printf("[THUMBNAIL] could not inspect cache directory %s: %v", m.cacheDir, err)
+		}
+		return
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		path := filepath.Join(m.cacheDir, entry.Name())
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Printf("[THUMBNAIL] could not remove cached thumbnail %s: %v", path, err)
+		}
+	}
+}
+
+func cacheItemPrefix(id string) string {
+	sum := sha256.Sum256([]byte(id))
+	return hex.EncodeToString(sum[:16])
+}
+
 func cacheKey(id, filePath string, info os.FileInfo) string {
 	hash := sha256.New()
 	if _, err := fmt.Fprintf(hash, "%s\x00%s\x00%d\x00%d", id, filePath, info.Size(), info.ModTime().UnixNano()); err != nil {
 		// sha256.Hash.Write nunca falla, pero se registra para no ocultar el error.
 		log.Printf("[THUMBNAIL] could not hash cache key for %s: %v", id, err)
 	}
-	return hex.EncodeToString(hash.Sum(nil))
+	return cacheItemPrefix(id) + "-" + hex.EncodeToString(hash.Sum(nil))
 }
 
 func regularFileExists(path string) (bool, error) {

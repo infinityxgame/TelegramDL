@@ -2254,7 +2254,10 @@ func (s *Server) handleDownloadThumbnail(w http.ResponseWriter, r *http.Request)
 	manager := s.thumbnails
 	s.mu.RUnlock()
 	if !cfg.ThumbnailsEnabled || manager == nil {
-		w.WriteHeader(http.StatusNoContent)
+		// 409 distingue «todavía desactivado en el servidor» de un 204 real
+		// (archivo no elegible o sin portada). El panel que acaba de activar el
+		// interruptor reintenta sin marcar el elemento como sin miniatura.
+		w.WriteHeader(http.StatusConflict)
 		return
 	}
 	item, ok := s.downloader.GetItem(id)
@@ -2840,6 +2843,7 @@ func (s *Server) handleDownloadsRoute(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.listener.RemoveItem(subpath)
+		s.removeThumbnail(subpath)
 		s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 		return
 	}
@@ -2953,13 +2957,24 @@ func (s *Server) handleDeleteDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.listener.RemoveItem(id)
+	s.removeThumbnail(id)
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
 func (s *Server) handleClearHistory(w http.ResponseWriter, r *http.Request) {
 	removed, _ := s.downloader.ClearHistory()
+	if s.thumbnails != nil {
+		s.thumbnails.Clear()
+	}
 	logbus.Info(logbus.CatDownloads, i18n.T("downloads.historyCleared", removed), "")
 	s.jsonResponse(w, http.StatusOK, map[string]any{"status": "ok", "removed": removed})
+}
+
+// removeThumbnail elimina la miniatura cacheada de una entrada del historial.
+func (s *Server) removeThumbnail(id string) {
+	if s.thumbnails != nil {
+		s.thumbnails.Remove(id)
+	}
 }
 
 func (s *Server) handleOpenDownload(w http.ResponseWriter, r *http.Request) {
@@ -3968,8 +3983,12 @@ func (s *Server) handleListenerClear(w http.ResponseWriter, r *http.Request) {
 		s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed"))
 		return
 	}
-	removed := len(s.listener.GetItems())
+	items := s.listener.GetItems()
+	removed := len(items)
 	s.listener.ClearItems()
+	for _, item := range items {
+		s.removeThumbnail(item.ID)
+	}
 	logbus.Warn(logbus.CatListener,
 		i18n.T("listener.trayCleared", removed),
 		fmt.Sprintf("source=dashboard method=%s", r.Method))
@@ -4011,6 +4030,7 @@ func (s *Server) handleListenerDeleteItem(w http.ResponseWriter, r *http.Request
 	}
 	if id != "" {
 		s.listener.RemoveItem(id)
+		s.removeThumbnail(id)
 	}
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
@@ -4019,6 +4039,7 @@ func (s *Server) handleListenerDeleteItemPath(w http.ResponseWriter, r *http.Req
 	id := strings.TrimPrefix(r.URL.Path, "/api/listener/item/")
 	if id != "" {
 		s.listener.RemoveItem(id)
+		s.removeThumbnail(id)
 	}
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
@@ -6078,6 +6099,7 @@ func (s *Server) handleBotHistoryCallback(ctx context.Context, n *notifier.Notif
 				return
 			}
 			log.Printf("[BOT HISTORY] DeleteDownload terminó sin error: id=%s", itemID)
+			s.removeThumbnail(itemID)
 			s.broadcastState()
 			text, keyboard := s.botHistoryPage(offset)
 			if err := n.EditMessageTextKeyboardSync(ctx, messageID, text, keyboard); err != nil {

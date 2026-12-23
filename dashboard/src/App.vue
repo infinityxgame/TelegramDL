@@ -345,6 +345,9 @@ const syncSettings = async (nextSettings) => {
 
 // Bandera para evitar que syncSettings sobrescriba cambios manuales del usuario
 let userChangingSidebar = false
+// El botón de miniaturas debe persistirse sin esperar el debounce para que las
+// peticiones de imagen no lleguen antes de que el servidor lo tenga activado.
+let immediateSettingsSave = false
 
 const showMessage = (txt, isError = false) => {
   // Evalúa si el parámetro indica explícitamente un error
@@ -710,7 +713,9 @@ watch(
     if (!hydrated.value || syncingSettings) return
     settingsSavePending.value = true
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(saveSettings, 450)
+    const delay = immediateSettingsSave ? 0 : 450
+    immediateSettingsSave = false
+    saveTimer = setTimeout(saveSettings, delay)
   },
   { deep: true }
 )
@@ -1046,6 +1051,9 @@ const toggleSidebarSetting = (key) => {
 const updateDownloadsSettings = (partial) => {
   if (!partial || typeof partial !== 'object') return
   userChangingSidebar = true
+  if (Object.prototype.hasOwnProperty.call(partial, 'thumbnails_enabled')) {
+    immediateSettingsSave = true
+  }
   Object.assign(settings, partial)
   setTimeout(() => {
     userChangingSidebar = false

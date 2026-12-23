@@ -149,6 +149,70 @@ func TestResolveRejectsUntrustedPath(t *testing.T) {
 	}
 }
 
+func TestManagerRemoveDeletesOnlyRequestedItemCache(t *testing.T) {
+	item, root := newTestItem(t, "clip.mp4", "video")
+	other := item
+	other.ID = "item-2"
+	manager := NewManager(t.TempDir())
+	manager.lookPath = func(string) (string, error) { return "ffmpeg", nil }
+	manager.run = func(_ context.Context, _ string, args []string) error {
+		output := args[len(args)-1]
+		return os.WriteFile(output, []byte("jpeg-preview"), 0o600)
+	}
+
+	firstPath, outcome, err := manager.Resolve(context.Background(), item, root)
+	if err != nil || outcome != OutcomeReady {
+		t.Fatalf("Resolve first = (%q, %v, %v), want ready", firstPath, outcome, err)
+	}
+	secondPath, outcome, err := manager.Resolve(context.Background(), other, root)
+	if err != nil || outcome != OutcomeReady {
+		t.Fatalf("Resolve second = (%q, %v, %v), want ready", secondPath, outcome, err)
+	}
+
+	manager.Remove(item.ID)
+	if _, err := os.Stat(firstPath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("removed thumbnail still exists: %v", err)
+	}
+	if _, err := os.Stat(secondPath); err != nil {
+		t.Fatalf("other item thumbnail was removed: %v", err)
+	}
+
+	manager.Clear()
+	if _, err := os.Stat(secondPath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("Clear left cached thumbnail: %v", err)
+	}
+}
+
+func TestManagerRemoveDeletesNegativeMarker(t *testing.T) {
+	item, root := newTestItem(t, "track.mp3", "song")
+	cacheDir := t.TempDir()
+	manager := NewManager(cacheDir)
+	manager.lookPath = func(string) (string, error) { return "ffmpeg", nil }
+	manager.run = func(context.Context, string, []string) error {
+		return errors.New("no cover")
+	}
+	if _, outcome, err := manager.Resolve(context.Background(), item, root); err != nil || outcome != OutcomeNone {
+		t.Fatalf("Resolve = (%v, %v), want none without error", outcome, err)
+	}
+	manager.Remove(item.ID)
+	markers, err := filepath.Glob(filepath.Join(cacheDir, "*.none"))
+	if err != nil || len(markers) != 0 {
+		t.Fatalf("negative markers after Remove = %v, %v", markers, err)
+	}
+}
+
+func TestNewManagerCleansLegacyCacheFiles(t *testing.T) {
+	cacheDir := t.TempDir()
+	legacy := filepath.Join(cacheDir, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.jpg")
+	if err := os.WriteFile(legacy, []byte("old"), 0o600); err != nil {
+		t.Fatalf("write legacy cache: %v", err)
+	}
+	_ = NewManager(cacheDir)
+	if _, err := os.Stat(legacy); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("legacy cache file was not cleaned: %v", err)
+	}
+}
+
 func TestResolveReportsMissingFFmpeg(t *testing.T) {
 	item, root := newTestItem(t, "photo.jpg", "photo")
 	manager := NewManager(t.TempDir())
