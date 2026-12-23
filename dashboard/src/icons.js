@@ -12,6 +12,8 @@ import { HugeiconsIcon } from '@hugeicons/vue'
 import {
   Activity03Icon,
   AlertCircleIcon,
+  ClapperboardIcon,
+  ComputerTerminal01Icon,
   Download04Icon,
   ArrowLeft02Icon,
   ArrowRight02Icon,
@@ -25,14 +27,19 @@ import {
   LinkSquare02Icon,
   ViewIcon,
   ViewOffIcon,
-  FileValidationIcon,
+  FileAttachmentIcon,
   FileDownloadIcon,
+  FileTextIcon,
+  FileValidationIcon,
+  FileZipIcon,
   File02Icon,
   Folder01Icon,
   DashboardSpeed02Icon,
   HardDriveIcon,
+  HappyIcon,
   HelpCircleIcon,
   Image02Icon,
+  Image03Icon,
   InboxIcon,
   InformationCircleIcon,
   Key02Icon,
@@ -41,6 +48,7 @@ import {
   Menu01Icon,
   Message02Icon,
   MusicNote01Icon,
+  MusicNote03Icon,
   Notification01Icon,
   PaletteIcon,
   PauseIcon,
@@ -93,6 +101,14 @@ export const ArrowRight = icon(ArrowRight02Icon) // continuar en el asistente de
 export const ArrowUpRight = icon(ArrowUpRight01Icon) // abrir algo fuera de la app
 export const Bell = icon(Notification01Icon) // notificación sonora al terminar descargas
 export const Bot = icon(Robot01Icon) // avisos que envía el bot de Telegram
+export const CardArchive = icon(FileZipIcon) // archivos comprimidos en tarjetas
+export const CardAudio = icon(MusicNote03Icon) // música en tarjetas
+export const CardDocument = icon(FileTextIcon) // documentos en tarjetas
+export const CardExecutable = icon(ComputerTerminal01Icon) // ejecutables en tarjetas
+export const CardFile = icon(FileAttachmentIcon) // archivo genérico en tarjetas
+export const CardImage = icon(Image03Icon) // fotos en tarjetas
+export const CardSticker = icon(HappyIcon) // stickers en tarjetas
+export const CardVideo = icon(ClapperboardIcon) // videos en tarjetas
 export const Check = icon(Tick02Icon) // confirmar la carpeta elegida
 export const CheckCircle2 = icon(CheckmarkCircle02Icon) // aviso de operación correcta
 export const ChevronRight = icon(ArrowRight01Icon) // entrar en una carpeta o chat

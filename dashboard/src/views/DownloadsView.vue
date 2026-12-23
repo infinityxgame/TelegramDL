@@ -3,11 +3,18 @@ import { computed, ref, watch } from 'vue'
 import {
   Activity,
   ArrowUpRight,
+  CardArchive,
+  CardAudio,
+  CardDocument,
+  CardExecutable,
+  CardFile,
+  CardImage,
+  CardSticker,
+  CardVideo,
   CheckCircle2,
   Clock3,
   ExternalLink,
   FileCheck,
-  FileDown,
   Folder,
   Gauge,
   MessageCircle,
@@ -327,15 +334,83 @@ const allActivePaused = computed(() => {
   )
 })
 
-const fileKind = (item) => {
-  const ext = String(item.file_name || '').split('.').pop().toLowerCase()
-  if (['mp4','mkv','mov','avi','webm','m4v'].includes(ext)) return 'video'
-  if (['mp3','m4a','wav','flac','ogg','aac'].includes(ext)) return 'audio'
-  if (['jpg','jpeg','png','webp','gif','bmp'].includes(ext)) return 'image'
-  if (['zip','rar','7z','tar','gz'].includes(ext)) return 'archive'
-  if (['pdf','doc','docx','txt','epub','ppt','pptx','xls','xlsx'].includes(ext)) return 'document'
-  return 'file'
+// Clasificación por extensión; los formatos menos comunes de cada categoría
+// también entran para no caer en el icono genérico.
+const KIND_EXTENSIONS = {
+  video: [
+    'mp4', 'mkv', 'mov', 'avi', 'webm', 'm4v', 'flv', 'wmv', 'mpg', 'mpeg',
+    'mpe', 'mpv', 'm2v', 'ts', 'm2ts', 'mts', 'ogv', 'vob', '3gp', '3g2',
+    'rm', 'rmvb', 'asf', 'divx', 'f4v', 'hevc', 'h264', 'h265'
+  ],
+  audio: [
+    'mp3', 'm4a', 'm4b', 'wav', 'flac', 'ogg', 'oga', 'opus', 'aac', 'wma',
+    'aiff', 'aif', 'alac', 'ape', 'mid', 'midi', 'amr', 'ac3', 'dts', 'mka'
+  ],
+  image: [
+    'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'svg', 'heic',
+    'heif', 'avif', 'ico', 'jfif', 'psd', 'raw', 'cr2', 'cr3', 'nef', 'arw',
+    'dng', 'orf', 'rw2'
+  ],
+  executable: [
+    'exe', 'msi', 'com', 'bat', 'cmd', 'scr', 'dll', 'sys', 'appx', 'msix',
+    'msixbundle', 'appxbundle', 'apk', 'ipa', 'appimage', 'deb', 'rpm', 'run',
+    'lnk'
+  ],
+  document: [
+    'txt', 'pdf', 'doc', 'docx', 'dot', 'rtf', 'odt', 'ods', 'xls', 'xlsx',
+    'xlsm', 'ppt', 'pptx', 'pptm', 'pps', 'ppsx', 'csv', 'tsv', 'md',
+    'markdown', 'epub', 'mobi', 'azw', 'azw3', 'djvu', 'tex', 'log', 'ini',
+    'cfg', 'conf', 'yaml', 'yml', 'json', 'xml', 'html', 'htm', 'css', 'scss',
+    'less', 'js', 'mjs', 'ts', 'jsx', 'tsx', 'vue', 'go', 'py', 'java', 'c',
+    'cpp', 'h', 'hpp', 'cs', 'php', 'rb', 'rs', 'sh', 'sql'
+  ],
+  archive: [
+    'zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'tgz', 'tbz', 'tbz2', 'txz',
+    'zst', 'lz', 'lzma', 'lz4', 'cab', 'ace', 'arj', 'sit', 'sitx', 'iso',
+    'jar', 'war', 'ear'
+  ]
 }
+
+const EXTENSION_KIND = new Map(
+  Object.entries(KIND_EXTENSIONS).flatMap(([kind, exts]) =>
+    exts.map((ext) => [ext, kind])
+  )
+)
+
+const KIND_ICONS = {
+  video: CardVideo,
+  audio: CardAudio,
+  image: CardImage,
+  executable: CardExecutable,
+  sticker: CardSticker,
+  document: CardDocument,
+  archive: CardArchive,
+  file: CardFile
+}
+
+const fileExt = (item) => {
+  const name = String(item.file_name || '')
+  const dot = name.lastIndexOf('.')
+  if (dot === -1 || dot === name.length - 1) return ''
+  return name.slice(dot + 1).toLowerCase()
+}
+
+const fileKind = (item) => {
+  // El backend ya clasifica fotos, videos, audio y stickers; se usa primero
+  // para que un sticker .webp o .webm no se confunda con imagen o video.
+  const backendKind = String(item.kind || '').toLowerCase()
+  if (backendKind === 'sticker') return 'sticker'
+  if (backendKind === 'video') return 'video'
+  if (backendKind === 'song' || backendKind === 'audio') return 'audio'
+  if (backendKind === 'photo') return 'image'
+
+  const ext = fileExt(item)
+  if (ext === 'tgs') return 'sticker'
+  return EXTENSION_KIND.get(ext) || 'file'
+}
+
+const fileKindIcon = (item) => KIND_ICONS[fileKind(item)] || CardFile
+
 const fileExtension = (item) => {
   const name = String(item.file_name || '')
   const ext = name.includes('.') ? name.split('.').pop() : ''
@@ -365,7 +440,7 @@ const fileExtension = (item) => {
  </section>
  <section class="or-collection-section"><div class="or-section-heading"><div><span class="or-kicker">{{t('downloads.historyKicker')}}</span><h2>{{t('downloads.historyTitle')}}</h2></div><div class="or-section-actions"><select v-model="historySort" class="pager-select" :title="t('downloads.sortLabel')" :aria-label="t('downloads.sortLabel')"><option v-for="key in HISTORY_SORT_KEYS" :key="key" :value="key">{{t('downloads.sort.'+key)}}</option></select><AppPill>{{t('downloads.historyTotal',{n:historyDownloads.length})}}</AppPill></div></div>
   <div v-if="!recentDownloads.length" class="or-collection-empty">{{t('downloads.historyEmpty')}}</div>
-  <div v-else class="or-collection-grid"><article v-for="item in recentDownloads" :key="item.id" class="or-history-card" :class="['kind-'+fileKind(item),item.status]"><div class="or-history-art"><span>{{fileExtension(item)}}</span><FileDown :size="31"/><i v-if="item.status==='completed'"><CheckCircle2 :size="17"/></i></div><div class="or-history-info"><strong :title="item.file_name">{{item.file_name}}</strong><span>{{item.total_str}}</span><span class="or-history-status">{{item.error&&item.error.includes('FLOOD_WAIT')?'FLOOD_WAIT':statusText(item.status)}}</span></div><div class="or-history-actions"><button v-if="['completed','skipped'].includes(item.status)" type="button" :title="t('downloads.openFolder')" @click="emit('open-folder',item)"><Folder :size="14"/></button><button v-if="item.status==='completed'" type="button" :title="t('downloads.openFile')" @click="emit('open-file',item)"><ExternalLink :size="14"/></button><button v-if="['failed','cancelled'].includes(item.status)" type="button" :title="t('downloads.retryDownload')" @click="emit('retry-download',item)"><RotateCcw :size="14"/></button><button v-if="['completed','failed','cancelled','skipped'].includes(item.status)" type="button" class="danger" :title="t('downloads.deleteEntry')" @click="emit('delete-download',item)"><Trash2 :size="14"/></button></div></article></div>
+  <div v-else class="or-collection-grid"><article v-for="item in recentDownloads" :key="item.id" class="or-history-card" :class="['kind-'+fileKind(item),item.status]"><div class="or-history-art"><span>{{fileExtension(item)}}</span><component :is="fileKindIcon(item)" :size="31"/><i v-if="item.status==='completed'"><CheckCircle2 :size="17"/></i></div><div class="or-history-info"><strong :title="item.file_name">{{item.file_name}}</strong><span>{{item.total_str}}</span><span class="or-history-status">{{item.error&&item.error.includes('FLOOD_WAIT')?'FLOOD_WAIT':statusText(item.status)}}</span></div><div class="or-history-actions"><button v-if="['completed','skipped'].includes(item.status)" type="button" :title="t('downloads.openFolder')" @click="emit('open-folder',item)"><Folder :size="14"/></button><button v-if="item.status==='completed'" type="button" :title="t('downloads.openFile')" @click="emit('open-file',item)"><ExternalLink :size="14"/></button><button v-if="['failed','cancelled'].includes(item.status)" type="button" :title="t('downloads.retryDownload')" @click="emit('retry-download',item)"><RotateCcw :size="14"/></button><button v-if="['completed','failed','cancelled','skipped'].includes(item.status)" type="button" class="danger" :title="t('downloads.deleteEntry')" @click="emit('delete-download',item)"><Trash2 :size="14"/></button></div></article></div>
   <AppPagination v-if="historyDownloads.length" v-model:page="historyPage" v-model:size="pageSize" :total="historyDownloads.length" :sizes="PAGE_SIZES"/>
  </section>
 </div>
