@@ -99,6 +99,8 @@ export default {
       'For message or story ranges (e.g.: .../100-250 or .../s/1-10), the maximum allowed is 500 per task.',
     unlockCallbacksLabel: 'Unlock message buttons (ephemeral)',
     thumbnailsLabel: 'History thumbnails (requires ffmpeg)',
+    thumbnailsShow: 'Show thumbnails',
+    thumbnailsHide: 'Hide thumbnails',
     statActive: 'ACTIVE',
     statActiveSub: 'of {n} allowed',
     statQueued: 'QUEUED',

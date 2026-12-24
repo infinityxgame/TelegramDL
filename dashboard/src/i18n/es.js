@@ -102,6 +102,8 @@ export default {
       'Para rangos de mensajes o historias (ej: .../100-250 o .../s/1-10), el máximo permitido es de 500 por tarea.',
     unlockCallbacksLabel: 'Desbloquear botones del mensaje (efímero)',
     thumbnailsLabel: 'Miniaturas del historial (requiere ffmpeg)',
+    thumbnailsShow: 'Mostrar miniaturas',
+    thumbnailsHide: 'Ocultar miniaturas',
     statActive: 'ACTIVAS',
     statActiveSub: 'de {n} permitidas',
     statQueued: 'EN COLA',

@@ -447,6 +447,13 @@ const thumbnailsTip = computed(
     }`
 )
 
+// Etiqueta visible del botón: indica la acción que realizará al pulsarlo.
+const thumbnailsButtonLabel = computed(() =>
+  thumbnailsEnabled.value
+    ? t('downloads.thumbnailsHide')
+    : t('downloads.thumbnailsShow')
+)
+
 const canShowThumbnail = (item) =>
   ['completed', 'skipped'].includes(item.status) &&
   Boolean(String(item.file_path || '').trim()) &&
@@ -658,7 +665,7 @@ onBeforeUnmount(() => {
    </article>
   </div>
  </section>
- <section class="or-collection-section"><div class="or-section-heading"><div><span class="or-kicker">{{t('downloads.historyKicker')}}</span><h2>{{t('downloads.historyTitle')}}</h2></div><div class="or-section-actions"><button type="button" class="or-thumbnail-toggle" :class="{active:thumbnailsEnabled}" :title="thumbnailsTip" :aria-label="t('downloads.thumbnailsLabel')" :aria-pressed="thumbnailsEnabled" :disabled="thumbnailBusy" @click="toggleThumbnails"><Loader2 v-if="thumbnailBusy" :size="16" class="or-thumbnail-spin"/><Image v-else :size="16"/></button><select v-model="historySort" class="pager-select" :title="t('downloads.sortLabel')" :aria-label="t('downloads.sortLabel')"><option v-for="key in HISTORY_SORT_KEYS" :key="key" :value="key">{{t('downloads.sort.'+key)}}</option></select><AppPill>{{t('downloads.historyTotal',{n:historyDownloads.length})}}</AppPill></div></div>
+ <section class="or-collection-section"><div class="or-section-heading"><div><span class="or-kicker">{{t('downloads.historyKicker')}}</span><h2>{{t('downloads.historyTitle')}}</h2></div><div class="or-section-actions"><button type="button" class="or-thumbnail-toggle" :class="{active:thumbnailsEnabled}" :title="thumbnailsTip" :aria-label="thumbnailsButtonLabel" :aria-pressed="thumbnailsEnabled" :disabled="thumbnailBusy" @click="toggleThumbnails"><Loader2 v-if="thumbnailBusy" :size="16" class="or-thumbnail-spin"/><Image v-else :size="16"/><span>{{thumbnailsButtonLabel}}</span></button><select v-model="historySort" class="pager-select" :title="t('downloads.sortLabel')" :aria-label="t('downloads.sortLabel')"><option v-for="key in HISTORY_SORT_KEYS" :key="key" :value="key">{{t('downloads.sort.'+key)}}</option></select><AppPill>{{t('downloads.historyTotal',{n:historyDownloads.length})}}</AppPill></div></div>
   <div v-if="!recentDownloads.length" class="or-collection-empty">{{t('downloads.historyEmpty')}}</div>
   <div v-else class="or-collection-grid"><article v-for="item in recentDownloads" :key="item.id" class="or-history-card" :class="['kind-'+fileKind(item),item.status]"><div class="or-history-art" :class="{'has-thumbnail':Boolean(thumbnailUrls.get(item.id))}"><img v-if="thumbnailUrls.get(item.id)" class="or-history-thumb" :src="thumbnailUrls.get(item.id)" alt="" loading="lazy" decoding="async"/><template v-else><span>{{fileExtension(item)}}</span><component :is="fileKindIcon(item)" :size="31"/></template><i v-if="item.status==='completed'"><CheckCircle2 :size="17"/></i></div><div class="or-history-info"><strong :title="item.file_name">{{item.file_name}}</strong><span>{{item.total_str}}</span><span class="or-history-status">{{item.error&&item.error.includes('FLOOD_WAIT')?'FLOOD_WAIT':statusText(item.status)}}</span></div><div class="or-history-actions"><button v-if="['completed','skipped'].includes(item.status)" type="button" :title="t('downloads.openFolder')" @click="emit('open-folder',item)"><Folder :size="14"/></button><button v-if="item.status==='completed'" type="button" :title="t('downloads.openFile')" @click="emit('open-file',item)"><ExternalLink :size="14"/></button><button v-if="['failed','cancelled'].includes(item.status)" type="button" :title="t('downloads.retryDownload')" @click="emit('retry-download',item)"><RotateCcw :size="14"/></button><button v-if="['completed','failed','cancelled','skipped'].includes(item.status)" type="button" class="danger" :title="t('downloads.deleteEntry')" @click="emit('delete-download',item)"><Trash2 :size="14"/></button></div></article></div>
   <AppPagination v-if="historyDownloads.length" v-model:page="historyPage" v-model:size="pageSize" :total="historyDownloads.length" :sizes="PAGE_SIZES"/>

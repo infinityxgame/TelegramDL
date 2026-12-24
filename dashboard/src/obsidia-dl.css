@@ -2382,18 +2382,28 @@ html.theme-silent-cherry.interface-obsidian .or-rail > button:not(.active):hover
 /* Botón de miniaturas del historial: mismo lenguaje que los interruptores
    de la barra lateral, con estado activo cuando las miniaturas están visibles. */
 .interface-obsidian .or-thumbnail-toggle {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   flex: none;
-  width: 34px;
-  height: 34px;
-  padding: 0;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 12px;
   border: 1px solid var(--or-line);
   border-radius: 8px;
   color: var(--or-muted);
   background: var(--or-surface);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+/* Silent Cherry sube el selector de orden del historial a 34px para su
+   tipografía más grande; el botón acompaña esa altura solo en ese tema. */
+html.theme-silent-cherry.interface-obsidian .or-thumbnail-toggle {
+  height: 34px;
 }
 .interface-obsidian .or-thumbnail-toggle:hover,
 .interface-obsidian .or-thumbnail-toggle.active {
