@@ -28,9 +28,12 @@ Controla el rendimiento del motor de red y la organización de archivos en disco
 
 Permite personalizar los colores de acento y los estilos del panel de control:
 
+- **Diseño del panel (variantes de interfaz)**: elige cómo se organiza el panel de forma independiente del tema de color. La elección se guarda localmente en el navegador y se aplica al instante; ambos diseños comparten el motor de descargas, los ajustes y las paletas de color.
+  - **Clásico**: mantiene el diseño tradicional de TelegramDL, con barra lateral, cuadro de descarga principal, actividad en vivo e historial reciente. La barra lateral incluye un botón para colapsarla o expandirla; en estado colapsado conserva los iconos con tooltips y los controles rápidos, y recuerda la preferencia entre sesiones.
+  - **Obsidian**: organiza el panel como un espacio de trabajo multimedia. Incluye un riel lateral de iconos con la navegación, los controles rápidos de la sesión (sonido de la app, avisos del bot, cerrar al terminar, minimizar a la bandeja y apagar al terminar con cuenta atrás en el propio botón) y el cierre de sesión; un compositor de descargas compacto; tarjetas con el resumen de la sesión y el uso del disco; un pipeline de descargas activas en tarjetas con progreso circular y reordenación; una colección de historial en cuadrícula con miniaturas opcionales e iconos por tipo de archivo; un inspector en vivo de la cola; y una barra de estado inferior con el estado del servicio, el límite de descargas activas, la velocidad, la cuenta y la versión.
 - **Color de Acento y Tema**:
   - **Telegram**: 16 variantes de color oficiales correspondientes a los temas de Telegram Premium (colores planos y degradados).
-  - **Colores temáticos**: Paletas temáticas avanzadas para la interfaz del panel.
+  - **Colores temáticos**: paletas temáticas avanzadas para la interfaz del panel, como Twilight Comet, Edge Runner UI, Rainy Garden, Silent Cherry, osX, Herbal Apothecary, Darling Red y UDYAT. El tema elegido se aplica tanto al diseño Clásico como al diseño Obsidian.
   - **Restablecer color de la cuenta**: Vuelve a aplicar el color de acento asignado por defecto a tu cuenta de Telegram.
 - **Color de Loader**:
   - Permite personalizar individualmente el color del indicador circular de progreso (spinner/loader) independientemente del tema principal.

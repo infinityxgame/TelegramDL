@@ -53,6 +53,7 @@ graph TD
 - **`pkg/server`**: Servidor HTTP REST y WebSocket para comunicación interna y control remoto. Proporciona snapshots reactivos de estado en tiempo real.
 - **`pkg/updater`**: Consulta la API de GitHub en segundo plano para verificar nuevas versiones y aplicar autoactualizaciones seguras.
 - **`pkg/logbus`**: Sistema de buses de registro en memoria con retención controlada para visualización y exportación de logs.
+- **`pkg/thumbnail`**: Genera y cachea bajo demanda vistas previas JPEG del historial con el FFmpeg del sistema. Detecta el ejecutable por plataforma, evita trabajos duplicados con bloqueos por archivo, marca los elementos sin vista previa para no reintentarlos y limpia la caché al eliminar entradas.
 
 ---
 

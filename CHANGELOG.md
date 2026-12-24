@@ -3,6 +3,62 @@
 All notable changes to TelegramDL are documented in this file.
 Todas las novedades de TelegramDL se documentan en este archivo.
 
+## [3.0.0] - 2026-12-23
+
+### English
+
+#### ✨ New features
+
+1. **Two interface layouts: Classic and Obsidian**
+   - Choose between **Classic** and **Obsidian** under **Settings > Themes and color > Dashboard layout**, independently of the accent color and color theme. The selection is saved locally in the browser and applied before the panel renders.
+   - **Classic** keeps TelegramDL's traditional dashboard: sidebar, main download box, live activity list, and recent history.
+   - **Obsidian** reorganizes the panel as a media workspace: an icon rail with navigation and session quick controls, a compact download composer, session statistics, a disk usage bar, an activity pipeline of cards with circular progress, a history collection grid, and a live queue inspector. A status bar shows the service connection, active limit, speed, account, and version.
+   - Both layouts share the same engine, settings, and color palettes; the selected theme now drives the accents and surfaces of the Obsidian layout as well..
+
+2. **History thumbnails with FFmpeg**
+   - Optional **Show thumbnails / Hide thumbnails** button in the Obsidian history collection generates previews for photos, images, videos, and audio files with embedded cover art.
+   - The setting is persisted in SQLite and disabled by default. Before enabling it, the panel checks `GET /api/thumbnails/status`; if FFmpeg is unavailable, an installation help dialog shows commands for Windows, macOS, and Linux on the computer running the server.
+   - Previews are generated on demand by the server and cached as JPEG in `~/.tgdown/thumbnails` (up to 320 x 320 px, preserving aspect ratio). Video captures skip the first second to avoid black frames; audio without cover art and unsupported types are marked so they are not retried repeatedly.
+   - History items without a preview keep their file-type icon. Deleting an entry, clearing history, or clearing the listener removes its cached preview.
+   - Added REST endpoints `GET /api/thumbnails/status` and `GET /api/downloads/thumbnail?id=...` (authenticated, returns the cached `image/jpeg`).
+
+3. **File-type icons and extension badges in history**
+   - History rows in Classic and history cards in Obsidian now show an icon and extension label according to the file type: video, audio, image, executable, sticker, document, archive, or generic file.
+
+#### 🚀 Improvements
+
+1. **Collapsible sidebar in Classic**
+   - Added a toggle to collapse and expand the Classic sidebar, with the state remembered between sessions (`tgdl_sidebar_collapsed`).
+   - The collapsed sidebar keeps icon-only navigation with tooltips and quick controls, including a compact power-off button. Expanded/collapsed transitions and spacing were refined across themes, including the active item indicator in Twilight Comet.
+
+### Español
+
+#### ✨ Novedades
+
+1. **Dos diseños de interfaz: Clásico y Obsidian**
+   - Elige entre **Clásico** y **Obsidian** en **Ajustes > Temas y color > Diseño del panel**, de forma independiente del color de acento y del tema de color. La selección se guarda localmente en el navegador y se aplica antes de renderizar el panel.
+   - **Clásico** conserva el panel tradicional de TelegramDL: barra lateral, cuadro de descarga principal, lista de actividad en vivo e historial reciente.
+   - **Obsidian** reorganiza el panel como un espacio de trabajo multimedia: un riel de iconos con la navegación y los controles rápidos de la sesión, un compositor de descargas compacto, estadísticas de la sesión, barra de uso del disco, un pipeline de actividad en tarjetas con progreso circular, una colección de historial en cuadrícula y un inspector en vivo de la cola. Una barra de estado muestra la conexión del servicio, el límite activo, la velocidad, la cuenta y la versión.
+   - Ambos diseños comparten el mismo motor, los ajustes y las paletas de color; el tema seleccionado ahora también define los acentos y las superficies del diseño Obsidian.
+
+2. **Miniaturas del historial con FFmpeg**
+   - Botón opcional **Mostrar miniaturas / Ocultar miniaturas** en la colección del historial de Obsidian para generar vistas previas de fotos, imágenes, videos y archivos de audio con portada incrustada.
+   - El ajuste se persiste en SQLite y está desactivado por defecto. Antes de activarlo, el panel consulta `GET /api/thumbnails/status`; si FFmpeg no está disponible, se abre una ayuda de instalación con comandos para Windows, macOS y Linux del equipo que ejecuta el servidor.
+   - Las vistas previas se generan a demanda en el servidor y se cachean como JPEG en `~/.tgdown/thumbnails` (hasta 320 x 320 px, conservando la relación de aspecto). En videos se salta el primer segundo para evitar fotogramas negros; los audios sin portada y los tipos no compatibles se marcan para no reintentarlos continuamente.
+   - Los elementos del historial sin vista previa conservan su icono por tipo de archivo. Al eliminar una entrada, limpiar el historial o limpiar la escucha se borran sus miniaturas cacheadas.
+   - Se añadieron los endpoints REST `GET /api/thumbnails/status` y `GET /api/downloads/thumbnail?id=...` (autenticado, devuelve el `image/jpeg` cacheado).
+
+3. **Iconos por tipo de archivo y etiquetas de extensión en el historial**
+   - Las filas del historial en Clásico y las tarjetas del historial en Obsidian muestran ahora un icono y la extensión según el tipo de archivo: video, audio, imagen, ejecutable, sticker, documento, archivo comprimido o archivo genérico.
+
+#### 🚀 Mejoras
+
+1. **Barra lateral colapsable en Clásico**
+   - Se añadió un botón para colapsar y expandir la barra lateral del diseño Clásico, recordando el estado entre sesiones (`tgdl_sidebar_collapsed`).
+   - La barra lateral colapsada mantiene la navegación solo con iconos y tooltips, además de los controles rápidos, incluido un botón compacto de apagado. Se pulieron las transiciones y el espaciado de expansión y colapso en todos los temas, incluido el indicador de elemento activo en Twilight Comet.
+
+---
+
 ## [2.8.1] - 2026-12-20
 
 ### English

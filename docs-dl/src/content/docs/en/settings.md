@@ -28,9 +28,12 @@ Controls network engine performance and file organization on disk:
 
 Customizes accent colors and visual panel styles:
 
+- **Dashboard layout (interface variants)**: choose how the panel is organized independently of the color theme. The selection is saved locally in the browser and applied immediately; both layouts share the download engine, settings, and color palettes.
+  - **Classic**: keeps TelegramDL's traditional layout, with a sidebar, main download box, live activity, and recent history. The sidebar includes a button to collapse or expand it; when collapsed it keeps icons with tooltips and quick controls, and remembers the preference between sessions.
+  - **Obsidian**: organizes the panel as a media workspace. It includes an icon rail with navigation, session quick controls (app sound, bot alerts, close when done, minimize to tray, and power off when done with a countdown inside the button itself), and sign-out; a compact download composer; session summary and disk usage cards; an active downloads pipeline with circular-progress cards and queue reordering; a history collection grid with optional thumbnails and file-type icons; a live queue inspector; and a bottom status bar with service state, active download limit, speed, account, and version.
 - **Accent Color and Theme**:
   - **Telegram**: 16 official Telegram Premium color variants (flat colors and gradients).
-  - **Thematic colors**: Advanced custom themes designed for the panel interface.
+  - **Thematic colors**: advanced custom themes for the panel interface, such as Twilight Comet, Edge Runner UI, Rainy Garden, Silent Cherry, osX, Herbal Apothecary, Darling Red and UDYAT. The selected theme applies to both the Classic and Obsidian layouts.
   - **Reset account color**: Reverts to your default Telegram account accent color.
 - **Loader Color**:
   - Allows separate customization of the circular progress indicator (spinner/loader) color independently from the main theme.

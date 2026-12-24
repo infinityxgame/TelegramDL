@@ -14,6 +14,7 @@ TelegramDL is optimized for cross-platform desktop environments:
 - **Operating Systems**: Windows 10/11, macOS 11+, Linux (Ubuntu, Debian, Fedora, Arch).
 - **Go**: Version 1.22 or higher (to build from source).
 - **Node.js**: Version 18 or higher with `npm` (to build the web dashboard).
+- **FFmpeg (optional)**: Required only for history thumbnails. It must be installed on the computer running TelegramDL (`winget install Gyan.FFmpeg` on Windows, `brew install ffmpeg` on macOS, or the usual package manager on Linux); if missing, the panel shows help with the commands.
 - **Wails v2 CLI**: Required for desktop compilation and packaging.
 - **WebView**: Requirements by operating system:
     - **macOS**: It already includes its own native WebView..

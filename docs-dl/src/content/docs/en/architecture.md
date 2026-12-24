@@ -53,6 +53,7 @@ graph TD
 - **`pkg/server`**: HTTP REST and WebSocket server for internal desktop communication and remote access. Emits reactive state snapshots.
 - **`pkg/updater`**: Background GitHub release checker and in-place application updater.
 - **`pkg/logbus`**: Memory-buffered log streaming with retention policies for real-time monitoring and file exports.
+- **`pkg/thumbnail`**: Generates and caches JPEG history previews on demand using the system FFmpeg. Detects the executable per platform, avoids duplicate work with per-file locks, marks items without a preview so they are not retried, and cleans the cache when entries are deleted.
 
 ---
 

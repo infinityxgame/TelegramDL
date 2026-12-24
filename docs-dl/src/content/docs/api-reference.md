@@ -82,10 +82,12 @@ El token del código QR nunca se devuelve: solo la imagen PNG y su caducidad. `e
 
 ### 2. Rutas Adicionales de Descargas
 
-- **`DELETE /api/downloads/history`**: Elimina del historial las descargas completadas, fallidas o canceladas (alias para `/api/clear-history`).
+- **`DELETE /api/downloads/history`**: Elimina del historial las descargas completadas, fallidas o canceladas (alias para `/api/clear-history`) y limpia las miniaturas cacheadas.
 - **`POST /api/downloads/open`**: Abre el archivo descargado con la aplicación predeterminada del sistema (alias para `/api/open`).
 - **`POST /api/downloads/open-folder`**: Abre la carpeta de destino en el explorador de archivos del sistema.
-- **`DELETE /api/downloads/{id}`**: Elimina una descarga específica por ID. Soporta parámetro `?delete_file=true` para borrar también el archivo físico.
+- **`DELETE /api/downloads/{id}`**: Elimina una descarga específica por ID. Soporta parámetro `?delete_file=true` para borrar también el archivo físico y elimina su miniatura cacheada.
+- **`GET /api/thumbnails/status`**: Indica si FFmpeg está disponible en el equipo del servidor (`ffmpeg_available`), si las miniaturas del historial están activadas (`enabled`) y la plataforma del servidor (`platform`).
+- **`GET /api/downloads/thumbnail?id=<uuid>`**: Devuelve la miniatura JPEG cacheada de una entrada completada u omitida del historial (`Content-Type: image/jpeg`). Responde `409` si las miniaturas están desactivadas en el servidor y `204` si no hay vista previa disponible (tipo no compatible, audio sin portada, archivo ausente o FFmpeg no instalado). Requiere autenticación Bearer.
 
 ### 3. Añadir Descarga (Mensaje, Rango o Historias)
 
@@ -153,7 +155,7 @@ Para descargar todas las historias activas de un usuario o canal sin conocer sus
 ## Configuración y Sistema
 
 - **`GET /api/settings`**: Obtiene la configuración general actual.
-- **`POST /api/settings`**: Actualiza rutas de guardado, workers de descarga, espacio mínimo libre (`min_free_space`), etc.
+- **`POST /api/settings`**: Actualiza rutas de guardado, workers de descarga, espacio mínimo libre (`min_free_space`), miniaturas del historial (`thumbnails_enabled`), etc.
 - **`POST /api/settings/speed`**: Modifica el límite global de velocidad en tiempo real `{ "limit_kb": 1024 }`.
 - **`POST /api/settings/speed-limit`**: Alias para `/api/settings/speed`.
 

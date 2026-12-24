@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	AppVersion = "2.8.1"
+	AppVersion = "3.0.0"
 	GithubRepo = "infinityxgame/tgdown"
 
 	// DefaultBindHost es la dirección en la que escucha el panel cuando el

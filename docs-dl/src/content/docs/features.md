@@ -104,6 +104,18 @@ Desde la interfaz o a través de la API REST, puedes controlar cualquier tarea e
 
 ---
 
+## Miniaturas e iconos en el historial
+
+En el diseño **Obsidian**, la colección del historial permite activar vistas previas de los archivos descargados y muestra iconos según el tipo de archivo:
+
+- **Mostrar / Ocultar miniaturas**: botón de la colección del historial que activa o desactiva las miniaturas. El ajuste (`thumbnails_enabled`) se guarda en SQLite, está desactivado por defecto y el panel recuerda el cambio.
+- **Requisito de FFmpeg**: las miniaturas las genera el servidor con **FFmpeg** en el equipo donde se ejecuta TelegramDL (no en el navegador). Si FFmpeg no está disponible, el panel abre una ayuda con el comando de instalación para el sistema del servidor: `winget install Gyan.FFmpeg` en Windows, `brew install ffmpeg` en macOS y `apt`, `dnf` o `pacman` en Linux. Tras instalarlo hay que reiniciar la aplicación para que lo detecte.
+- **Tipos compatibles**: fotos e imágenes, videos (se toma un fotograma evitando el primer segundo negro) y audio con portada incrustada. Los stickers, los audios sin portada y los tipos no compatibles muestran el icono del archivo en lugar de una miniatura.
+- **Caché y limpieza**: las vistas previas se generan bajo demanda y se guardan como JPEG en `~/.tgdown/thumbnails`. Al eliminar una descarga, limpiar el historial o eliminar elementos del Modo Escucha se borran las miniaturas asociadas.
+- **Iconos por tipo y extensión**: tanto en las filas del historial de **Clásico** como en las tarjetas de **Obsidian** se muestra un icono y la extensión del archivo para videos, audio, imágenes, ejecutables, stickers, documentos, archivos comprimidos y archivos genéricos.
+
+---
+
 ## Protección de Espacio en Disco
 
 El ajuste **Espacio mínimo libre en disco** (en **Ajustes ➔ Configuración de Descarga**) reserva una cantidad de espacio que TelegramDL nunca ocupa. Su objetivo es evitar que las descargas llenen por completo el disco del sistema:
@@ -134,11 +146,11 @@ Puedes establecer un límite de velocidad global (en KB/s o MB/s) desde la barra
 
 ## Apagado Automático al Terminar la Cola
 
-El interruptor **«Apagar al terminar»** de la barra lateral (entre **Ajustes** y tu usuario) arma el apagado del equipo:
+El interruptor **«Apagar al terminar»** de la barra lateral en **Clásico** o el **botón de apagado del riel** en **Obsidian** (entre los controles rápidos y el cierre de sesión) arma el apagado del equipo tras pedir confirmación:
 
 - Cuando la cola de descargas se queda vacía tras haber tenido actividad, el servidor espera **15 segundos** de cortesía y apaga el PC.
 - Encolar cualquier descarga durante la cuenta atrás **cancela el apagado** automáticamente; también se cancela al desactivar el interruptor o al cerrar la aplicación.
-- Mientras el apagado está programado, la barra lateral muestra la **cuenta atrás en tiempo real**.
+- Mientras el apagado está programado, la barra lateral de Clásico muestra la **cuenta atrás en tiempo real** y el botón de apagado de Obsidian muestra los segundos restantes en su interior, con el tooltip y la etiqueta accesible actualizados.
 - El ajuste **no se guarda**: es solo de la sesión, así que cada vez que abras la aplicación tendrás que activarlo de nuevo. Así no hay riesgo de que el PC se apague un día cualquiera porque lo dejaste puesto en otra sesión.
 
 En Windows se apaga con `shutdown /s /t 0` sin forzar el cierre de aplicaciones: si otro programa tiene trabajo sin guardar, puede frenar el apagado.

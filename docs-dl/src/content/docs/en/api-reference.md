@@ -82,10 +82,12 @@ The QR token is never returned: only the PNG image and its expiry. `expires_at` 
 
 ### 2. Additional Download Routes
 
-- **`DELETE /api/downloads/history`**: Clear completed, failed, and cancelled records from history (alias for `/api/clear-history`).
+- **`DELETE /api/downloads/history`**: Clear completed, failed, and cancelled records from history (alias for `/api/clear-history`) and clean cached thumbnails.
 - **`POST /api/downloads/open`**: Open a downloaded file using system default application (alias for `/api/open`).
 - **`POST /api/downloads/open-folder`**: Open the destination folder in the system file manager.
-- **`DELETE /api/downloads/{id}`**: Delete a specific download by ID. Supports `?delete_file=true` parameter to also delete the physical file.
+- **`DELETE /api/downloads/{id}`**: Delete a specific download by ID. Supports `?delete_file=true` parameter to also delete the physical file, and removes its cached thumbnail.
+- **`GET /api/thumbnails/status`**: Reports whether FFmpeg is available on the server machine (`ffmpeg_available`), whether history thumbnails are enabled (`enabled`), and the server platform (`platform`).
+- **`GET /api/downloads/thumbnail?id=<uuid>`**: Returns the cached JPEG preview of a completed or skipped history entry (`Content-Type: image/jpeg`). Responds `409` if thumbnails are disabled on the server and `204` when no preview is available (unsupported type, audio without cover art, missing file, or FFmpeg not installed). Requires Bearer authentication.
 
 ### 3. Add Download (Message, Range, or Stories)
 
@@ -154,7 +156,7 @@ To download all active stories from a user or channel without knowing their IDs,
 ## Configuration & System
 
 - **`GET /api/settings`**: Fetch current application settings.
-- **`POST /api/settings`**: Update download directory, max concurrency, minimum free disk space (`min_free_space`), etc.
+- **`POST /api/settings`**: Update download directory, max concurrency, minimum free disk space (`min_free_space`), history thumbnails (`thumbnails_enabled`), etc.
 - **`POST /api/settings/speed`**: Update global speed limit dynamically `{ "limit_kb": 1024 }`.
 - **`POST /api/settings/speed-limit`**: Alias for `/api/settings/speed`.
 
