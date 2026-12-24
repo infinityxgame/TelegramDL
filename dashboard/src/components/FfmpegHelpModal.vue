@@ -1,6 +1,6 @@
 <script setup>
-import { computed } from 'vue'
-import { AlertCircle, X } from '../icons'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import { AlertCircle, Check, Copy, X } from '../icons'
 import { useI18n } from '../i18n'
 
 const props = defineProps({
@@ -36,16 +36,56 @@ const detectedId = computed(() =>
   PLATFORMS.some((entry) => entry.id === props.platform) ? props.platform : ''
 )
 
-// La plataforma del servidor va primero para que sus instrucciones queden a
-// la vista sin desplazarse.
+// La ayuda solo muestra el sistema donde se ejecuta el servidor: los comandos
+// de otros sistemas no le sirven al usuario. Si el servidor no informa una
+// plataforma reconocida, se muestran todas como respaldo.
 const platforms = computed(() => {
-  const list = PLATFORMS.map((entry) => ({ ...entry }))
-  const index = list.findIndex((entry) => entry.id === detectedId.value)
-  if (index > 0) {
-    const [detected] = list.splice(index, 1)
-    list.unshift(detected)
+  if (!detectedId.value) return PLATFORMS
+  return PLATFORMS.filter((entry) => entry.id === detectedId.value)
+})
+
+const copiedId = ref('')
+let copyResetTimer = null
+
+const writeClipboard = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text)
+    return
+  } catch (err) {
+    // Navegadores sin permiso de portapapeles (o contexto no seguro).
+    console.warn('Clipboard API unavailable, using fallback:', err)
   }
-  return list
+  const area = document.createElement('textarea')
+  area.value = text
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.appendChild(area)
+  area.select()
+  try {
+    if (!document.execCommand('copy')) {
+      throw new Error('execCommand copy returned false')
+    }
+  } finally {
+    document.body.removeChild(area)
+  }
+}
+
+const copyCommand = async (entry) => {
+  try {
+    await writeClipboard(t(entry.commandKey))
+    copiedId.value = entry.id
+    if (copyResetTimer) clearTimeout(copyResetTimer)
+    copyResetTimer = setTimeout(() => {
+      copiedId.value = ''
+      copyResetTimer = null
+    }, 2000)
+  } catch (err) {
+    console.error('Error copying ffmpeg command:', err)
+  }
+}
+
+onBeforeUnmount(() => {
+  if (copyResetTimer) clearTimeout(copyResetTimer)
 })
 </script>
 
@@ -79,18 +119,35 @@ const platforms = computed(() => {
               v-for="entry in platforms"
               :key="entry.id"
               class="ffmpeg-platform"
-              :class="{ detected: entry.id === detectedId }"
             >
               <div class="ffmpeg-platform-head">
                 <strong>{{ t(entry.nameKey) }}</strong>
-                <span v-if="entry.id === detectedId">
-                  {{ t('downloads.ffmpeg.serverPlatform') }}
-                </span>
               </div>
               <p v-if="entry.noteKey" class="ffmpeg-note">
                 {{ t(entry.noteKey) }}
               </p>
-              <code class="ffmpeg-command">{{ t(entry.commandKey) }}</code>
+              <div class="ffmpeg-command-box">
+                <code class="ffmpeg-command">{{ t(entry.commandKey) }}</code>
+                <button
+                  type="button"
+                  class="ffmpeg-copy-btn"
+                  :class="{ copied: copiedId === entry.id }"
+                  :title="
+                    copiedId === entry.id
+                      ? t('downloads.ffmpeg.commandCopied')
+                      : t('downloads.ffmpeg.copyCommand')
+                  "
+                  :aria-label="
+                    copiedId === entry.id
+                      ? t('downloads.ffmpeg.commandCopied')
+                      : t('downloads.ffmpeg.copyCommand')
+                  "
+                  @click="copyCommand(entry)"
+                >
+                  <Check v-if="copiedId === entry.id" :size="14" />
+                  <Copy v-else :size="14" />
+                </button>
+              </div>
             </section>
           </div>
           <div class="modal-footer">
@@ -198,15 +255,9 @@ const platforms = computed(() => {
   background: var(--user-bg-base);
 }
 
-.ffmpeg-platform.detected {
-  border-color: var(--user-accent);
-  box-shadow: 0 0 0 2px var(--user-glow);
-}
-
 .ffmpeg-platform-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
 }
 
@@ -215,37 +266,64 @@ const platforms = computed(() => {
   font-size: 13px;
 }
 
-.ffmpeg-platform-head span {
-  flex: none;
-  padding: 2px 7px;
-  border: 1px solid var(--user-border-light);
-  border-radius: 999px;
-  color: var(--user-accent);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
 .ffmpeg-note {
   margin: 7px 0 0;
   font-size: 12px;
 }
 
-.ffmpeg-command {
-  display: block;
+.ffmpeg-command-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin-top: 8px;
-  padding: 8px 10px;
-  overflow-wrap: anywhere;
+  padding: 8px 8px 8px 10px;
   border: 1px solid var(--user-border);
   border-radius: 7px;
   background: var(--user-surface-light);
+}
+
+.ffmpeg-command {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
   color: var(--user-text);
   font-family:
     ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
   font-size: 12px;
   line-height: 1.55;
   white-space: pre-wrap;
+}
+
+.ffmpeg-copy-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--user-text-dim);
+  line-height: 0;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ffmpeg-copy-btn:hover {
+  border-color: var(--user-border-light);
+  background: var(--user-bg-base);
+  color: var(--user-accent);
+}
+
+.ffmpeg-copy-btn:focus-visible {
+  outline: 2px solid var(--user-accent);
+  outline-offset: 1px;
+}
+
+.ffmpeg-copy-btn.copied {
+  color: var(--user-accent);
 }
 
 .modal-footer {

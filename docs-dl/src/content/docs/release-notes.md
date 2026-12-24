@@ -14,7 +14,7 @@ description: Historial de versiones y cambios publicados de TelegramDL.
 
 2. **Miniaturas del historial con FFmpeg**
    - Botón opcional **Mostrar miniaturas / Ocultar miniaturas** en la colección del historial de Obsidian para generar vistas previas de fotos, imágenes, videos y archivos de audio con portada incrustada.
-   - El ajuste se persiste en SQLite y está desactivado por defecto. Antes de activarlo, el panel consulta `GET /api/thumbnails/status`; si FFmpeg no está disponible, se abre una ayuda de instalación con comandos para Windows, macOS y Linux del equipo que ejecuta el servidor.
+   - El ajuste se persiste en SQLite y está desactivado por defecto. Antes de activarlo, el panel consulta `GET /api/thumbnails/status`; si FFmpeg no está disponible, se abre una ayuda de instalación que muestra solo el comando para el sistema del equipo que ejecuta el servidor (Windows, macOS o Linux), con un botón para copiarlo al portapapeles.
    - Las vistas previas se generan a demanda en el servidor y se cachean como JPEG en `~/.tgdown/thumbnails` (hasta 320 x 320 px, conservando la relación de aspecto). En videos se salta el primer segundo para evitar fotogramas negros; los audios sin portada y los tipos no compatibles se marcan para no reintentarlos continuamente.
    - Los elementos del historial sin vista previa conservan su icono por tipo de archivo. Al eliminar una entrada, limpiar el historial o limpiar la escucha se borran sus miniaturas cacheadas.
    - Se añadieron los endpoints REST `GET /api/thumbnails/status` y `GET /api/downloads/thumbnail?id=...` (autenticado, devuelve el `image/jpeg` cacheado).

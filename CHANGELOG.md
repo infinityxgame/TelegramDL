@@ -17,7 +17,7 @@ Todas las novedades de TelegramDL se documentan en este archivo.
 
 2. **History thumbnails with FFmpeg**
    - Optional **Show thumbnails / Hide thumbnails** button in the Obsidian history collection generates previews for photos, images, videos, and audio files with embedded cover art.
-   - The setting is persisted in SQLite and disabled by default. Before enabling it, the panel checks `GET /api/thumbnails/status`; if FFmpeg is unavailable, an installation help dialog shows commands for Windows, macOS, and Linux on the computer running the server.
+   - The setting is persisted in SQLite and disabled by default. Before enabling it, the panel checks `GET /api/thumbnails/status`; if FFmpeg is unavailable, an installation help dialog shows only the command for the platform of the computer running the server (Windows, macOS, or Linux), with a button to copy it to the clipboard.
    - Previews are generated on demand by the server and cached as JPEG in `~/.tgdown/thumbnails` (up to 320 x 320 px, preserving aspect ratio). Video captures skip the first second to avoid black frames; audio without cover art and unsupported types are marked so they are not retried repeatedly.
    - History items without a preview keep their file-type icon. Deleting an entry, clearing history, or clearing the listener removes its cached preview.
    - Added REST endpoints `GET /api/thumbnails/status` and `GET /api/downloads/thumbnail?id=...` (authenticated, returns the cached `image/jpeg`).
@@ -43,7 +43,7 @@ Todas las novedades de TelegramDL se documentan en este archivo.
 
 2. **Miniaturas del historial con FFmpeg**
    - Botón opcional **Mostrar miniaturas / Ocultar miniaturas** en la colección del historial de Obsidian para generar vistas previas de fotos, imágenes, videos y archivos de audio con portada incrustada.
-   - El ajuste se persiste en SQLite y está desactivado por defecto. Antes de activarlo, el panel consulta `GET /api/thumbnails/status`; si FFmpeg no está disponible, se abre una ayuda de instalación con comandos para Windows, macOS y Linux del equipo que ejecuta el servidor.
+   - El ajuste se persiste en SQLite y está desactivado por defecto. Antes de activarlo, el panel consulta `GET /api/thumbnails/status`; si FFmpeg no está disponible, se abre una ayuda de instalación que muestra solo el comando para el sistema del equipo que ejecuta el servidor (Windows, macOS o Linux), con un botón para copiarlo al portapapeles.
    - Las vistas previas se generan a demanda en el servidor y se cachean como JPEG en `~/.tgdown/thumbnails` (hasta 320 x 320 px, conservando la relación de aspecto). En videos se salta el primer segundo para evitar fotogramas negros; los audios sin portada y los tipos no compatibles se marcan para no reintentarlos continuamente.
    - Los elementos del historial sin vista previa conservan su icono por tipo de archivo. Al eliminar una entrada, limpiar el historial o limpiar la escucha se borran sus miniaturas cacheadas.
    - Se añadieron los endpoints REST `GET /api/thumbnails/status` y `GET /api/downloads/thumbnail?id=...` (autenticado, devuelve el `image/jpeg` cacheado).

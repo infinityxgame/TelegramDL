@@ -14,7 +14,7 @@ description: TelegramDL version history and release changelogs.
 
 2. **History thumbnails with FFmpeg**
    - Optional **Show thumbnails / Hide thumbnails** button in the Obsidian history collection generates previews for photos, images, videos, and audio files with embedded cover art.
-   - The setting is persisted in SQLite and disabled by default. Before enabling it, the panel checks `GET /api/thumbnails/status`; if FFmpeg is unavailable, an installation help dialog shows commands for Windows, macOS, and Linux on the computer running the server.
+   - The setting is persisted in SQLite and disabled by default. Before enabling it, the panel checks `GET /api/thumbnails/status`; if FFmpeg is unavailable, an installation help dialog shows only the command for the platform of the computer running the server (Windows, macOS, or Linux), with a button to copy it to the clipboard.
    - Previews are generated on demand by the server and cached as JPEG in `~/.tgdown/thumbnails` (up to 320 x 320 px, preserving aspect ratio). Video captures skip the first second to avoid black frames; audio without cover art and unsupported types are marked so they are not retried repeatedly.
    - History items without a preview keep their file-type icon. Deleting an entry, clearing history, or clearing the listener removes its cached preview.
    - Added REST endpoints `GET /api/thumbnails/status` and `GET /api/downloads/thumbnail?id=...` (authenticated, returns the cached `image/jpeg`).
