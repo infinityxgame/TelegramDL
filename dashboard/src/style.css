@@ -1041,6 +1041,20 @@ html.theme-light select option {
 .recent-size {
   color: var(--user-text-dim);
 }
+/* Extensión del archivo junto al nombre: pastilla compacta con los colores
+   del tema para que se lea en fondos claros y oscuros. */
+.recent-ext {
+  flex: none;
+  padding: 2px 5px;
+  border: 1px solid var(--user-border);
+  border-radius: 5px;
+  background: var(--user-surface-light);
+  color: var(--user-text-dim);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
 .badge {
   font-size: 10px;
   padding: 4px 8px;

@@ -19,6 +19,7 @@ import {
   X
 } from '../icons'
 import { useI18n } from '../i18n'
+import { fileExtension, fileKind, fileKindIcon } from '../utils/fileKind'
 
 import AppButton from '../components/AppButton.vue'
 import AppPill from '../components/AppPill.vue'
@@ -614,10 +615,14 @@ const allActivePaused = computed(() => {
         {{ t('downloads.historyEmpty') }}
       </div>
       <div v-for="item in recentDownloads" :key="item.id" class="recent-row">
-        <span class="recent-icon" :class="item.status">
-          {{ item.status === 'completed' ? '✓' : '•' }}
+        <span
+          class="recent-icon"
+          :class="[item.status, 'kind-' + fileKind(item)]"
+        >
+          <component :is="fileKindIcon(item)" :size="16" />
         </span>
-        <strong>{{ item.file_name }}</strong>
+        <strong :title="item.file_name">{{ item.file_name }}</strong>
+        <span class="recent-ext">{{ fileExtension(item) }}</span>
         <span class="recent-size">{{ item.total_str }}</span>
         <span
           class="badge"

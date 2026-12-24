@@ -921,6 +921,21 @@
   border-color: #d97706;
   animation: pulseWarning 1s infinite;
 }
+/* Cuenta atrás de apagado: mientras corre oculta el icono de apagado y
+   enseña los segundos dentro de la misma caja del riel sin agrandarla. */
+.interface-obsidian .or-rail .or-rail-shutdown-countdown {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html.theme-light.interface-obsidian .or-rail .or-rail-quick-control.pending {
+  color: var(--light-amber);
+  border-color: var(--light-amber);
+}
 
 
 
