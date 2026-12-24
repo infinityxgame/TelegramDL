@@ -36,6 +36,7 @@ import (
 	"tgdown/pkg/scanner"
 	"tgdown/pkg/storage"
 	"tgdown/pkg/telegram"
+	"tgdown/pkg/thumbnail"
 	"tgdown/pkg/updater"
 )
 
@@ -46,6 +47,7 @@ type Server struct {
 	listener   *listener.ListenerEngine
 	scanner    *scanner.ScannerService
 	updater    *updater.AppUpdater
+	thumbnails *thumbnail.Manager
 	config     config.Config
 	assets     fs.FS
 
@@ -168,6 +170,7 @@ func NewServer(
 		listener:          le,
 		scanner:           scanner.NewScannerService(cm, st, dl),
 		updater:           up,
+		thumbnails:        thumbnail.NewManager(filepath.Join(config.DataDir, "thumbnails")),
 		config:            cfg,
 		assets:            assets,
 		wsClients:         make(map[*wsClient]bool),
@@ -1369,6 +1372,8 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/downloads/pause-all", s.handlePauseAllDownloads)
 	mux.HandleFunc("/api/downloads/resume-all", s.handleResumeAllDownloads)
 	mux.HandleFunc("/api/downloads/reorder", s.handleReorderDownloads)
+	// Miniaturas del historial (requieren ffmpeg en el equipo del servidor).
+	mux.HandleFunc("/api/thumbnails/status", s.handleThumbnailStatus)
 	mux.HandleFunc("/api/download", s.handleStartDownload)
 	mux.HandleFunc("/api/cancel", s.handleCancelDownload)
 	mux.HandleFunc("/api/pause", s.handlePauseDownload)
@@ -2222,6 +2227,78 @@ func (s *Server) handleGetDownloads(w http.ResponseWriter, _ *http.Request) {
 	s.jsonResponse(w, http.StatusOK, s.downloader.GetDownloads())
 }
 
+func (s *Server) handleThumbnailStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed"))
+		return
+	}
+	s.mu.RLock()
+	enabled := s.config.ThumbnailsEnabled
+	manager := s.thumbnails
+	s.mu.RUnlock()
+	s.jsonResponse(w, http.StatusOK, map[string]any{
+		"ffmpeg_available": manager != nil && manager.Available(),
+		"enabled":          enabled,
+		"platform":         runtime.GOOS,
+	})
+}
+
+func (s *Server) handleDownloadThumbnail(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimSpace(r.URL.Query().Get("id"))
+	if id == "" {
+		s.errorResponse(w, http.StatusUnprocessableEntity, i18n.T("server.idRequired"))
+		return
+	}
+	s.mu.RLock()
+	cfg := s.config
+	manager := s.thumbnails
+	s.mu.RUnlock()
+	if !cfg.ThumbnailsEnabled || manager == nil {
+		// 409 distingue «todavía desactivado en el servidor» de un 204 real
+		// (archivo no elegible o sin portada). El panel que acaba de activar el
+		// interruptor reintenta sin marcar el elemento como sin miniatura.
+		w.WriteHeader(http.StatusConflict)
+		return
+	}
+	item, ok := s.downloader.GetItem(id)
+	if !ok || strings.TrimSpace(item.FilePath) == "" {
+		s.errorResponse(w, http.StatusNotFound, i18n.T("server.fileNotFound"))
+		return
+	}
+	// Solo el historial ya resuelto tiene un archivo final; uno en curso o
+	// fallido podría apuntar a un archivo parcial o inexistente.
+	if item.Status != "completed" && item.Status != "skipped" {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	downloadFolder := cfg.DownloadFolder
+	if downloadFolder == "" {
+		downloadFolder = config.GetDefaultDownloadFolder()
+	}
+	path, outcome, err := manager.Resolve(r.Context(), *item, downloadFolder)
+	if err != nil {
+		log.Printf("[THUMBNAIL] could not resolve preview for %s: %v", id, err)
+		s.errorResponse(w, http.StatusInternalServerError, i18n.T("server.thumbnailError"))
+		return
+	}
+	if outcome != thumbnail.OutcomeReady || path == "" {
+		// 204: sin miniatura disponible (tipo no elegible, audio sin portada,
+		// archivo ausente o ffmpeg ausente). El panel conserva su icono.
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		log.Printf("[THUMBNAIL] could not open cached preview %s: %v", path, err)
+		s.errorResponse(w, http.StatusInternalServerError, i18n.T("server.thumbnailError"))
+		return
+	}
+	defer file.Close()
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Cache-Control", "private, max-age=86400")
+	http.ServeContent(w, r, filepath.Base(path), time.Time{}, file)
+}
+
 // ErrQueueFull marca el rechazo de EnqueueURL cuando la cola de descargas ya
 // está en su techo (SEC-21). Los handlers HTTP lo detectan con errors.Is para
 // responder 429 con Retry-After en vez del 400 genérico.
@@ -2703,6 +2780,15 @@ func (s *Server) handleDownloadsRoute(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if subpath == "thumbnail" {
+		if r.Method == http.MethodGet {
+			s.handleDownloadThumbnail(w, r)
+			return
+		}
+		s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed"))
+		return
+	}
+
 	if subpath == "history" {
 		if r.Method == http.MethodDelete {
 			s.handleClearHistory(w, r)
@@ -2757,6 +2843,7 @@ func (s *Server) handleDownloadsRoute(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.listener.RemoveItem(subpath)
+		s.removeThumbnail(subpath)
 		s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 		return
 	}
@@ -2870,13 +2957,24 @@ func (s *Server) handleDeleteDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.listener.RemoveItem(id)
+	s.removeThumbnail(id)
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
 func (s *Server) handleClearHistory(w http.ResponseWriter, r *http.Request) {
 	removed, _ := s.downloader.ClearHistory()
+	if s.thumbnails != nil {
+		s.thumbnails.Clear()
+	}
 	logbus.Info(logbus.CatDownloads, i18n.T("downloads.historyCleared", removed), "")
 	s.jsonResponse(w, http.StatusOK, map[string]any{"status": "ok", "removed": removed})
+}
+
+// removeThumbnail elimina la miniatura cacheada de una entrada del historial.
+func (s *Server) removeThumbnail(id string) {
+	if s.thumbnails != nil {
+		s.thumbnails.Remove(id)
+	}
 }
 
 func (s *Server) handleOpenDownload(w http.ResponseWriter, r *http.Request) {
@@ -3035,6 +3133,11 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 			cfg.UnlockCallbacks = b
 		}
 	}
+	if v, ok := raw["thumbnails_enabled"]; ok && v != nil {
+		if b, ok := v.(bool); ok {
+			cfg.ThumbnailsEnabled = b
+		}
+	}
 	if v, ok := raw["shutdown_when_done"]; ok && v != nil {
 		if b, ok := v.(bool); ok {
 			cfg.ShutdownWhenDone = b
@@ -3121,10 +3224,15 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if v, ok := raw["userbot_enabled"]; ok && v != nil {
-		if b, ok := v.(bool); ok { cfg.UserbotEnabled = b }
+		if b, ok := v.(bool); ok {
+			cfg.UserbotEnabled = b
+		}
 	}
 	if v, ok := raw["userbot_message_ttl_seconds"]; ok && v != nil {
-		n := int(config.ParseInt64(v)); if n >= 1 && n <= 3600 { cfg.UserbotMessageTTLSeconds = n }
+		n := int(config.ParseInt64(v))
+		if n >= 1 && n <= 3600 {
+			cfg.UserbotMessageTTLSeconds = n
+		}
 	}
 	if v, ok := raw["notification_bot_enabled"]; ok && v != nil {
 		if b, ok := v.(bool); ok {
@@ -3575,11 +3683,23 @@ func (s *Server) handleNotificationTest(w http.ResponseWriter, r *http.Request) 
 
 // handleUserbotTest sends the same test text as the Bot API test, using the active user session.
 func (s *Server) handleUserbotTest(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost { s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed")); return }
-	if s.clientMgr == nil { s.errorResponse(w, http.StatusServiceUnavailable, "Telegram no está conectado"); return }
-	if _, _, err := s.clientMgr.GetSelfInfo(r.Context()); err != nil { s.errorResponse(w, http.StatusServiceUnavailable, err.Error()); return }
-	if err := s.clientMgr.SendMessageToSelf(r.Context(), userbotPlainStatusText(i18n.T("notifier.testMessage")) ); err != nil { s.errorResponse(w, http.StatusBadRequest, err.Error()); return }
-	s.jsonResponse(w, http.StatusOK, map[string]string{"status":"ok"})
+	if r.Method != http.MethodPost {
+		s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed"))
+		return
+	}
+	if s.clientMgr == nil {
+		s.errorResponse(w, http.StatusServiceUnavailable, "Telegram no está conectado")
+		return
+	}
+	if _, _, err := s.clientMgr.GetSelfInfo(r.Context()); err != nil {
+		s.errorResponse(w, http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	if err := s.clientMgr.SendMessageToSelf(r.Context(), userbotPlainStatusText(i18n.T("notifier.testMessage"))); err != nil {
+		s.errorResponse(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
 // handleNotificationDetect detecta el chatID usando getUpdates del Bot API.
@@ -3863,8 +3983,12 @@ func (s *Server) handleListenerClear(w http.ResponseWriter, r *http.Request) {
 		s.errorResponse(w, http.StatusMethodNotAllowed, i18n.T("server.methodNotAllowed"))
 		return
 	}
-	removed := len(s.listener.GetItems())
+	items := s.listener.GetItems()
+	removed := len(items)
 	s.listener.ClearItems()
+	for _, item := range items {
+		s.removeThumbnail(item.ID)
+	}
 	logbus.Warn(logbus.CatListener,
 		i18n.T("listener.trayCleared", removed),
 		fmt.Sprintf("source=dashboard method=%s", r.Method))
@@ -3906,6 +4030,7 @@ func (s *Server) handleListenerDeleteItem(w http.ResponseWriter, r *http.Request
 	}
 	if id != "" {
 		s.listener.RemoveItem(id)
+		s.removeThumbnail(id)
 	}
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
@@ -3914,6 +4039,7 @@ func (s *Server) handleListenerDeleteItemPath(w http.ResponseWriter, r *http.Req
 	id := strings.TrimPrefix(r.URL.Path, "/api/listener/item/")
 	if id != "" {
 		s.listener.RemoveItem(id)
+		s.removeThumbnail(id)
 	}
 	s.jsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
@@ -4970,9 +5096,9 @@ func (s *Server) runBotListener(ctx context.Context, token string, authorizedCha
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, initReqURL, nil)
 	if err != nil {
 		if ctx.Err() == nil {
-    		safeErr := notifier.RedactError(err, token)
-      		log.Printf("[BOT LISTENER] error al crear petición de inicialización: %v", safeErr)
-      		logbus.Warn(logbus.CatListener, "Error al crear petición de inicialización del bot de Telegram", safeErr.Error())
+			safeErr := notifier.RedactError(err, token)
+			log.Printf("[BOT LISTENER] error al crear petición de inicialización: %v", safeErr)
+			logbus.Warn(logbus.CatListener, "Error al crear petición de inicialización del bot de Telegram", safeErr.Error())
 		}
 	} else {
 		resp, err := client.Do(req)
@@ -5973,6 +6099,7 @@ func (s *Server) handleBotHistoryCallback(ctx context.Context, n *notifier.Notif
 				return
 			}
 			log.Printf("[BOT HISTORY] DeleteDownload terminó sin error: id=%s", itemID)
+			s.removeThumbnail(itemID)
 			s.broadcastState()
 			text, keyboard := s.botHistoryPage(offset)
 			if err := n.EditMessageTextKeyboardSync(ctx, messageID, text, keyboard); err != nil {

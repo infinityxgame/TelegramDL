@@ -8,7 +8,9 @@ import {
   ref,
   watch
 } from 'vue'
+import ObsidianRoseShell from './components/ObsidianRoseShell.vue'
 import DownloadsView from './views/DownloadsView.vue'
+import DownloadsClassicView from './views/DownloadsClassicView.vue'
 import ListenerView from './views/ListenerView.vue'
 import ScannerView from './views/ScannerView.vue'
 import LogsView from './views/LogsView.vue'
@@ -25,6 +27,7 @@ import {
   applyTheme,
   getStoredThemeId,
   initTheme,
+  applyInterfaceVariant,
   loadPublicTheme,
   themeMap
 } from './utils/theme.js'
@@ -134,12 +137,14 @@ const settings = reactive({
   speed_limit: { value: 0, unit: 'MB' },
   min_free_space: { value: 0, unit: 'GB' },
   color_id: getStoredThemeId() ?? 5,
+  interface_variant: localStorage.getItem('tgdl_interface_variant') === 'obsidian' ? 'obsidian' : 'classic',
   loader_color_id: 5,
   download_folder: '',
   organize_by_chat: true,
   minimize_to_tray: false,
   sound_notification: true,
   unlock_callbacks: true,
+  thumbnails_enabled: false,
   bot_notifications: false,
   bot_file_naming_mode: 'auto',
   shutdown_when_done: false,
@@ -176,6 +181,17 @@ const resetColor = () => {
 const resetLoaderColor = () => {
   settings.loader_color_id = settings.color_id
 }
+
+watch(
+  () => settings.interface_variant,
+  (newVal) => {
+    const variant = newVal === 'obsidian' ? 'obsidian' : 'classic'
+    settings.interface_variant = variant
+    localStorage.setItem('tgdl_interface_variant', variant)
+    applyInterfaceVariant(variant)
+  },
+  { immediate: true }
+)
 
 watch(
   () => settings.color_id,
@@ -310,7 +326,8 @@ const syncSettings = async (nextSettings) => {
       'sound_notification',
       'bot_notifications',
       'close_when_done',
-      'unlock_callbacks'
+      'unlock_callbacks',
+      'thumbnails_enabled'
     ]) {
       delete incoming[key]
     }
@@ -328,6 +345,9 @@ const syncSettings = async (nextSettings) => {
 
 // Bandera para evitar que syncSettings sobrescriba cambios manuales del usuario
 let userChangingSidebar = false
+// El botón de miniaturas debe persistirse sin esperar el debounce para que las
+// peticiones de imagen no lleguen antes de que el servidor lo tenga activado.
+let immediateSettingsSave = false
 
 const showMessage = (txt, isError = false) => {
   // Evalúa si el parámetro indica explícitamente un error
@@ -693,7 +713,9 @@ watch(
     if (!hydrated.value || syncingSettings) return
     settingsSavePending.value = true
     clearTimeout(saveTimer)
-    saveTimer = setTimeout(saveSettings, 450)
+    const delay = immediateSettingsSave ? 0 : 450
+    immediateSettingsSave = false
+    saveTimer = setTimeout(saveSettings, delay)
   },
   { deep: true }
 )
@@ -1029,6 +1051,9 @@ const toggleSidebarSetting = (key) => {
 const updateDownloadsSettings = (partial) => {
   if (!partial || typeof partial !== 'object') return
   userChangingSidebar = true
+  if (Object.prototype.hasOwnProperty.call(partial, 'thumbnails_enabled')) {
+    immediateSettingsSave = true
+  }
   Object.assign(settings, partial)
   setTimeout(() => {
     userChangingSidebar = false
@@ -1567,7 +1592,110 @@ onUnmounted(() => {
       @dismiss-proxy-notice="dismissProxyNotice"
     />
 
-    <!-- Estructura Principal de la Aplicación -->
+    <ObsidianRoseShell
+      v-else-if="settings.interface_variant === 'obsidian'"
+      :active-view="activeView"
+      :view-title="viewTitle"
+      :version="version"
+      :logo-url="logoUrl"
+      :total-speed="totalSpeed"
+      :flood-wait-countdown="floodWaitCountdown"
+      :websocket-connected="websocketConnected"
+      :settings="settings"
+      :downloads="downloads"
+      :disk="disk"
+      :user="authStatus.user"
+      :speed-text="speedText"
+      :shutdown-countdown="shutdownCountdown"
+      :message="message"
+      :error="error"
+      @navigate="(view) => (activeView = view)"
+      @toggle-setting="toggleSidebarSetting"
+      @shutdown-toggle="onShutdownToggle"
+      @logout="logoutTelegram"
+    >
+              <div class="view-container">
+                <DownloadsView
+                  v-show="activeView === 'downloads'"
+                  :downloads="downloads"
+                  :disk="disk"
+                  :settings="settings"
+                  :loading="loading"
+                  :flood-wait-countdown="floodWaitCountdown"
+                  :session-completed="sessionStats.completed"
+                  :session-skipped="sessionStats.skipped"
+                  @start-download="startDownload"
+                  @update:settings="updateDownloadsSettings"
+                  @pause-download="(id) => setDownloadPause(id, true)"
+                  @resume-download="(id) => setDownloadPause(id, false)"
+                  @cancel-download="cancelDownload"
+                  @retry-download="retryDownload"
+                  @delete-download="deleteDownload"
+                  @open-file="openFile"
+                  @open-folder="openFolder"
+                  @pause-all="pauseAllDownloads"
+                  @resume-all="resumeAllDownloads"
+                  @cancel-all="cancelAllDownloads"
+                  @reorder-downloads="reorderDownloads"
+                />
+
+                <ListenerView
+                  v-show="activeView === 'listener'"
+                  :active="activeView === 'listener'"
+                  :notify="showMessage"
+                  :disk="disk"
+                  :initialItems="listenerItems"
+                  :settings="settings"
+                />
+
+                <KeepAlive>
+                  <ScannerView
+                    v-show="activeView === 'scanner'"
+                    :active="activeView === 'scanner'"
+                    :notify="showMessage"
+                    :disk="disk"
+                    :settings="settings"
+                  />
+                </KeepAlive>
+
+                <LogsView
+                  v-show="activeView === 'logs'"
+                  :notify="showMessage"
+                  :logsSeq="logsSeq"
+                  :active="activeView === 'logs'"
+                />
+
+                <SettingsView
+                  v-show="activeView === 'settings'"
+                  :release-notes="releaseNotes"
+                  :version="version"
+                  :settings="settings"
+                  :saving="saving"
+                  :themeMap="themeMap"
+                  :api-token="token"
+                  :notify="showMessage"
+                  @update:settings="(partial) => Object.assign(settings, partial)"
+                  @save-settings="saveSettings"
+                  @clear-history="clearDownloadHistory"
+                  @reset-color="resetColor"
+                  @reset-loader-color="resetLoaderColor"
+                  @regenerate-token="regenerateToken"
+                />
+              </div>
+
+              <ConfirmModal
+                :show="modal.show"
+                :title="modal.title"
+                :message="modal.message"
+                :confirmText="modal.confirmText"
+                :cancelText="modal.cancelText"
+                :type="modal.type"
+                @confirm="handleConfirm"
+                @cancel="handleCancel"
+              />
+    </ObsidianRoseShell>
+
+    <!-- El shell clásico se conserva para los temas anteriores. -->
     <div v-else class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
       <aside class="sidebar" :class="{ 'mobile-open': mobileMenuOpen, collapsed: sidebarCollapsed }">
         <div class="sidebar-main">
@@ -1865,7 +1993,7 @@ onUnmounted(() => {
 
         <!-- Contenedor Modular de Vistas -->
         <div class="view-container">
-          <DownloadsView
+          <DownloadsClassicView
             v-show="activeView === 'downloads'"
             :downloads="downloads"
             :disk="disk"

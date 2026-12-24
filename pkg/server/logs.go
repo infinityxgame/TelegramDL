@@ -126,6 +126,10 @@ func logConfigChanges(before, after config.Config) {
 		changes = append(changes, i18n.T("settings.changeLanguage",
 			before.Language.Label(), after.Language.Label()))
 	}
+	if before.ThumbnailsEnabled != after.ThumbnailsEnabled {
+		changes = append(changes, i18n.T("settings.changeThumbnails",
+			onOff(before.ThumbnailsEnabled), onOff(after.ThumbnailsEnabled)))
+	}
 
 	if len(changes) > 0 {
 		logbus.Info(logbus.CatSettings, i18n.T("settings.saved"), strings.Join(changes, " · "))

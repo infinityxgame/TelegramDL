@@ -648,6 +648,9 @@ func (s *Storage) LoadConfig(defaults config.Config, legacyPath string) (config.
 	if val, ok := kv["unlock_callbacks"]; ok {
 		cfg.UnlockCallbacks = val == "1" || val == "true"
 	}
+	if val, ok := kv["thumbnails_enabled"]; ok {
+		cfg.ThumbnailsEnabled = val == "1" || val == "true"
+	}
 	if val, ok := kv["close_when_done"]; ok {
 		cfg.CloseWhenDone = val == "1" || val == "true"
 	}
@@ -692,7 +695,9 @@ func (s *Storage) LoadConfig(defaults config.Config, legacyPath string) (config.
 		cfg.UserbotEnabled = val == "1" || val == "true"
 	}
 	if val, ok := kv["userbot_message_ttl_seconds"]; ok {
-		if n, err := strconv.Atoi(val); err == nil && n >= 1 && n <= 3600 { cfg.UserbotMessageTTLSeconds = n }
+		if n, err := strconv.Atoi(val); err == nil && n >= 1 && n <= 3600 {
+			cfg.UserbotMessageTTLSeconds = n
+		}
 	}
 	if val, ok := kv["notification_bot_token"]; ok {
 		cfg.NotificationBotToken = val
@@ -847,36 +852,37 @@ func (s *Storage) SaveConfig(cfg config.Config) error {
 	defer tx.Rollback()
 
 	pairs := map[string]string{
-		"max_concurrent_downloads": strconv.Itoa(cfg.MaxConcurrentDownloads),
-		"parallel_chunks":          strconv.FormatBool(cfg.ParallelChunks),
-		"chunk_workers":            strconv.Itoa(cfg.ChunkWorkers),
-		"download_folder":          cfg.DownloadFolder,
-		"listener_enabled":         strconv.FormatBool(cfg.ListenerEnabled),
-		"organize_by_chat":         strconv.FormatBool(cfg.OrganizeByChat),
-		"minimize_to_tray":         strconv.FormatBool(cfg.MinimizeToTray),
-		"sound_notification":       strconv.FormatBool(cfg.SoundNotification),
-		"unlock_callbacks":         strconv.FormatBool(cfg.UnlockCallbacks),
-		"close_when_done":          strconv.FormatBool(cfg.CloseWhenDone),
-		"speed_value":              fmt.Sprintf("%f", cfg.SpeedLimit.Value),
-		"speed_unit":               cfg.SpeedLimit.Unit,
-		"min_free_value":           fmt.Sprintf("%f", cfg.MinFreeSpace.Value),
-		"min_free_unit":            cfg.MinFreeSpace.Unit,
-		"language":                 cfg.Language.String(),
-		"notification_bot_enabled": strconv.FormatBool(cfg.NotificationBotEnabled),
-		"userbot_enabled":          strconv.FormatBool(cfg.UserbotEnabled),
+		"max_concurrent_downloads":    strconv.Itoa(cfg.MaxConcurrentDownloads),
+		"parallel_chunks":             strconv.FormatBool(cfg.ParallelChunks),
+		"chunk_workers":               strconv.Itoa(cfg.ChunkWorkers),
+		"download_folder":             cfg.DownloadFolder,
+		"listener_enabled":            strconv.FormatBool(cfg.ListenerEnabled),
+		"organize_by_chat":            strconv.FormatBool(cfg.OrganizeByChat),
+		"minimize_to_tray":            strconv.FormatBool(cfg.MinimizeToTray),
+		"sound_notification":          strconv.FormatBool(cfg.SoundNotification),
+		"unlock_callbacks":            strconv.FormatBool(cfg.UnlockCallbacks),
+		"thumbnails_enabled":          strconv.FormatBool(cfg.ThumbnailsEnabled),
+		"close_when_done":             strconv.FormatBool(cfg.CloseWhenDone),
+		"speed_value":                 fmt.Sprintf("%f", cfg.SpeedLimit.Value),
+		"speed_unit":                  cfg.SpeedLimit.Unit,
+		"min_free_value":              fmt.Sprintf("%f", cfg.MinFreeSpace.Value),
+		"min_free_unit":               cfg.MinFreeSpace.Unit,
+		"language":                    cfg.Language.String(),
+		"notification_bot_enabled":    strconv.FormatBool(cfg.NotificationBotEnabled),
+		"userbot_enabled":             strconv.FormatBool(cfg.UserbotEnabled),
 		"userbot_message_ttl_seconds": strconv.Itoa(cfg.UserbotMessageTTLSeconds),
-		"notification_bot_token":   cfg.NotificationBotToken,
-		"notification_chat_id":     strconv.FormatInt(cfg.NotificationChatID, 10),
-		"bot_notifications":        strconv.FormatBool(cfg.BotNotifications),
-		"bot_file_naming_mode":     cfg.BotFileNamingMode,
-		"proxy_enabled":            strconv.FormatBool(cfg.ProxyEnabled),
-		"proxy_type":               cfg.ProxyType,
-		"proxy_host":               cfg.ProxyHost,
-		"proxy_port":               strconv.Itoa(cfg.ProxyPort),
-		"proxy_username":           cfg.ProxyUsername,
-		"proxy_password":           cfg.ProxyPassword,
-		"proxy_secret":             cfg.ProxySecret,
-		"proxy_notice":             cfg.ProxyNotice,
+		"notification_bot_token":      cfg.NotificationBotToken,
+		"notification_chat_id":        strconv.FormatInt(cfg.NotificationChatID, 10),
+		"bot_notifications":           strconv.FormatBool(cfg.BotNotifications),
+		"bot_file_naming_mode":        cfg.BotFileNamingMode,
+		"proxy_enabled":               strconv.FormatBool(cfg.ProxyEnabled),
+		"proxy_type":                  cfg.ProxyType,
+		"proxy_host":                  cfg.ProxyHost,
+		"proxy_port":                  strconv.Itoa(cfg.ProxyPort),
+		"proxy_username":              cfg.ProxyUsername,
+		"proxy_password":              cfg.ProxyPassword,
+		"proxy_secret":                cfg.ProxySecret,
+		"proxy_notice":                cfg.ProxyNotice,
 	}
 
 	if cfg.NotificationTopicID != nil {

@@ -49,7 +49,7 @@ export default {
     logoutTip: 'Cerrar sesión de Telegram',
     serviceConnected: 'Servicio conectado',
     serviceDisconnected: 'Servicio desconectado',
-    currentLimit: 'LÍMITE ACTUAL',
+    currentLimit: 'Límite actual',
     downloadsCount: '{n} descargas',
     controlPanel: 'PANEL DE CONTROL',
     totalSpeed: 'Velocidad total: {speed}',
@@ -101,6 +101,9 @@ export default {
     rangeHint:
       'Para rangos de mensajes o historias (ej: .../100-250 o .../s/1-10), el máximo permitido es de 500 por tarea.',
     unlockCallbacksLabel: 'Desbloquear botones del mensaje (efímero)',
+    thumbnailsLabel: 'Miniaturas del historial (requiere ffmpeg)',
+    thumbnailsShow: 'Mostrar miniaturas',
+    thumbnailsHide: 'Ocultar miniaturas',
     statActive: 'ACTIVAS',
     statActiveSub: 'de {n} permitidas',
     statQueued: 'EN COLA',
@@ -139,6 +142,22 @@ export default {
       sizeDesc: 'Tamaño (mayor)',
       sizeAsc: 'Tamaño (menor)',
       status: 'Estado'
+    },
+    ffmpeg: {
+      title: 'Las miniaturas requieren ffmpeg',
+      intro:
+        'Las miniaturas de fotos, videos y audio con portada se generan con ffmpeg en el equipo que ejecuta tgdown. Instálalo y vuelve a activar el botón; si ya estaba instalado, reinicia la aplicación para que lo detecte.',
+      copyCommand: 'Copiar comando',
+      commandCopied: 'Comando copiado',
+      windows: 'Windows',
+      windowsCommand: 'winget install Gyan.FFmpeg',
+      macos: 'macOS',
+      macosCommand: 'brew install ffmpeg',
+      linux: 'Linux',
+      linuxNote:
+        'Cada distribución usa un gestor de paquetes distinto. Ejemplos:',
+      linuxCommands:
+        'sudo apt install ffmpeg\nsudo dnf install ffmpeg\nsudo pacman -S ffmpeg'
     },
     openFolder: 'Abrir carpeta',
     openFile: 'Abrir archivo',
@@ -440,6 +459,15 @@ export default {
     minimizeToTrayTitle: 'Minimizar al System Tray',
     minimizeToTraySub:
       'Esconde la ventana en la bandeja del sistema al minimizar',
+    interfaceVariantTitle: 'Variantes de interfaz',
+    interfaceVariantSub:
+      'Elige cómo se organiza el panel, independientemente del tema de color.',
+    interfaceVariantLabel: 'Diseño del panel',
+    interfaceClassic: 'Clásico',
+    interfaceClassicSub: 'Diseño tradicional de TelegramDL.',
+    interfaceObsidian: 'Obsidian',
+    interfaceObsidianSub:
+      'Espacio de trabajo con paneles, tarjetas e inspector.',
     themesTitle: 'Temas y color',
     themesSub: 'Color de acento, temas del panel y color del loader',
     accentTitle: 'Color de Acento y Tema',
@@ -757,6 +785,38 @@ export default {
     downloadItemError: 'Error descargando {id}:',
     updateNameError: 'Error actualizando nombre para {id}:',
     audioBlocked: 'Audio bloqueado por el navegador:'
+  },
+
+  obsidian: {
+    channelsSources: 'CANALES Y FUENTES',
+    sourcesWatching: 'fuentes configuradas',
+    noSources: 'Todavía no hay chats configurados',
+    manageSources: 'Administrar fuentes',
+    totalDownloadSpeed: 'Velocidad total',
+    activeConnections: 'Tareas activas y en cola',
+    diskSpace: 'Espacio en disco',
+
+    quickControls: 'Controles rápidos',
+    close: 'Cerrar',
+    workspace: 'ESPACIO DE TRABAJO',
+    liveInspector: 'INSPECTOR EN VIVO',
+    downloadQueue: 'Cola de descargas',
+    activeLimit: 'Límite activo',
+    transferRate: 'Velocidad de transferencia',
+    queueClear: 'La cola está vacía',
+    queueHint: 'Las nuevas descargas aparecerán aquí.',
+    viewAllQueue: 'Ver las {n} descargas activas',
+    hideInspector: 'Ocultar inspector',
+    showQueue: 'Mostrar cola',
+    downloading: 'Descargando',
+    paused: 'En pausa',
+    queued: 'En cola',
+    systemTray: 'Bandeja del sistema',
+    telegramMedia: 'Archivo multimedia de Telegram',
+    telegramAccount: 'Cuenta de Telegram',
+    trayEnabled: 'Bandeja activada',
+    trayDisabled: 'Bandeja desactivada',
+    filters: 'Tipos de archivo, fechas y tamaños'
   },
 
   tray: {

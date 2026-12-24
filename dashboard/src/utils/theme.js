@@ -393,7 +393,7 @@ export const themeMap = {
     glow: 'rgba(0, 122, 255, 0.25)',
     textDim: '#8e8e93',
     gradient: 'linear-gradient(135deg, #007aff 0%, #0a84ff 50%, #5ac8fa 100%)'
-  }
+  },
 }
 
 // Clase que enciende el decorado de cada tema especial. Los colores de Telegram
@@ -406,7 +406,8 @@ const specialThemeClasses = {
   20: 'theme-osx',
   21: 'theme-herbal-apothecary',
   22: 'theme-darling-red',
-  23: 'theme-udyat'
+  23: 'theme-udyat',
+  24: 'theme-obsidian-rose'
 }
 
 // Los temas de fondo claro llevan además la clase `theme-light`, que enciende
@@ -445,6 +446,28 @@ export const applyLoaderTheme = (colorId) => {
 // Clave propia para el tema del panel. No se guarda dentro de tgdl_user porque
 // la pantalla de acceso se pinta sin sesión y ahí tgdl_user se borra: el tema
 // elegido debe sobrevivir a una recarga aunque Telegram no esté conectado.
+const INTERFACE_VARIANT_STORAGE_KEY = 'tgdl_interface_variant'
+
+export const getStoredInterfaceVariant = () => {
+  try {
+    return localStorage.getItem(INTERFACE_VARIANT_STORAGE_KEY) === 'obsidian'
+      ? 'obsidian'
+      : 'classic'
+  } catch {
+    return 'classic'
+  }
+}
+
+export const applyInterfaceVariant = (variant) => {
+  const selected = variant === 'obsidian' ? 'obsidian' : 'classic'
+  document.documentElement.classList.toggle('interface-obsidian', selected === 'obsidian')
+  try {
+    localStorage.setItem(INTERFACE_VARIANT_STORAGE_KEY, selected)
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 const THEME_STORAGE_KEY = 'tgdl_theme'
 
 // Devuelve el tema guardado en este dispositivo, o null si no hay ninguno
@@ -524,6 +547,7 @@ export const loadPublicTheme = async () => {
 // la importación de App.vue; ahora es explícito para que importar el módulo
 // no pinte el DOM y sea comprobable.
 export const initTheme = () => {
+  applyInterfaceVariant(getStoredInterfaceVariant())
   const storedUser = JSON.parse(localStorage.getItem('tgdl_user') || 'null')
   const storedLoaderColor = localStorage.getItem('tgdl_loader_color')
   const storedTheme = getStoredThemeId()

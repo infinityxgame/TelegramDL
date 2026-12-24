@@ -722,7 +722,6 @@ const getKindIcon = (kind) => {
         </button>
       </div>
 
-      <!-- Fila 2: Filtros por Tipo + Fechas + Tamaños Mínimo/Máximo -->
       <div class="scanner-row-2">
         <div class="media-filters-group">
           <label class="filter-tag f-photos" :class="{ active: fPhotos }">

@@ -936,6 +936,7 @@ onUnmounted(() => {
         <div v-if="!chats.length" class="empty-small">
           {{ t('listener.emptyChats') }}
         </div>
+        <div class="listener-chat-grid">
         <div v-for="chat in chats" :key="chatKey(chat)" class="chat-chip">
           <div class="chat-chip-main">
             <MessageCircle :size="14" class="chat-icon" />
@@ -1120,6 +1121,7 @@ onUnmounted(() => {
               /><span>{{ t('listener.filterStickers') }}</span></label
             >
           </div>
+        </div>
         </div>
         <small class="save-hint">{{ t('listener.saveHint') }}</small>
       </section>

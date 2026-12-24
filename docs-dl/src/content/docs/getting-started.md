@@ -14,6 +14,7 @@ TelegramDL está optimizado para funcionar en múltiples plataformas:
 - **Sistemas Operativos**: Windows 10/11, macOS 11+, Linux (Ubuntu, Debian, Fedora, Arch).
 - **Go**: Versión 1.22 o superior (para compilar desde código fuente).
 - **Node.js**: Versión 18 o superior y `npm` (para compilar el panel web).
+- **FFmpeg (opcional)**: Necesario solo para las miniaturas del historial. Debe estar instalado en el equipo que ejecuta TelegramDL (`winget install Gyan.FFmpeg` en Windows, `brew install ffmpeg` en macOS o el gestor de paquetes habitual en Linux); si falta, el panel muestra una ayuda con los comandos.
 - **Wails v2 CLI**: Necesario para el empaquetado de escritorio.
 - **WebView**: Requisitos según el sistema operativo:
     - **macOS**: Ya incluye su propio WebView nativo.

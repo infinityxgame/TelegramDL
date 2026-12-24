@@ -1,0 +1,2449 @@
+/* Obsidian interface — independent layout system.
+   Its palette is inherited from the selected TelegramDL color theme. */
+.obsidian-workspace {
+  --or-canvas: var(--user-bg-base, var(--or-canvas));
+  --or-surface: var(--user-surface, #102033);
+  --or-surface-raised: var(--user-surface-light, var(--or-surface-raised));
+  --or-surface-deep: color-mix(in srgb, var(--user-bg-base, var(--or-canvas)) 72%, #000);
+  --or-crimson: var(--user-primary, var(--or-crimson));
+  --or-electric: var(--user-accent, var(--or-electric));
+  --or-line: var(--user-border, var(--or-line));
+  --or-line-soft: color-mix(in srgb, var(--user-border, var(--or-line)) 72%, transparent);
+  --or-text: #F1F6FA;
+  --or-muted: var(--user-text-dim, #91AABD);
+  --or-faint: #666166;
+  --or-radius-sm: 7px;
+  --or-radius-md: 11px;
+  --or-radius-lg: 16px;
+  --or-shadow-panel: 0 16px 42px rgba(0,0,0,.34);
+  --or-shadow-float: 0 22px 58px rgba(0,0,0,.55);
+  --or-font-ui: 'DM Sans', 'Segoe UI', sans-serif;
+  --or-font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 760px;
+  min-height: 520px;
+  overflow: hidden;
+  color: var(--or-text);
+  background:
+    radial-gradient(ellipse at 76% -22%, color-mix(in srgb, var(--or-crimson) 12%, transparent), transparent 42%),
+    var(--or-canvas);
+  font-family: var(--or-font-ui);
+  isolation: isolate;
+}
+.obsidian-workspace * { box-sizing: border-box; }
+.obsidian-workspace button { font: inherit; }
+.obsidian-commandbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 76px;
+  padding: 0 25px;
+  background: rgba(10,10,10,.96);
+  border-bottom: 1px solid var(--or-line);
+}
+.obsidian-brand { display:flex; align-items:center; gap:11px; flex:0 0 190px; }
+.obsidian-brand-mark {
+  display:grid; place-items:center; width:37px; height:37px; border-radius:10px;
+  color:#fff; font:700 12px var(--or-font-display); letter-spacing:-.04em;
+  background:linear-gradient(145deg,var(--or-crimson),#650d25);
+  box-shadow:0 5px 18px color-mix(in srgb, var(--or-crimson) 20%, transparent);
+}
+.obsidian-brand-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.obsidian-brand-copy strong { font:700 14px var(--or-font-display); letter-spacing:-.03em; color:#fff; }
+.obsidian-brand-copy span { color:var(--or-electric); font-size:9px; font-weight:700; letter-spacing:.19em; }
+.obsidian-navigation { display:flex; align-self:stretch; align-items:center; gap:5px; min-width:0; }
+.obsidian-navigation button {
+  position:relative; display:flex; align-items:center; gap:8px; height:100%; padding:0 13px;
+  border:0; border-radius:0; background:transparent; color:var(--or-muted);
+  font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;
+  transition:color .16s ease, background .16s ease;
+}
+.obsidian-navigation button:hover { color:#fff; background:rgba(255,255,255,.035); }
+.obsidian-navigation button.active { color:#fff; }
+.obsidian-navigation button.active::after {
+  content:''; position:absolute; left:12px; right:12px; bottom:0; height:2px;
+  background:linear-gradient(90deg,var(--or-crimson),var(--or-electric));
+  box-shadow:0 0 12px rgba(255,0,102,.38);
+}
+.obsidian-command-meta { display:flex; align-items:center; gap:17px; margin-left:auto; white-space:nowrap; }
+.obsidian-connection,.obsidian-speed { display:flex; align-items:center; gap:7px; color:#B9B2B7; font-size:11px; }
+.obsidian-connection i,.obsidian-statusbar i { width:7px; height:7px; border-radius:50%; background:var(--or-electric); box-shadow:0 0 10px color-mix(in srgb, var(--or-crimson) 45%, transparent); }
+.obsidian-connection.offline i,.obsidian-statusbar i.offline { background:#777; box-shadow:none; }
+.obsidian-speed { color:#fff; font-variant-numeric:tabular-nums; }
+.obsidian-icon-button {
+  display:flex; align-items:center; gap:5px; padding:9px 10px; border:1px solid var(--or-line);
+  border-radius:8px; color:#E8E2E5; background:var(--or-surface); cursor:pointer;
+}
+.obsidian-icon-button:hover { border-color:var(--or-crimson); }
+.obsidian-quick-popover {
+  position:absolute; top:64px; right:22px; width:285px; padding:12px;
+  border:1px solid #414141; border-radius:12px; background:#181818; box-shadow:var(--or-shadow-float);
+}
+.obsidian-popover-heading { display:flex; align-items:center; justify-content:space-between; padding:3px 4px 10px; color:#fff; font-size:12px; }
+.obsidian-popover-heading button { display:grid; place-items:center; width:25px; height:25px; border:0; border-radius:6px; color:#aaa; background:transparent; cursor:pointer; }
+.obsidian-quick-popover > button {
+  display:flex; align-items:center; gap:10px; width:100%; padding:10px 7px;
+  border:0; border-radius:7px; color:#aaa; background:transparent; text-align:left; cursor:pointer;
+}
+.obsidian-quick-popover > button:hover { background:#242424; color:#fff; }
+.obsidian-quick-popover > button.enabled { color:#fff; }
+.obsidian-quick-popover > button.enabled svg { color:var(--or-electric); }
+.obsidian-quick-popover > button span { flex:1; font-size:12px; }
+.obsidian-quick-popover > button b { color:var(--or-muted); font-size:10px; font-weight:600; }
+.obsidian-shutdown-row { display:flex; align-items:center; justify-content:space-between; margin-top:7px; padding:11px 7px 3px; border-top:1px solid var(--or-line); color:#ddd; font-size:12px; }
+.obsidian-shutdown-row > span { display:flex; align-items:center; gap:9px; }
+.obsidian-switch input { position:absolute; opacity:0; pointer-events:none; }
+.obsidian-switch i { display:block; width:32px; height:18px; border-radius:20px; background:#444; cursor:pointer; position:relative; }
+.obsidian-switch i::after { content:''; position:absolute; width:12px; height:12px; top:3px; left:3px; border-radius:50%; background:#aaa; transition:transform .16s ease,background .16s ease; }
+.obsidian-switch input:checked + i { background:var(--or-crimson); }
+.obsidian-switch input:checked + i::after { transform:translateX(14px); background:#fff; }
+.obsidian-quick-popover > small { display:block; padding:8px 7px 0; color:var(--or-electric); font-size:10px; }
+.obsidian-flood-banner { display:flex; align-items:center; gap:8px; padding:8px 26px; color:#ffb9c8; background:color-mix(in srgb, var(--or-crimson) 12%, transparent); border-bottom:1px solid color-mix(in srgb, var(--or-crimson) 28%, transparent); font-size:11px; font-weight:700; letter-spacing:.06em; }
+.obsidian-workbench { display:grid; grid-template-columns:minmax(0,1fr) 326px; flex:1; min-height:0; transition:grid-template-columns .22s ease; }
+.obsidian-workbench.inspector-closed { grid-template-columns:minmax(0,1fr) 0; }
+.obsidian-stage { display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; padding:25px 28px 18px; }
+.obsidian-stage-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 18px; }
+.obsidian-overline { display:block; color:var(--or-electric); font-size:9px; font-weight:700; letter-spacing:.17em; }
+.obsidian-stage-heading h1 { margin:5px 0 0; color:#fff; font:600 24px var(--or-font-display); letter-spacing:-.045em; }
+.obsidian-inspector-toggle { display:flex; align-items:center; gap:8px; padding:8px 11px; border:1px solid var(--or-line); border-radius:8px; color:#BFB8BC; background:var(--or-surface); font-size:11px; cursor:pointer; }
+.obsidian-inspector-toggle:hover { border-color:var(--or-crimson); color:#fff; }
+.obsidian-view-host { flex:1; min-height:0; overflow:auto; padding:0 3px 14px 0; scrollbar-color:#454545 transparent; scrollbar-width:thin; }
+.obsidian-view-host > .view-container { min-height:100%; }
+.obsidian-view-host .panel,.obsidian-view-host .stat-card { border-radius:var(--or-radius-md); }
+.obsidian-view-host .panel { background:var(--or-surface); border-color:var(--or-line); }
+.obsidian-view-host .listener-grid { grid-template-columns:minmax(0,1fr); }
+.obsidian-view-host .listener-hero { padding:19px 22px; border-radius:var(--or-radius-lg); background:linear-gradient(115deg,var(--or-surface),var(--or-canvas)); border:1px solid var(--or-line); }
+.obsidian-view-host .listener-config,.obsidian-view-host .listener-feed { padding:18px; }
+.obsidian-view-host .stats-grid { gap:10px; margin:0 0 14px; }
+.obsidian-view-host .stat-card { padding:13px 15px; background:var(--or-surface); border-color:var(--or-line); }
+.obsidian-view-host .downloads-view { display:grid; gap:14px; }
+.obsidian-view-host .downloads-view > .panel { margin:0; }
+.obsidian-view-host .download-card,.obsidian-view-host .download-item { border-color:var(--or-line); background:var(--or-surface); }
+.obsidian-view-host button { transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease; }
+.obsidian-inspector { display:flex; flex-direction:column; min-width:0; overflow:auto; padding:23px 18px 16px; background:var(--or-canvas); border-left:1px solid var(--or-line); }
+.obsidian-inspector-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:17px; border-bottom:1px solid var(--or-line-soft); }
+.obsidian-inspector-head h2 { margin:5px 0 0; color:#fff; font:600 16px var(--or-font-display); letter-spacing:-.025em; }
+.obsidian-queue-count { display:grid; place-items:center; min-width:27px; height:27px; padding:0 7px; border-radius:8px; color:#fff; background:color-mix(in srgb, var(--or-crimson) 22%, transparent); border:1px solid color-mix(in srgb, var(--or-crimson) 38%, transparent); font-size:11px; font-weight:700; }
+.obsidian-inspector-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px 0; border-bottom:1px solid var(--or-line-soft); }
+.obsidian-inspector-stats > div { display:flex; flex-direction:column; gap:5px; min-width:0; padding:10px; border:1px solid var(--or-line); border-radius:8px; background:var(--or-surface); }
+.obsidian-inspector-stats span { color:var(--or-muted); font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+.obsidian-inspector-stats strong { overflow:hidden; color:#fff; font:600 13px var(--or-font-display); text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-queue-empty { display:flex; flex-direction:column; align-items:center; gap:7px; margin:auto 0; padding:28px 8px; text-align:center; }
+.obsidian-empty-glyph { display:grid; place-items:center; width:48px; height:48px; margin-bottom:5px; border:1px solid var(--or-line); border-radius:14px; color:var(--or-electric); background:color-mix(in srgb, var(--or-crimson) 7%, transparent); }
+.obsidian-queue-empty strong { color:#eee; font-size:12px; }
+.obsidian-queue-empty > span { color:var(--or-muted); font-size:10px; }
+.obsidian-queue-item { display:flex; flex-direction:column; gap:10px; width:100%; margin-top:11px; padding:12px; border:1px solid var(--or-line); border-radius:9px; color:#ddd; background:var(--or-surface); text-align:left; cursor:pointer; }
+.obsidian-queue-item:hover { border-color:var(--or-crimson); background:var(--or-surface); }
+.obsidian-queue-item-top,.obsidian-queue-item-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+.obsidian-queue-item-top strong { overflow:hidden; color:#eee; font-size:11px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-queue-item-top small { color:var(--or-electric); font-size:10px; font-variant-numeric:tabular-nums; }
+.obsidian-progress-track { display:block; width:100%; height:4px; overflow:hidden; border-radius:5px; background:var(--or-line); }
+.obsidian-progress-track i { display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,var(--or-crimson),var(--or-electric)); }
+.obsidian-queue-item-bottom { color:var(--or-muted); font-size:9px; }
+.obsidian-more-queue { margin-top:12px; padding:9px; border:1px solid var(--or-line); border-radius:7px; color:var(--or-electric); background:transparent; font-size:10px; cursor:pointer; }
+.obsidian-inspector-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:15px; border-top:1px solid var(--or-line-soft); }
+.obsidian-user { display:flex; align-items:center; gap:9px; min-width:0; }
+.obsidian-user-avatar { display:grid; place-items:center; width:31px; height:31px; flex:none; border-radius:9px; color:var(--or-electric); background:var(--or-surface-raised); }
+.obsidian-user > span:last-child { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.obsidian-user strong { overflow:hidden; color:#eee; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-user small { color:var(--or-muted); font-size:9px; }
+.obsidian-logout { display:grid; place-items:center; width:31px; height:31px; border:1px solid var(--or-line); border-radius:8px; color:#aaa; background:#191919; cursor:pointer; }
+.obsidian-logout:hover { color:#fff; border-color:var(--or-crimson); }
+.obsidian-statusbar { display:flex; align-items:center; gap:18px; min-height:34px; padding:0 18px; border-top:1px solid var(--or-line); background:var(--or-canvas); color:var(--or-muted); font-size:9px; }
+.obsidian-statusbar > span { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.obsidian-status-spacer { flex:1; }
+.obsidian-statusbar .status-total-speed { color:var(--or-text); font-variant-numeric:tabular-nums; }
+.obsidian-statusbar .status-account { min-width:0; max-width:220px; overflow:hidden; color:var(--or-text); text-overflow:ellipsis; }
+.obsidian-statusbar .status-version { padding-left:14px; border-left:1px solid var(--or-line); color:var(--or-muted); font-variant-numeric:tabular-nums; }
+.obsidian-statusbar button { padding:4px 8px; border:1px solid transparent; border-radius:5px; color:var(--or-muted); background:transparent; font-size:9px; cursor:pointer; }
+.obsidian-statusbar button.active { color:var(--or-electric); border-color:#4A2533; }
+.obsidian-toast { flex:none; margin:0 0 12px; padding:10px 13px; border:1px solid var(--or-line); border-radius:8px; font-size:11px; }
+.obsidian-toast.success { color:#F3C6D4; background:color-mix(in srgb, var(--or-crimson) 10%, transparent); border-color:color-mix(in srgb, var(--or-crimson) 30%, transparent); }
+.obsidian-toast.error { color:#FF9CB7; background:color-mix(in srgb, var(--or-crimson) 13%, transparent); border-color:color-mix(in srgb, var(--or-crimson) 40%, transparent); }
+@media (max-width: 1120px) {
+  .obsidian-commandbar { gap:12px; padding:0 15px; }
+  .obsidian-brand { flex-basis:155px; }
+  .obsidian-navigation button { padding:0 8px; }
+  .obsidian-navigation button span { font-size:11px; }
+  .obsidian-workbench { grid-template-columns:minmax(0,1fr) 285px; }
+  .obsidian-workbench.inspector-closed { grid-template-columns:minmax(0,1fr) 0; }
+}
+@media (max-width: 900px) {
+  .obsidian-workspace { min-width:320px; }
+  .obsidian-commandbar { min-height:auto; flex-wrap:wrap; gap:8px; padding:10px 13px 0; }
+  .obsidian-brand { flex:1 1 130px; }
+  .obsidian-command-meta { margin-left:0; }
+  .obsidian-navigation { order:3; width:100%; min-height:43px; overflow-x:auto; }
+  .obsidian-navigation button { flex:1 0 auto; }
+  .obsidian-workbench,.obsidian-workbench.inspector-closed { display:flex; position:relative; }
+  .obsidian-stage { padding:17px 14px 12px; }
+  .obsidian-inspector { position:absolute; z-index:15; top:0; right:0; bottom:0; width:min(340px,88vw); box-shadow:var(--or-shadow-float); }
+  .obsidian-workbench.inspector-closed .obsidian-inspector { display:none; }
+  .obsidian-statusbar { gap:12px; padding:0 10px; overflow-x:auto; overflow-y:hidden; }
+  .obsidian-statusbar > span { flex:none; font-size:8px; }
+  .obsidian-statusbar .status-account { max-width:120px; }
+  .obsidian-statusbar .status-version { padding-left:10px; }
+}
+@media (max-width: 560px) {
+  .obsidian-connection span,.obsidian-speed { display:none; }
+  .obsidian-stage-heading h1 { font-size:20px; }
+  .obsidian-inspector-toggle span { display:none; }
+  .obsidian-statusbar > span:nth-child(2),.obsidian-statusbar > span:nth-child(3) { display:none; }
+}
+
+
+/* Component treatments: compact operational surfaces instead of the former stacked cards. */
+.obsidian-view-host .hero-card {
+  display:grid;
+  grid-template-columns:minmax(210px,.72fr) minmax(300px,1.28fr);
+  align-items:center;
+  gap:12px 24px;
+  padding:17px 20px;
+  border:1px solid #3A2B31;
+  border-radius:12px;
+  background:linear-gradient(110deg,#1B1719,#121212 68%);
+  box-shadow:none;
+}
+.obsidian-view-host .hero-card::after { display:none; }
+.obsidian-view-host .hero-copy h2 { margin:4px 0 5px; font:600 18px var(--or-font-display); }
+.obsidian-view-host .hero-copy p { max-width:440px; margin:0; color:#9D969A; font-size:11px; line-height:1.5; }
+.obsidian-view-host .hero-kicker { color:var(--or-electric); font-size:9px; letter-spacing:.14em; }
+.obsidian-view-host .download-form { gap:8px; margin:0; }
+.obsidian-view-host .download-form input { min-height:40px; border-radius:7px; background:var(--or-canvas); border-color:var(--or-line); }
+.obsidian-view-host .download-unlock-toggle { flex-basis:40px; min-height:40px; border-radius:7px; color:#fff; }
+.obsidian-view-host .download-form .app-button,
+.obsidian-view-host .download-form button:last-child { min-height:40px; border-radius:7px; }
+.obsidian-view-host .form-hint { grid-column:2; margin:-4px 0 0; font-size:9px; }
+.obsidian-view-host .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin:13px 0; padding:10px 0; border:1px solid var(--or-line); border-radius:10px; background:var(--or-canvas); }
+.obsidian-view-host .stat-card { gap:10px; min-width:0; padding:4px 13px; border:0; border-right:1px solid var(--or-line); border-radius:0; background:transparent; box-shadow:none; animation:none; }
+.obsidian-view-host .stat-card:last-child { border-right:0; }
+.obsidian-view-host .stat-card:hover { transform:none; box-shadow:none; border-color:var(--or-line); }
+.obsidian-view-host .stat-icon { width:29px; height:29px; border-radius:8px; background:var(--or-surface-raised); color:var(--or-electric); }
+.obsidian-view-host .stat-card strong { color:#fff; font:600 17px var(--or-font-display); }
+.obsidian-view-host .stat-card small { font-size:9px; }
+.obsidian-view-host .stat-label { color:#A59CA1; font-size:9px; letter-spacing:.07em; text-transform:uppercase; }
+.obsidian-view-host .content-grid-single { display:block; }
+.obsidian-view-host .activity-panel,.obsidian-view-host .recent-panel { padding:15px; }
+.obsidian-view-host .panel-heading { margin-bottom:12px; }
+.obsidian-view-host .panel-heading h2 { font:600 15px var(--or-font-display); }
+.obsidian-view-host .download-row {
+  display:grid; grid-template-columns:22px 34px minmax(0,1fr) minmax(140px,.42fr);
+  gap:10px; align-items:center; margin:6px 0; padding:11px 12px;
+  border:1px solid var(--or-line); border-radius:8px; background:#131313;
+}
+.obsidian-view-host .download-row:hover { border-color:var(--or-crimson); background:var(--or-surface); }
+.obsidian-view-host .download-row .file-symbol { width:31px; height:31px; border-radius:8px; background:#25151B; color:var(--or-electric); }
+.obsidian-view-host .download-row .file-info { gap:4px; }
+.obsidian-view-host .download-row .file-info strong { color:#F5F1F3; font-size:11px; }
+.obsidian-view-host .download-row .file-info span { color:#8F878C; font-size:9px; }
+.obsidian-view-host .download-row .progress-track { height:4px; margin-top:5px; background:var(--or-line); }
+.obsidian-view-host .download-row .progress-fill { background:linear-gradient(90deg,var(--or-crimson),var(--or-electric)); box-shadow:0 0 9px color-mix(in srgb, var(--or-crimson) 18%, transparent); }
+.obsidian-view-host .download-row .row-side { align-items:flex-end; gap:7px; }
+.obsidian-view-host .download-row .row-progress b { color:var(--or-electric); font:600 12px var(--or-font-display); }
+.obsidian-view-host .download-row .row-actions { gap:4px; }
+.obsidian-view-host .download-row .row-actions button { min-height:25px; padding:3px 7px; border:1px solid var(--or-line); border-radius:6px; color:#BDB5BA; background:var(--or-surface); font-size:9px; }
+.obsidian-view-host .recent-row { min-height:37px; border-bottom:1px solid #292929; color:#D8D2D6; }
+.obsidian-view-host .recent-row strong { font-size:10px; }
+.obsidian-view-host .listener-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.obsidian-view-host .listener-hero h2 { font:600 19px var(--or-font-display); }
+.obsidian-view-host .listener-hero p { max-width:560px; color:#9C9499; font-size:11px; }
+.obsidian-view-host .listener-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.obsidian-view-host .listener-config,.obsidian-view-host .listener-feed { padding:15px; }
+.obsidian-view-host .listener-add input { min-height:37px; border-radius:7px; background:#0B0B0B; border-color:var(--or-line); }
+.obsidian-view-host .chat-chip { margin:8px 0; padding:12px; border:1px solid var(--or-line); border-radius:9px; background:#141414; }
+.obsidian-view-host .chat-filters { display:flex; flex-wrap:wrap; gap:6px; margin-top:11px; padding-top:10px; border-top:1px solid var(--or-line); }
+.obsidian-view-host .filter-tag { padding:5px 9px; border:1px solid #393939; border-radius:20px; color:#928A8F; background:#191919; font-size:9px; }
+.obsidian-view-host .filter-tag.active { border-color:rgba(255,0,102,.42); color:var(--or-electric); background:rgba(255,0,102,.09); }
+.obsidian-view-host .chat-chip-controls { gap:12px; }
+.obsidian-view-host .listener-item { margin:6px 0; padding:10px; border:1px solid #2F2F2F; border-radius:8px; background:var(--or-surface); }
+.obsidian-view-host .listener-item .file-info strong { color:#F5F1F3; font-size:11px; }
+.obsidian-view-host .listener-item .file-info span { color:#91898E; font-size:9px; }
+.obsidian-view-host .logs-hero { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 17px; border:1px solid #343034; border-radius:10px; background:#151315; }
+.obsidian-view-host .logs-hero h2 { margin:4px 0; font:600 16px var(--or-font-display); }
+.obsidian-view-host .logs-hero p { margin:0; color:#938B90; font-size:10px; }
+.obsidian-view-host .logs-counters { gap:8px; }
+.obsidian-view-host .logs-counters .counter { min-width:65px; padding:8px; border:1px solid var(--or-line); border-radius:7px; background:var(--or-surface); }
+.obsidian-view-host .logs-counters .counter strong { color:#fff; font:600 15px var(--or-font-display); }
+.obsidian-view-host .logs-panel { position:relative; margin-top:12px; overflow:hidden; }
+.obsidian-view-host .logs-toolbar { gap:10px; padding:11px; border-bottom:1px solid var(--or-line); background:var(--or-surface); }
+.obsidian-view-host .level-chip { border-radius:6px; border-color:var(--or-line); background:var(--or-surface); color:#9E969B; font-size:9px; }
+.obsidian-view-host .level-chip.active { border-color:#693044; background:#29151D; color:var(--or-electric); }
+.obsidian-view-host .logs-list { background:#0E0E0E; }
+.obsidian-view-host .log-row { border-bottom:1px solid #222; font-size:10px; }
+.obsidian-view-host .log-time,.obsidian-view-host .log-category { color:#777; }
+.obsidian-view-host .log-message { color:#D8D2D6; }
+.obsidian-view-host .log-detail { color:#91888D; }
+.obsidian-view-host .settings-panel-full { padding:16px; }
+.obsidian-view-host .settings-accordion { gap:8px; }
+.obsidian-view-host .settings-accordion > * { border-radius:9px; border-color:var(--or-line); background:var(--or-surface); }
+.obsidian-view-host .settings-accordion button { border-radius:7px; }
+.obsidian-view-host .settings-group { border-color:var(--or-line); background:var(--or-surface); }
+.obsidian-view-host .setting-label,.obsidian-view-host .setting-line strong { color:#EDE7EA; }
+.obsidian-view-host .setting-line small,.obsidian-view-host .helper-text { color:#948B90; }
+.obsidian-view-host input,.obsidian-view-host select,.obsidian-view-host textarea { accent-color:var(--or-electric); }
+.obsidian-view-host input[type="checkbox"] { accent-color:var(--or-electric); }
+@media (max-width: 900px) {
+  .obsidian-view-host .hero-card { grid-template-columns:1fr; }
+  .obsidian-view-host .form-hint { grid-column:1; }
+  .obsidian-view-host .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .obsidian-view-host .stat-card:nth-child(2) { border-right:0; }
+  .obsidian-view-host .stat-card:nth-child(n+3) { padding-top:10px; }
+  .obsidian-view-host .download-row { grid-template-columns:30px minmax(0,1fr); }
+  .obsidian-view-host .download-row .row-side { grid-column:2; align-items:flex-start; }
+}
+@media (max-width: 560px) {
+  .obsidian-view-host .logs-hero { align-items:flex-start; flex-direction:column; }
+  .obsidian-view-host .logs-toolbar { flex-wrap:wrap; }
+  .obsidian-view-host .chat-chip-main { align-items:flex-start; flex-wrap:wrap; }
+  .obsidian-view-host .chat-chip-controls { width:100%; }
+}
+
+
+/* Historical scanner: keep the target/action row visible and tuck the advanced filters into a contextual disclosure. */
+.obsidian-view-host .scanner-search-panel { display:flex; flex-direction:column; gap:12px; padding:16px; }
+.obsidian-view-host .scanner-search-panel > .panel-heading { margin:0; }
+.obsidian-view-host .scanner-search-panel .subtitle { margin:4px 0; color:#938B90; font-size:10px; }
+.obsidian-view-host .scanner-search-panel .flood-warning-text { margin:5px 0 0; color:#C18B9C; font-size:9px; }
+.obsidian-view-host .scanner-row-1 { display:flex; align-items:center; gap:8px; }
+.obsidian-view-host .scanner-row-1 .field-target { flex:1; min-width:150px; }
+.obsidian-view-host .scanner-row-1 .scanner-input { min-height:38px; border-radius:7px; background:#0A0A0A; border-color:var(--or-line); }
+.obsidian-view-host .scanner-row-1 button { min-height:36px; border-radius:7px; }
+.obsidian-scanner-filters { position:relative; border:1px solid #343034; border-radius:9px; background:#121212; }
+.obsidian-scanner-filters > summary { display:flex; align-items:center; gap:9px; min-height:40px; padding:0 12px; color:#F0E9ED; font-size:11px; font-weight:600; cursor:pointer; list-style:none; }
+.obsidian-scanner-filters > summary::-webkit-details-marker { display:none; }
+.obsidian-scanner-filters > summary::after { content:'⌄'; margin-left:auto; color:var(--or-electric); font-size:15px; }
+.obsidian-scanner-filters[open] > summary { border-bottom:1px solid #302B2E; color:var(--or-electric); }
+.obsidian-scanner-filters[open] > summary::after { content:'⌃'; }
+.obsidian-scanner-filters > summary small { overflow:hidden; color:#817980; font-size:9px; font-weight:400; text-overflow:ellipsis; white-space:nowrap; }
+.obsidian-scanner-filter-content { padding:13px; }
+.obsidian-view-host .scanner-row-2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,.8fr) minmax(220px,.8fr); gap:14px; align-items:end; }
+.obsidian-view-host .media-filters-group { display:flex; flex-wrap:wrap; gap:6px; }
+.obsidian-view-host .date-filters-group,.obsidian-view-host .size-filters-group { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.obsidian-view-host .scanner-row-2 .compact-label { color:#9C9399; font-size:9px; }
+.obsidian-view-host .scanner-row-2 .compact-input,.obsidian-view-host .scanner-row-2 .compact-number { min-width:0; width:100%; min-height:34px; border-radius:6px; background:var(--or-canvas); border-color:var(--or-line); color:#eee; }
+.obsidian-view-host .scanner-row-2 .filter-tag { padding:6px 9px; }
+.obsidian-view-host .scanner-results-panel { margin-top:12px; }
+.obsidian-view-host .scanner-table { border-color:var(--or-line); }
+.obsidian-view-host .scanner-table th { background:var(--or-surface); color:#A79EA3; }
+.obsidian-view-host .scanner-table td { border-color:#292929; color:#DAD3D7; }
+.obsidian-view-host .scanner-table tr:hover td { background:#1B1518; }
+.obsidian-view-host .scanner-results-panel .results-toolbar { gap:6px; }
+.obsidian-view-host .scanner-results-panel .btn-compact { min-height:29px; border-radius:6px; font-size:9px; }
+@media (max-width: 900px) {
+  .obsidian-view-host .scanner-row-1 { flex-wrap:wrap; }
+  .obsidian-view-host .scanner-row-1 .field-target { flex-basis:100%; }
+  .obsidian-view-host .scanner-row-2 { grid-template-columns:1fr; }
+}
+
+/* Reference-led dark media workstation */
+.obsidian-workspace{--or-canvas:var(--or-canvas);--or-surface:#102033;--or-surface-raised:var(--or-surface-raised);--or-surface-deep:#0B1928;--or-primary:var(--or-crimson);--or-accent:var(--or-electric);--or-line:var(--or-line);--or-line-soft:#20374B;--or-text:#EAF5FC;--or-muted:#91AABD;background:radial-gradient(ellipse at 50% -30%,rgba(43,139,188,.2),transparent 48%),#081421;color:var(--or-text)}
+.or-topbar{position:relative;z-index:30;display:flex;align-items:center;gap:24px;min-height:66px;padding:0 22px;border-bottom:1px solid var(--or-line);background:rgba(8,19,31,.96)}
+.or-brand{display:flex;align-items:center;gap:10px;min-width:210px}.or-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#061522;font:800 12px var(--or-font-display);background:linear-gradient(145deg,#57D9FF,#4DE2C3);box-shadow:0 0 20px rgba(57,200,242,.2)}.or-brand-copy{display:flex;flex-direction:column;gap:2px}.or-brand-copy strong{color:#F4FBFF;font:700 13px var(--or-font-display)}.or-brand-copy small{color:#63DDF0;font-size:8px;font-weight:800;letter-spacing:.2em}
+.or-topbar-context{display:flex;align-items:center;gap:10px;min-width:0;color:#EAF5FC}.or-topbar-context strong{overflow:hidden;font:600 14px var(--or-font-display);text-overflow:ellipsis;white-space:nowrap}.or-topbar-context>i{width:7px;height:7px;border-radius:50%;background:#52D9CE}.or-topbar-actions{display:flex;align-items:center;gap:13px;margin-left:auto}.or-connection,.or-top-speed{display:flex;align-items:center;gap:7px;color:#A9C1D2;font-size:10px;white-space:nowrap}.or-connection i,.or-stage-state i{width:7px;height:7px;border-radius:50%;background:var(--or-electric);box-shadow:0 0 9px rgba(80,217,200,.55)}.or-connection.offline i,.or-stage-state i.offline{background:#788A98;box-shadow:none}.or-top-speed{color:#F0FAFF;font-weight:700}.or-top-speed svg{color:#55DCCB}.or-top-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #2A465D;border-radius:9px;color:#BBD0DE;background:var(--or-surface);cursor:pointer}
+.or-app-body{display:grid;grid-template-columns:58px 224px minmax(0,1fr) 276px;flex:1;min-height:0}.or-rail{display:flex;flex-direction:column;align-items:center;gap:9px;padding:15px 0;border-right:1px solid #21384C;background:var(--or-canvas)}.or-rail button{position:relative;display:grid;place-items:center;width:38px;height:39px;border:0;border-radius:10px;color:#7893A8;background:transparent;cursor:pointer}.or-rail button:hover{color:#E7F8FF;background:#162D42}.or-rail button.active{color:#66DFFF;background:rgba(56,190,235,.16)}.or-rail-indicator{position:absolute;left:-10px;top:9px;bottom:9px;width:2px;border-radius:2px;background:transparent}.or-rail button.active .or-rail-indicator{background:#56DDF0}.or-rail-spacer{flex:1}
+.or-sources{display:flex;flex-direction:column;min-width:0;padding:20px 13px 12px;border-right:1px solid var(--or-line);background:linear-gradient(180deg,var(--user-bg-top),#0C1A29);overflow:auto}.or-pane-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.or-kicker{display:block;color:#65D8E9;font-size:8px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.or-pane-heading h2{margin:5px 0 0;color:#F1F8FC;font:600 15px var(--or-font-display)}.or-source-total{display:grid;place-items:center;min-width:23px;height:23px;border-radius:7px;color:#A9EAF6;background:#17364C;font-size:10px}.or-source-status{display:flex;align-items:center;gap:7px;margin-bottom:12px;padding:8px;border:1px solid #28485D;border-radius:8px;color:#9FC4D4;background:#1B4056;font-size:9px}.or-source-status i{width:6px;height:6px;border-radius:50%;background:#4FD8C5}.or-source-status.disabled i{background:#718493}.or-source-status small{margin-left:auto;color:#718DA0;font-size:8px}.or-source-item{display:flex;align-items:center;gap:9px;width:100%;min-width:0;margin:3px 0;padding:9px 8px;border:1px solid transparent;border-radius:9px;color:#BBD0DE;background:transparent;text-align:left;cursor:pointer}.or-source-item:hover{border-color:#2C5069;background:#173149}.or-source-avatar{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;color:#70DDF1;background:#1A4058}.or-source-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.or-source-copy strong{overflow:hidden;color:#E6F1F7;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.or-source-copy small{overflow:hidden;color:#7896AA;font-size:8px;text-overflow:ellipsis;white-space:nowrap}.or-source-item>i{width:6px;height:6px;flex:none;border-radius:50%;background:#52D9C6}.or-source-item>i.muted{background:#607487}.or-no-sources{display:flex;flex-direction:column;align-items:center;gap:9px;padding:35px 12px;color:#7896AA;text-align:center;font-size:10px}.or-manage-sources{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:9px;border:1px solid #2A4A61;border-radius:8px;color:#82DCEC;background:#132B40;font-size:9px;cursor:pointer}.or-source-foot{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:13px;border-top:1px solid #274156}.or-source-foot-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;color:#6CDCEB;background:#17364B}.or-source-foot>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}.or-source-foot strong{overflow:hidden;color:#DDECF4;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.or-source-foot small{color:#7792A5;font-size:8px}
+.or-main-stage{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:20px 20px 14px;background:radial-gradient(ellipse at 45% 0%,rgba(44,125,166,.11),transparent 55%)}.or-stage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.or-stage-heading h1{margin:4px 0 0;color:#F4FAFE;font:600 21px var(--or-font-display)}.or-stage-state{display:flex;align-items:center;gap:7px;color:#8DAABD;font-size:9px}.obsidian-view-host{flex:1;min-height:0;overflow:auto;padding:0 3px 14px 0;scrollbar-color:#35546B transparent}.obsidian-view-host>.view-container{min-height:100%}
+.or-inspector{display:flex;flex-direction:column;min-width:0;overflow:auto;padding:20px 15px 14px;border-left:1px solid var(--or-line);background:linear-gradient(180deg,var(--user-bg-top),var(--or-canvas))}.or-speed-panel{padding-bottom:15px;border-bottom:1px solid #274156}.or-speed-panel h2{margin:5px 0;color:#DDECF5;font:600 13px var(--or-font-display)}.or-speed-gauge{display:grid;place-items:center;width:164px;height:164px;margin:14px auto 11px;border-radius:50%;background:conic-gradient(from 225deg,var(--or-crimson) 0deg,#53DCC9 245deg,#20394C 246deg 270deg,transparent 271deg)}.or-gauge-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:133px;height:133px;border:1px solid var(--or-line);border-radius:50%;background:radial-gradient(circle at 50% 25%,#1A344A,#0D1C2B 72%)}.or-gauge-inner strong{color:#F0FBFF;font:700 22px var(--or-font-display)}.or-gauge-inner small{margin-top:5px;color:#81A2B6;font-size:8px}.or-inspector-mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.or-inspector-mini-stats div{display:flex;flex-direction:column;gap:4px;padding:9px;border:1px solid #28465B;border-radius:8px;background:var(--or-surface)}.or-inspector-mini-stats strong{color:#E8F8FD;font:600 15px var(--or-font-display)}.or-inspector-mini-stats span{color:#7897AA;font-size:8px;text-transform:uppercase}.or-inspector-section{padding:15px 0;border-bottom:1px solid #274156}.or-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.or-section-title h3{margin:0;color:#E4F1F8;font:600 11px var(--or-font-display)}.or-section-title>span,.or-section-title>strong{color:#63D7EA;font-size:10px}.or-queue-empty{padding:18px 8px;color:#7996A9;text-align:center;font-size:9px}.or-queue-item{display:flex;flex-direction:column;gap:8px;width:100%;margin:7px 0;padding:10px;border:1px solid var(--or-line);border-radius:8px;color:#DDECF4;background:var(--or-surface);text-align:left;cursor:pointer}.or-queue-top,.or-queue-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.or-queue-top strong{overflow:hidden;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.or-queue-top small{color:#67D8EC;font-size:9px}.or-queue-track,.or-disk-track{display:block;height:4px;overflow:hidden;border-radius:4px;background:#294257}.or-queue-track i,.or-disk-track i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#40BDEB,#52DCC8)}.or-queue-bottom{color:#7F9EB2;font-size:8px}.or-disk-panel{padding:14px 0;border-bottom:1px solid #274156}.or-disk-panel small{display:block;margin-top:7px;color:#7E9AAD;font-size:8px}.or-quick-filters{display:grid;gap:7px;padding-top:14px}.or-quick-filters button{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--or-line);border-radius:7px;color:#9DC4D5;background:var(--or-surface);text-align:left;font-size:9px;cursor:pointer}
+.obsidian-statusbar{min-height:29px;border-color:var(--or-line);background:#071321;color:#7793A7}.obsidian-statusbar i{background:var(--or-electric)}.obsidian-statusbar i.offline{background:#718493}.obsidian-quick-popover{top:57px;right:58px;border-color:#31536A;background:var(--or-surface)}.obsidian-quick-popover>button:hover{background:#1B3A52}.obsidian-quick-popover>button.enabled svg{color:#59D9E9}.obsidian-shutdown-row{border-color:#2A465B}.obsidian-shutdown-row input:checked+i{background:#3CC8E9}
+@media(max-width:1180px){.or-app-body{grid-template-columns:54px 190px minmax(0,1fr) 245px}.or-main-stage{padding:17px 14px 12px}}@media(max-width:980px){.or-app-body{grid-template-columns:52px minmax(0,1fr) 255px}.or-sources{display:none}}@media(max-width:760px){.obsidian-workspace{min-width:320px}.or-app-body{grid-template-columns:48px minmax(0,1fr)}.or-inspector{position:absolute;z-index:25;top:66px;right:0;bottom:29px;width:min(290px,88vw);box-shadow:0 15px 40px #0008}.or-main-stage{padding:14px 11px}.or-topbar{min-height:58px;padding:0 12px;gap:10px}.or-brand{min-width:0}.or-brand-copy small,.or-topbar-context,.or-connection{display:none}}
+
+/* Card-based downloads pipeline inspired by the supplied visual reference. */
+.or-downloads-view{display:flex;flex-direction:column;gap:15px}.or-download-composer{display:grid;grid-template-columns:minmax(185px,.72fr) minmax(0,1.28fr);align-items:center;gap:8px 18px;padding:14px 16px;border:1px solid #31516A;border-radius:12px;background:linear-gradient(115deg,#142B40,#102033 68%,#123047)}.or-composer-copy h2{margin:4px 0;color:#F0F9FE;font:600 16px var(--or-font-display)}.or-composer-copy p{margin:0;color:#8DAABD;font-size:9px;line-height:1.5}.or-composer-controls{display:flex;align-items:center;gap:8px;min-width:0}.or-link-input{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0 9px;border:1px solid #36566D;border-radius:8px;background:#091827;color:#76D9EA}.or-link-input:focus-within{border-color:#4BCDE8;box-shadow:0 0 0 3px rgba(75,205,232,.1)}.or-link-input input{width:100%;min-width:0;height:39px;border:0;outline:0;color:#E7F5FB;background:transparent;font:inherit;font-size:10px}.or-link-input input::placeholder{color:#69869A}.or-link-input .download-unlock-toggle{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--or-line);border-radius:7px;color:#86AABD;background:#142C40;cursor:pointer}.or-link-input .download-unlock-toggle.active{color:#67E1D3;border-color:#397A83;background:#153A45}.or-composer-controls>.app-button,.or-composer-controls>button{min-height:39px;padding:0 13px;border-radius:8px;white-space:nowrap;font-size:10px}.or-composer-hint{grid-column:2;margin-top:-4px;color:#6F8DA2;font-size:8px}
+.or-session-strip{display:flex;align-items:stretch;min-height:49px;border:1px solid var(--or-line);border-radius:9px;background:#0F2031}.or-session-strip>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;padding:7px 10px;border-right:1px solid var(--or-line)}.or-session-strip>div:last-child{border-right:0}.or-session-strip span{overflow:hidden;color:#7F9BAF;font-size:8px;text-overflow:ellipsis;white-space:nowrap}.or-session-strip strong{color:#E7F7FC;font:600 14px var(--or-font-display)}.or-session-strip .or-session-disk{flex:1.4}
+.or-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.or-section-heading h2{margin:4px 0 0;color:var(--or-text);font:600 15px var(--or-font-display)}.or-section-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}.or-section-actions .app-button{min-height:28px;padding:4px 8px;font-size:9px}.or-pipeline-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:11px}.or-download-card{position:relative;min-width:0;overflow:hidden;border:1px solid var(--or-line);border-radius:11px;background:var(--or-surface);box-shadow:0 7px 20px rgba(0,0,0,.12);transition:border-color .16s,transform .16s}.or-download-card:hover{transform:translateY(-2px);border-color:var(--or-crimson)}.or-download-card.is-dragging{opacity:.45}.or-download-card.is-drag-over{border-color:var(--or-electric);box-shadow:0 0 0 2px color-mix(in srgb, var(--or-electric) 12%, transparent)}.or-card-visual{position:relative;display:grid;place-items:center;height:94px;overflow:hidden;color:var(--or-text);background:radial-gradient(circle at 50% 45%,color-mix(in srgb, var(--or-crimson) 25%, transparent),transparent 48%),linear-gradient(135deg,var(--or-surface-raised),var(--or-surface))}.or-card-visual:before{content:'';position:absolute;inset:0;opacity:.35;background:linear-gradient(135deg,transparent 35%,color-mix(in srgb, var(--or-electric) 12%, transparent) 36%,transparent 65%)}.kind-audio .or-card-visual{background:radial-gradient(circle at 50% 45%,rgba(75,220,198,.24),transparent 48%),linear-gradient(135deg,var(--or-surface-raised),var(--or-surface))}.kind-image .or-card-visual{background:radial-gradient(circle at 50% 45%,rgba(89,178,244,.26),transparent 48%),linear-gradient(135deg,var(--or-surface-raised),var(--or-surface))}.kind-archive .or-card-visual{background:radial-gradient(circle at 50% 45%,rgba(177,157,245,.22),transparent 48%),linear-gradient(135deg,var(--or-surface-raised),var(--or-surface))}.kind-document .or-card-visual{background:radial-gradient(circle at 50% 45%,rgba(235,194,112,.2),transparent 48%),linear-gradient(135deg,var(--or-surface-raised),var(--or-surface))}.or-file-kind{position:absolute;top:8px;left:9px;z-index:1;padding:4px 6px;border:1px solid color-mix(in srgb, var(--or-line) 25%, transparent);border-radius:5px;color:var(--or-text);background:color-mix(in srgb, var(--or-canvas) 50%, transparent);font-size:7px;font-weight:800;letter-spacing:.08em}.or-card-file-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid color-mix(in srgb, var(--or-electric) 24%, transparent);border-radius:15px;color:var(--or-electric);background:color-mix(in srgb, var(--or-surface) 60%, transparent)}.kind-audio .or-card-file-icon{color:var(--or-electric)}.or-card-source{position:absolute;bottom:8px;left:10px;color:#A8C6D6;font-size:8px}.or-drag-handle{position:absolute;top:7px;right:7px;z-index:2;display:grid;place-items:center;width:25px;height:25px;border:1px solid color-mix(in srgb, var(--or-line) 20%, transparent);border-radius:6px;color:var(--or-text);background:color-mix(in srgb, var(--or-canvas) 68%, transparent);cursor:grab}.or-card-content{padding:10px}.or-card-name{display:block;overflow:hidden;color:var(--or-text);font-size:10px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.or-card-size{display:block;margin-top:4px;color:var(--or-muted);font-size:8px}.or-card-progress-row{display:flex;align-items:center;gap:8px;margin-top:9px}.or-card-progress-track{flex:1;height:5px;overflow:hidden;border-radius:6px;background:var(--or-line)}.or-card-progress-track i{display:block;height:100%;border-radius:6px;background:var(--user-gradient);box-shadow:0 0 9px color-mix(in srgb, var(--or-crimson) 25%, transparent)}.or-card-progress-row strong{color:var(--or-electric);font:600 10px var(--or-font-display)}.or-card-meta{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:9px;color:var(--or-muted);font-size:8px}.or-card-meta span{display:flex;align-items:center;gap:4px;min-width:0}.or-card-meta svg{color:var(--or-electric)}.or-card-error{display:block;overflow:hidden;margin-top:7px;color:var(--or-electric);font-size:8px;text-overflow:ellipsis;white-space:nowrap}.or-card-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--or-line)}.or-card-actions button,.or-history-actions button{display:grid;place-items:center;width:27px;height:25px;border:1px solid var(--or-line);border-radius:6px;color:var(--or-text);background:var(--or-surface);cursor:pointer}.or-card-actions button:hover,.or-history-actions button:hover{color:var(--or-text);border-color:var(--or-crimson);background:var(--or-surface-raised)}.or-card-actions button.danger,.or-history-actions button.danger{color:var(--or-electric)}.or-card-flood{display:block;padding:6px 10px;color:#FFC4D0;background:color-mix(in srgb, var(--or-crimson) 16%, transparent);font-size:8px}
+.or-pipeline-empty,.or-collection-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:30px 12px;border:1px dashed #34536A;border-radius:10px;color:#86A4B8;text-align:center;font-size:10px}.or-pipeline-empty>span{display:grid;place-items:center;width:45px;height:45px;border-radius:13px;color:#66DDF0;background:#17364D}.or-pipeline-empty strong{color:#DDEEF6;font-size:11px}.or-pipeline-empty small{color:#7794A8;font-size:9px}.or-collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.or-history-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #29475D;border-radius:9px;background:var(--user-bg-top)}.or-history-art{position:relative;display:grid;place-items:center;height:70px;overflow:hidden;color:#79D9EC;background:linear-gradient(135deg,#183A53,#11273B)}.or-history-art>span{position:absolute;z-index:1;top:7px;left:8px;color:#A9DFEA;font-size:7px;font-weight:800}.or-history-art>svg{z-index:1}.or-history-art>i{position:absolute;z-index:2;right:8px;bottom:7px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;color:#071C27;background:#55D8C6}.or-history-card.failed .or-history-art,.or-history-card.cancelled .or-history-art{color:#EAA0AD;background:linear-gradient(135deg,#472B3B,#202238)}.or-history-info{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px 9px 5px}.or-history-info strong{overflow:hidden;color:#E3F1F7;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.or-history-info>span{color:#809DB0;font-size:8px}.or-history-info .or-history-status{color:#63D9CD}.or-history-card.failed .or-history-status,.or-history-card.cancelled .or-history-status{color:#F09CAC}.or-history-actions{display:flex;justify-content:flex-end;gap:5px;padding:5px 8px 8px}.or-history-actions button{width:25px;height:23px}.or-downloads-view .pager-select{max-width:145px;padding:6px 26px 6px 8px;border:1px solid #2E4E64;border-radius:7px;color:#C7DCE7;background:var(--or-surface);font-size:9px}.or-downloads-view .app-pagination{margin-top:7px}
+@media(max-width:1150px){.or-pipeline-grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}}@media(max-width:760px){.or-download-composer{grid-template-columns:1fr}.or-composer-hint{grid-column:1}.or-session-strip{flex-wrap:wrap}.or-session-strip>div{flex:1 1 40%;border-bottom:1px solid var(--or-line)}.or-pipeline-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.or-card-visual{height:76px}.or-card-content{padding:8px}.or-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.or-section-heading{align-items:flex-start;flex-direction:column}.or-section-actions{justify-content:flex-start}}
+
+.obsidian-workspace.inspectorHidden .or-app-body{grid-template-columns:58px 224px minmax(0,1fr)}
+@media(max-width:1180px){.obsidian-workspace.inspectorHidden .or-app-body{grid-template-columns:54px 190px minmax(0,1fr)}}
+@media(max-width:980px){.obsidian-workspace.inspectorHidden .or-app-body{grid-template-columns:52px minmax(0,1fr)}}
+@media(max-width:760px){.obsidian-workspace.inspectorHidden .or-app-body{grid-template-columns:48px minmax(0,1fr)}}
+/* Shared surfaces for the other sections: midnight-blue and cyan language. */
+.obsidian-workspace .obsidian-view-host .panel,
+.obsidian-workspace .obsidian-view-host .listener-config,
+.obsidian-workspace .obsidian-view-host .listener-feed,
+.obsidian-workspace .obsidian-view-host .chat-chip,
+.obsidian-workspace .obsidian-view-host .settings-card,
+.obsidian-workspace .obsidian-view-host .settings-section,
+.obsidian-workspace .obsidian-view-host .scanner-panel{background:var(--or-surface);border-color:var(--or-line);color:var(--or-text)}
+.obsidian-workspace .obsidian-view-host .listener-hero,
+.obsidian-workspace .obsidian-view-host .logs-hero{background:linear-gradient(115deg,var(--user-bg-top),var(--user-bg-top) 70%);border-color:#31536A}
+.obsidian-workspace .obsidian-view-host input:not([type=checkbox]):not([type=radio]),
+.obsidian-workspace .obsidian-view-host select,
+.obsidian-workspace .obsidian-view-host textarea{color:var(--or-text);background:var(--or-surface-deep);border-color:#2D4D64}
+.obsidian-workspace .obsidian-view-host input::placeholder,
+.obsidian-workspace .obsidian-view-host textarea::placeholder{color:#7896AA}
+.obsidian-workspace .obsidian-view-host .filter-tag.active,
+.obsidian-workspace .obsidian-view-host .chat-filter.active,
+.obsidian-workspace .obsidian-view-host .level-chip.active{color:var(--or-electric);border-color:#3D829B;background:rgba(57,200,242,.12)}
+.obsidian-workspace .obsidian-view-host input:focus,
+.obsidian-workspace .obsidian-view-host select:focus,
+.obsidian-workspace .obsidian-view-host textarea:focus{border-color:var(--or-crimson);box-shadow:0 0 0 3px rgba(57,200,242,.1)}
+.obsidian-workspace .obsidian-view-host .panel-heading h2,
+.obsidian-workspace .obsidian-view-host h2,
+.obsidian-workspace .obsidian-view-host h3{color:var(--or-text)}
+.obsidian-workspace .obsidian-view-host .eyebrow,
+.obsidian-workspace .obsidian-view-host .hero-kicker{color:var(--or-electric)}
+.obsidian-workspace .obsidian-view-host .progress-fill,
+.obsidian-workspace .obsidian-view-host .disk-bar .fill{background:linear-gradient(90deg,var(--or-crimson),var(--or-electric))}
+.obsidian-workspace .obsidian-view-host .logs-list{background:#091827;border-color:var(--or-line)}
+.obsidian-workspace .obsidian-view-host .log-message{color:#DCEBF3}
+.obsidian-workspace .obsidian-view-host .log-time,
+.obsidian-workspace .obsidian-view-host .log-category{color:#809CAF}
+
+.or-pipeline-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.or-card-visual{height:112px}
+.or-progress-ring{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:conic-gradient(var(--or-crimson) var(--progress),var(--or-line) 0);filter:drop-shadow(0 0 10px rgba(65,199,231,.18))}
+.or-progress-ring:before{content:'';position:absolute;inset:7px;border:1px solid #31556C;border-radius:50%;background:radial-gradient(circle at 50% 25%,#1A344A,#0B1C2B 78%)}
+.or-progress-ring b{position:relative;color:var(--or-text);font:700 14px var(--or-font-display);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.or-card-visual{height:86px}.or-progress-ring{width:56px;height:56px}.or-progress-ring:before{inset:6px}.or-progress-ring b{font-size:12px}}
+
+
+/* Palette adaptation: the workspace follows the same selected color theme as
+   Classic. Only the layout changes when the Obsidian variant is selected. */
+.interface-obsidian .obsidian-workspace {
+  --or-canvas: var(--user-bg-base, var(--or-canvas));
+  --or-surface: var(--user-surface, #102033);
+  --or-surface-raised: var(--user-surface-light, var(--or-surface-raised));
+  --or-crimson: var(--user-primary, #39C8F2);
+  --or-electric: var(--user-accent, #55E0D0);
+  --or-line: var(--user-border, #29445B);
+  background:
+    radial-gradient(ellipse at 76% -22%, var(--user-glow, rgba(57,200,242,.12)), transparent 42%),
+    var(--or-canvas);
+}
+.interface-obsidian .obsidian-commandbar,
+.interface-obsidian .obsidian-inspector,
+.interface-obsidian .obsidian-statusbar { background: var(--user-bg-base, var(--or-canvas)); }
+.interface-obsidian .obsidian-brand-mark,
+.interface-obsidian .obsidian-progress-fill,
+.interface-obsidian .obsidian-progress-ring { border-color: var(--or-crimson); }
+.interface-obsidian .obsidian-brand-mark { background: var(--user-gradient, var(--or-crimson)); }
+.interface-obsidian .obsidian-connection i,
+.interface-obsidian .obsidian-statusbar i { background: var(--or-electric); }
+.interface-obsidian .obsidian-view-host .panel,
+.interface-obsidian .obsidian-view-host .listener-config,
+.interface-obsidian .obsidian-view-host .listener-feed,
+.interface-obsidian .obsidian-view-host .chat-chip,
+.interface-obsidian .obsidian-view-host .settings-card,
+.interface-obsidian .obsidian-view-host .settings-section,
+.interface-obsidian .obsidian-view-host .scanner-panel { background: var(--or-surface); border-color: var(--or-line); }
+.interface-obsidian .obsidian-view-host .listener-hero,
+.interface-obsidian .obsidian-view-host .logs-hero { background: linear-gradient(115deg,var(--user-bg-top),var(--or-surface) 70%); border-color: var(--or-line); }
+.interface-obsidian .obsidian-view-host input:not([type=checkbox]):not([type=radio]),
+.interface-obsidian .obsidian-view-host select,
+.interface-obsidian .obsidian-view-host textarea { background: var(--or-surface-deep); border-color: var(--or-line); color: var(--or-text); }
+.interface-obsidian .obsidian-view-host .filter-tag.active,
+.interface-obsidian .obsidian-view-host .chat-filter.active,
+.interface-obsidian .obsidian-view-host .level-chip.active { color: var(--or-electric); border-color: var(--or-crimson); background: var(--user-glow); }
+.interface-obsidian .obsidian-view-host input:focus,
+.interface-obsidian .obsidian-view-host select:focus,
+.interface-obsidian .obsidian-view-host textarea:focus { border-color: var(--or-crimson); box-shadow: 0 0 0 3px var(--user-glow); }
+.interface-obsidian .obsidian-view-host .progress-fill,
+.interface-obsidian .obsidian-view-host .disk-bar .fill { background: var(--user-gradient); }
+.interface-obsidian .obsidian-view-host .eyebrow,
+.interface-obsidian .obsidian-view-host .hero-kicker { color: var(--or-electric); }
+.interface-obsidian .obsidian-view-host .panel-heading h2,
+.interface-obsidian .obsidian-view-host h2,
+.interface-obsidian .obsidian-view-host h3 { color: var(--or-text); }
+.interface-obsidian .obsidian-view-host .logs-list { background: var(--or-canvas); border-color: var(--or-line); }
+.interface-obsidian .obsidian-view-host .log-message { color: var(--or-text); }
+.interface-obsidian .or-progress-ring { background: conic-gradient(var(--or-crimson) var(--progress),var(--or-line) 0); }
+.interface-obsidian .or-progress-ring:before { border-color: var(--or-line); }
+
+/* Keep the Obsidian workstation fully driven by the selected TelegramDL palette.
+   The original reference used blue/cyan accents; these overrides remove those
+   fixed colors so every palette (including warm and light ones) is respected. */
+.interface-obsidian .obsidian-workspace {
+  --or-canvas: var(--user-bg-base);
+  --or-surface: var(--user-surface);
+  --or-surface-raised: var(--user-surface-light);
+  --or-surface-deep: color-mix(in srgb, var(--user-bg-base) 76%, #000);
+  --or-crimson: var(--user-primary);
+  --or-electric: var(--user-accent);
+  --or-line: var(--user-border);
+  --or-line-soft: color-mix(in srgb, var(--user-border) 72%, transparent);
+  --or-muted: var(--user-text-dim);
+  --or-text: #F1F3F5;
+  color: var(--or-text);
+  background:
+    radial-gradient(ellipse at 50% -30%, var(--user-glow) 0%, transparent 48%),
+    var(--or-canvas);
+}
+.interface-obsidian .or-topbar,
+.interface-obsidian .or-statusbar,
+.interface-obsidian .obsidian-statusbar,
+.interface-obsidian .or-rail {
+  background: var(--or-canvas);
+  border-color: var(--or-line);
+}
+.interface-obsidian .or-brand-mark {
+  color: #fff;
+  background: var(--user-gradient);
+  box-shadow: 0 0 20px var(--user-glow);
+}
+.interface-obsidian .or-brand-copy small,
+.interface-obsidian .or-kicker,
+.interface-obsidian .or-section-title > span,
+.interface-obsidian .or-section-title > strong,
+.interface-obsidian .or-top-speed svg,
+.interface-obsidian .or-connection i,
+.interface-obsidian .or-stage-state i,
+.interface-obsidian .or-statusbar i,
+.interface-obsidian .or-rail button.active,
+.interface-obsidian .or-rail-indicator,
+.interface-obsidian .or-source-avatar,
+.interface-obsidian .or-source-foot-icon,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-queue-top small,
+.interface-obsidian .or-card-file-icon,
+.interface-obsidian .or-card-progress-row strong,
+.interface-obsidian .or-card-meta svg {
+  color: var(--or-electric);
+}
+.interface-obsidian .or-rail button.active,
+.interface-obsidian .or-source-total,
+.interface-obsidian .or-source-avatar,
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-foot-icon,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-queue-empty > span,
+.interface-obsidian .or-card-file-icon {
+  background: color-mix(in srgb, var(--or-electric) 12%, var(--or-surface));
+}
+.interface-obsidian .or-top-icon,
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-item:hover,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-inspector-mini-stats > div,
+.interface-obsidian .or-queue-item,
+.interface-obsidian .or-quick-filters button,
+.interface-obsidian .or-download-composer,
+.interface-obsidian .or-link-input,
+.interface-obsidian .or-session-strip,
+.interface-obsidian .or-download-card,
+.interface-obsidian .or-history-card,
+.interface-obsidian .or-pager-select {
+  border-color: var(--or-line);
+}
+.interface-obsidian .or-sources,
+.interface-obsidian .or-inspector {
+  background: linear-gradient(180deg, var(--user-bg-top), var(--or-canvas));
+}
+.interface-obsidian .or-main-stage {
+  background: radial-gradient(ellipse at 45% 0%, var(--user-glow), transparent 55%);
+}
+.interface-obsidian .or-download-composer {
+  background: linear-gradient(115deg, var(--user-bg-top), var(--or-surface) 72%);
+}
+.interface-obsidian .or-link-input,
+.interface-obsidian .or-session-strip,
+.interface-obsidian .or-download-card,
+.interface-obsidian .or-history-card,
+.interface-obsidian .or-inspector-mini-stats > div,
+.interface-obsidian .or-queue-item,
+.interface-obsidian .or-quick-filters button,
+.interface-obsidian .or-top-icon {
+  background-color: var(--or-surface);
+}
+.interface-obsidian .or-link-input:focus-within,
+.interface-obsidian .or-download-card:hover,
+.interface-obsidian .or-card-actions button:hover,
+.interface-obsidian .or-history-actions button:hover {
+  border-color: var(--or-crimson);
+}
+.interface-obsidian .or-link-input:focus-within,
+.interface-obsidian .or-download-card.is-drag-over {
+  box-shadow: 0 0 0 3px var(--user-glow);
+}
+.interface-obsidian .or-link-input,
+.interface-obsidian .or-link-input input,
+.interface-obsidian .or-source-item,
+.interface-obsidian .or-quick-filters button,
+.interface-obsidian .or-card-actions button,
+.interface-obsidian .or-history-actions button {
+  color: var(--or-text);
+}
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-item,
+.interface-obsidian .or-source-copy strong,
+.interface-obsidian .or-source-copy small,
+.interface-obsidian .or-source-foot strong,
+.interface-obsidian .or-source-foot small,
+.interface-obsidian .or-pane-heading h2,
+.interface-obsidian .or-stage-heading h1,
+.interface-obsidian .or-speed-panel h2,
+.interface-obsidian .or-inspector-mini-stats strong,
+.interface-obsidian .or-inspector-mini-stats span,
+.interface-obsidian .or-section-title h3,
+.interface-obsidian .or-queue-item,
+.interface-obsidian .or-queue-top small,
+.interface-obsidian .or-queue-bottom,
+.interface-obsidian .or-disk-panel small,
+.interface-obsidian .or-composer-copy h2,
+.interface-obsidian .or-composer-copy p,
+.interface-obsidian .or-session-strip span,
+.interface-obsidian .or-session-strip strong,
+.interface-obsidian .or-card-source,
+.interface-obsidian .or-card-name,
+.interface-obsidian .or-card-size,
+.interface-obsidian .or-card-meta,
+.interface-obsidian .or-history-info strong,
+.interface-obsidian .or-history-info > span {
+  color: var(--or-text);
+}
+.interface-obsidian .or-source-copy small,
+.interface-obsidian .or-source-foot small,
+.interface-obsidian .or-composer-copy p,
+.interface-obsidian .or-session-strip span,
+.interface-obsidian .or-card-size,
+.interface-obsidian .or-card-meta,
+.interface-obsidian .or-history-info > span,
+.interface-obsidian .or-queue-bottom,
+.interface-obsidian .or-disk-panel small {
+  color: var(--or-muted);
+}
+.interface-obsidian .or-source-status,
+.interface-obsidian .or-source-item:hover,
+.interface-obsidian .or-manage-sources,
+.interface-obsidian .or-rail button:hover,
+.interface-obsidian .or-quick-filters button:hover {
+  border-color: var(--or-line);
+  background-color: color-mix(in srgb, var(--or-primary) 12%, var(--or-surface));
+}
+.interface-obsidian .or-source-status i,
+.interface-obsidian .or-source-item > i,
+.interface-obsidian .or-queue-track i,
+.interface-obsidian .or-disk-track i,
+.interface-obsidian .or-card-progress-track i {
+  background: var(--user-gradient);
+}
+.interface-obsidian .or-queue-track,
+.interface-obsidian .or-disk-track,
+.interface-obsidian .or-card-progress-track {
+  background: var(--or-line);
+}
+.interface-obsidian .or-speed-gauge {
+  background: conic-gradient(from 225deg, var(--or-crimson) 0deg, var(--or-electric) 245deg, var(--or-line) 246deg 270deg, transparent 271deg);
+}
+.interface-obsidian .or-gauge-inner {
+  border-color: var(--or-line);
+  background: radial-gradient(circle at 50% 25%, var(--or-surface-raised), var(--or-surface) 72%);
+}
+.interface-obsidian .or-card-visual {
+  color: var(--or-electric);
+  background: radial-gradient(circle at 50% 45%, var(--user-glow), transparent 52%), linear-gradient(135deg, var(--or-surface-raised), var(--or-surface));
+}
+/* Historial: sin halo ni reflejo diagonal, solo el degradado base de la paleta. */
+.interface-obsidian .or-history-art {
+  color: var(--or-electric);
+  background: linear-gradient(135deg, var(--or-surface-raised), var(--or-surface));
+}
+.interface-obsidian .or-card-file-icon {
+  border-color: color-mix(in srgb, var(--or-electric) 35%, var(--or-line));
+  color: var(--or-electric);
+}
+.interface-obsidian .or-card-progress-track i,
+.interface-obsidian .or-progress-ring {
+  background: var(--user-gradient);
+}
+.interface-obsidian .or-progress-ring {
+  background: conic-gradient(var(--or-crimson) var(--progress), var(--or-line) 0);
+  filter: drop-shadow(0 0 10px var(--user-glow));
+}
+.interface-obsidian .or-progress-ring::before {
+  border-color: var(--or-line);
+  background: radial-gradient(circle at 50% 25%, var(--or-surface-raised), var(--or-surface) 78%);
+}
+.interface-obsidian .or-pipeline-empty,
+.interface-obsidian .or-collection-empty {
+  border-color: var(--or-line);
+  color: var(--or-muted);
+}
+.interface-obsidian .or-pipeline-empty > span {
+  color: var(--or-electric);
+  background: color-mix(in srgb, var(--or-electric) 12%, var(--or-surface));
+}
+.interface-obsidian .or-pipeline-empty strong,
+.interface-obsidian .or-pipeline-empty small {
+  color: var(--or-text);
+}
+.interface-obsidian .obsidian-view-host .panel,
+.interface-obsidian .obsidian-view-host .listener-config,
+.interface-obsidian .obsidian-view-host .listener-feed,
+.interface-obsidian .obsidian-view-host .chat-chip,
+.interface-obsidian .obsidian-view-host .settings-card,
+.interface-obsidian .obsidian-view-host .settings-section,
+.interface-obsidian .obsidian-view-host .scanner-panel,
+.interface-obsidian .obsidian-view-host .logs-list {
+  background: var(--or-surface);
+  border-color: var(--or-line);
+}
+.interface-obsidian .obsidian-view-host .listener-hero,
+.interface-obsidian .obsidian-view-host .logs-hero {
+  background: linear-gradient(115deg, var(--user-bg-top), var(--or-surface) 70%);
+  border-color: var(--or-line);
+}
+.interface-obsidian .obsidian-view-host input:not([type=checkbox]):not([type=radio]),
+.interface-obsidian .obsidian-view-host select,
+.interface-obsidian .obsidian-view-host textarea {
+  color: var(--or-text);
+  background: var(--or-surface-deep);
+  border-color: var(--or-line);
+}
+.interface-obsidian .obsidian-view-host input:focus,
+.interface-obsidian .obsidian-view-host select:focus,
+.interface-obsidian .obsidian-view-host textarea:focus {
+  border-color: var(--or-crimson);
+  box-shadow: 0 0 0 3px var(--user-glow);
+}
+.interface-obsidian .obsidian-view-host .filter-tag.active,
+.interface-obsidian .obsidian-view-host .chat-filter.active,
+.interface-obsidian .obsidian-view-host .level-chip.active {
+  color: var(--or-electric);
+  border-color: var(--or-crimson);
+  background: color-mix(in srgb, var(--or-primary) 13%, var(--or-surface));
+}
+.interface-obsidian .obsidian-view-host .progress-fill,
+.interface-obsidian .obsidian-view-host .disk-bar .fill {
+  background: var(--user-gradient);
+}
+
+/* The light Silent Cherry palette needs dark foregrounds in the Obsidian shell. */
+.theme-light .interface-obsidian .obsidian-workspace {
+  --or-text: #302936;
+  --or-muted: #6b6270;
+}
+.theme-light .interface-obsidian .or-brand-copy strong,
+.theme-light .interface-obsidian .or-stage-heading h1,
+.theme-light .interface-obsidian .or-pane-heading h2,
+.theme-light .interface-obsidian .or-speed-panel h2,
+.theme-light .interface-obsidian .or-inspector-mini-stats strong,
+.theme-light .interface-obsidian .or-section-title h3,
+.theme-light .interface-obsidian .or-composer-copy h2,
+.theme-light .interface-obsidian .or-session-strip strong,
+.theme-light .interface-obsidian .or-card-name,
+.theme-light .interface-obsidian .or-history-info strong {
+  color: #302936;
+}
+.theme-light .interface-obsidian .or-brand-mark { color: #302936; }
+.theme-light .interface-obsidian .or-source-item,
+.theme-light .interface-obsidian .or-source-copy strong,
+.theme-light .interface-obsidian .or-source-foot strong,
+.theme-light .interface-obsidian .or-queue-item,
+.theme-light .interface-obsidian .or-card-actions button,
+.theme-light .interface-obsidian .or-history-actions button {
+  color: #423849;
+}
+
+
+/* Compact Obsidian shell: one navigation rail and an uninterrupted workspace. */
+.interface-obsidian .or-topbar { flex:0 0 66px; min-height:66px; }
+.interface-obsidian .or-brand { min-width:0; flex:0 0 auto; gap:10px; }
+.interface-obsidian .or-brand-mark { width:38px; height:38px; flex:none; overflow:hidden; border:1px solid var(--or-line); border-radius:10px; background:var(--or-surface); box-shadow:0 0 18px var(--user-glow); animation:brandFloat 5s ease-in-out infinite; }
+.interface-obsidian .or-brand-mark img { display:block; width:100%; height:100%; object-fit:contain; }
+.interface-obsidian .or-brand-svg { width:120px; height:40px; overflow:visible; display:block; }
+.interface-obsidian .or-brand-svg .brand-logo-text { fill:var(--user-text); }
+.interface-obsidian .or-brand-svg .brand-version-text { fill:var(--user-text-dim); }
+.interface-obsidian .or-brand-svg .brand-logo-text .brand-accent { fill:var(--user-accent); }
+.interface-obsidian .or-brand-svg .brand-logo-text tspan,
+.interface-obsidian .or-brand-svg .brand-version-text tspan { opacity:0; fill-opacity:0; stroke:var(--user-text); stroke-width:.4; stroke-dasharray:80; stroke-dashoffset:80; display:inline-block; animation:brandSweepWritingLoop 8s ease-in-out infinite; }
+.interface-obsidian .or-brand-svg .brand-version-text tspan { stroke:var(--user-text-dim); fill:var(--user-text-dim); }
+.interface-obsidian .or-brand-svg .brand-logo-text .brand-accent { stroke:var(--user-accent); }
+.interface-obsidian .or-app-body { display:grid; grid-template-columns:58px minmax(0,1fr); flex:1 1 0; height:0; min-height:0; overflow:hidden; }
+.interface-obsidian .or-main-stage { min-width:0; min-height:0; height:100%; padding:18px 22px 0; }
+.interface-obsidian .obsidian-view-host { min-height:0; flex:1 1 auto; }
+.interface-obsidian .obsidian-statusbar { flex:0 0 29px; min-height:29px; }
+@media(max-width:1180px) { .interface-obsidian .or-app-body { grid-template-columns:54px minmax(0,1fr); } }
+@media(max-width:760px) { .interface-obsidian .or-app-body { grid-template-columns:48px minmax(0,1fr); } .interface-obsidian .or-main-stage { padding:13px 11px 0; } .interface-obsidian .or-brand-svg { width:112px; } }
+
+
+/* Obsidian downloads: the circular indicator is the sole progress display. */
+.interface-obsidian .or-card-progress-row {
+  display: none;
+}
+
+/* Improve readability across download cards and their file/source metadata. */
+.interface-obsidian .or-card-source { font-size: 10px; }
+.interface-obsidian .or-file-kind { font-size: 8px; }
+.interface-obsidian .or-card-name { font-size: 12px; }
+.interface-obsidian .or-card-size { font-size: 10px; }
+.interface-obsidian .or-card-meta { font-size: 10px; }
+.interface-obsidian .or-card-error { font-size: 10px; }
+.interface-obsidian .or-card-progress-row strong { font-size: 11px; }
+.interface-obsidian .or-history-info strong { font-size: 11px; }
+.interface-obsidian .or-history-info > span { font-size: 10px; }
+.interface-obsidian .or-history-art > span { font-size: 8px; }
+
+/* Keep the animated TelegramDL wordmark legible on every palette.
+   Silent Cherry intentionally retains its dark lettering. */
+.interface-obsidian:not(.theme-silent-cherry) .or-brand-svg .brand-logo-text,
+.interface-obsidian:not(.theme-silent-cherry) .or-brand-svg .brand-logo-text tspan:not(.brand-accent) {
+  fill: #ffffff;
+  stroke: #ffffff;
+}
+
+
+/* Obsidian shell: compact vertical identity and navigation rail, no top header. */
+.interface-obsidian .or-rail {
+  position: relative;
+  z-index: 35;
+  gap: 9px;
+  padding: 13px 0 10px;
+}
+.interface-obsidian .or-rail-brand {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 9px;
+  overflow: hidden;
+  border: 1px solid var(--or-line);
+  border-radius: 11px;
+  background: var(--or-surface);
+  box-shadow: 0 0 18px var(--user-glow);
+  animation: brandFloat 5s ease-in-out infinite;
+}
+.interface-obsidian .or-rail-brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.interface-obsidian .or-rail .or-rail-quick-trigger,
+.interface-obsidian .or-rail .or-rail-logout {
+  flex: none;
+  border: 1px solid var(--or-line);
+  background: var(--or-surface);
+}
+.interface-obsidian .or-rail .or-rail-quick-trigger {
+  color: var(--or-electric);
+}
+.interface-obsidian .or-rail .or-rail-quick-trigger:hover,
+.interface-obsidian .or-rail .or-rail-logout:hover {
+  color: var(--or-text);
+  border-color: var(--or-crimson);
+  background: var(--or-surface-raised);
+}
+.interface-obsidian .or-rail-quick-popover {
+  position: absolute;
+  top: auto;
+  right: auto;
+  bottom: 55px;
+  left: 64px;
+  z-index: 80;
+  width: min(250px, calc(100vw - 80px));
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  box-shadow: 0 16px 42px rgba(0,0,0,.38);
+}
+.interface-obsidian .or-stage-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--or-electric);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.interface-obsidian .or-stage-speed svg { color: var(--or-electric); }
+.interface-obsidian .obsidian-statusbar {
+  flex: 0 0 36px;
+  min-height: 36px;
+  gap: 22px;
+  padding: 0 22px;
+  font-size: 10px;
+}
+.interface-obsidian .obsidian-statusbar > span { font-size: 10px; }
+@media(max-width:760px) {
+  .interface-obsidian .or-rail { padding-top: 10px; }
+  .interface-obsidian .or-rail-brand { width: 35px; height: 35px; }
+  .interface-obsidian .or-rail-quick-popover { left: 54px; bottom: 51px; }
+  .interface-obsidian .or-inspector { bottom: 36px; }
+  .interface-obsidian .obsidian-statusbar {
+    flex: 0 0 34px;
+    min-height: 34px;
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .interface-obsidian .obsidian-statusbar > span { font-size: 9px; }
+}
+
+
+/* The top bar and both side panels are absent in this shell: only rail + workspace remain. */
+.interface-obsidian .or-app-body {
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+@media(max-width:1180px) {
+  .interface-obsidian .or-app-body { grid-template-columns: 54px minmax(0, 1fr); }
+}
+@media(max-width:980px) {
+  .interface-obsidian .or-app-body { grid-template-columns: 52px minmax(0, 1fr); }
+}
+@media(max-width:760px) {
+  .interface-obsidian .or-app-body { grid-template-columns: 48px minmax(0, 1fr); }
+}
+
+
+/* Obsidian quick controls: individual icon toggles, matching the Classic sidebar. */
+.interface-obsidian .or-rail .or-rail-quick-control {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--or-line);
+  border-radius: 9px;
+  color: var(--or-muted);
+  background: var(--or-surface);
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.interface-obsidian .or-rail .or-rail-quick-control:hover {
+  color: var(--or-text);
+  border-color: var(--or-crimson);
+  background: var(--or-surface-raised);
+}
+.interface-obsidian .or-rail .or-rail-quick-control.armed {
+  color: var(--or-electric);
+  border-color: var(--or-crimson);
+  background: color-mix(in srgb, var(--or-electric) 10%, var(--or-surface));
+}
+.interface-obsidian .or-rail .or-rail-quick-control.pending {
+  color: #f59e0b;
+  border-color: #d97706;
+  animation: pulseWarning 1s infinite;
+}
+/* Cuenta atrás de apagado: mientras corre oculta el icono de apagado y
+   enseña los segundos dentro de la misma caja del riel sin agrandarla. */
+.interface-obsidian .or-rail .or-rail-shutdown-countdown {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html.theme-light.interface-obsidian .or-rail .or-rail-quick-control.pending {
+  color: var(--light-amber);
+  border-color: var(--light-amber);
+}
+
+
+
+/* Eliminar la banda inferior resaltada en la referencia. Se aplica sobre
+   la clase de variante en <html> y sobre los contenedores reales del shell. */
+html.interface-obsidian .obsidian-workspace .or-main-stage {
+  padding-bottom: 0 !important;
+}
+html.interface-obsidian .obsidian-workspace > .obsidian-statusbar {
+  /* Neutraliza el margin: 24px 0 0 del selector global footer. */
+  margin-top: 0 !important;
+}
+html.interface-obsidian .obsidian-workspace .obsidian-view-host {
+  /* El espacio inferior pertenece al área desplazable, no al footer. */
+  padding-bottom: 24px !important;
+}
+html.interface-obsidian .obsidian-workspace .obsidian-view-host > .view-container {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+
+/* Obsidian downloads: clearer composer and session overview. */
+.interface-obsidian .or-link-input {
+  background: var(--or-surface-raised);
+}
+.interface-obsidian .or-link-input input {
+  font-size: 13px;
+}
+.interface-obsidian .or-link-input input::placeholder {
+  font-size: 12px;
+  color: var(--or-muted);
+  opacity: 1;
+}
+.interface-obsidian .or-ephemeral-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  border: 1px solid var(--or-line);
+  border-radius: 8px;
+  color: var(--or-muted);
+  background: var(--or-surface-raised);
+  cursor: pointer;
+}
+.interface-obsidian .or-ephemeral-toggle:hover,
+.interface-obsidian .or-ephemeral-toggle.active {
+  color: var(--or-electric);
+  border-color: var(--or-crimson);
+  background: color-mix(in srgb, var(--or-electric) 10%, var(--or-surface-raised));
+}
+.interface-obsidian .or-composer-copy h2 { font-size: 19px; }
+.interface-obsidian .or-composer-copy p { font-size: 12px; line-height: 1.55; }
+.interface-obsidian .or-composer-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--or-muted);
+}
+.interface-obsidian .or-session-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 16px;
+}
+.interface-obsidian .or-session-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+.interface-obsidian .or-session-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 12px 9px;
+  border-right: 1px solid var(--or-line);
+  text-align: center;
+}
+.interface-obsidian .or-session-stats > div:last-child { border-right: 0; }
+.interface-obsidian .or-session-stats span {
+  font-size: 11px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+.interface-obsidian .or-session-stats strong {
+  font: 600 21px var(--or-font-display);
+  color: var(--or-text);
+}
+.interface-obsidian .or-session-disk {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--or-line);
+}
+.interface-obsidian .or-session-disk-track {
+  display: block;
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--or-line);
+}
+.interface-obsidian .or-session-disk-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--user-gradient);
+}
+.interface-obsidian .or-session-disk-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.interface-obsidian .or-session-disk-label span { font-size: 11px; color: var(--or-muted); }
+.interface-obsidian .or-session-disk-label strong { font-size: 12px; color: var(--or-text); }
+@media(max-width:760px) {
+  .interface-obsidian .or-session-stats > div { padding-inline: 5px; }
+  .interface-obsidian .or-session-stats span { font-size: 9px; }
+  .interface-obsidian .or-session-stats strong { font-size: 18px; }
+  .interface-obsidian .or-session-disk-label span { font-size: 9px; }
+}
+
+
+/* Obsidian: four independent session metric cards, followed by a full-width disk meter. */
+.interface-obsidian .or-session-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.interface-obsidian .or-session-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 12px 10px;
+  border: 1px solid var(--or-line);
+  border-radius: 9px;
+  background: var(--or-surface);
+  text-align: center;
+}
+.interface-obsidian .or-session-stat-card span {
+  color: var(--or-muted);
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.interface-obsidian .or-session-stat-card strong {
+  color: var(--or-text);
+  font: 600 22px var(--or-font-display);
+}
+.interface-obsidian .or-session-disk {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--or-line);
+  border-radius: 9px;
+  background: var(--or-surface);
+}
+.interface-obsidian .or-collection-section { margin-top: 10px; }
+@media(max-width:760px) {
+  .interface-obsidian .or-session-stats { gap: 6px; }
+  .interface-obsidian .or-session-stat-card { min-height: 68px; padding: 9px 4px; }
+  .interface-obsidian .or-session-stat-card span { font-size: 9px; }
+  .interface-obsidian .or-session-stat-card strong { font-size: 18px; }
+}
+
+
+/* Obsidian notifications: compact floating toast in the upper-right corner. */
+.interface-obsidian .obsidian-workspace .obsidian-toast {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  z-index: 10001;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: min(360px, calc(100vw - 88px));
+  box-sizing: border-box;
+  margin: 0;
+  padding: 11px 15px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: 0 10px 30px rgba(0,0,0,.32);
+  animation: toastIn .25s ease-out;
+}
+
+
+/* Final Obsidian download layout refinements. */
+.interface-obsidian .or-session-disk {
+  margin-top: 0;
+}
+
+.interface-obsidian .or-link-input {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #142C40;
+}
+.interface-obsidian .or-link-input input {
+  box-sizing: border-box;
+  min-width: 0;
+  padding-left: 7px;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep the native select chevrons visible over every palette. */
+html.interface-obsidian:not(.theme-silent-cherry) .or-downloads-view .pager-select,
+html.interface-obsidian:not(.theme-silent-cherry) .history-pager .pager-select {
+  color: #F1F6FA;
+  background-color: var(--or-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #F1F6FA 50%),
+    linear-gradient(135deg, #F1F6FA 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 10px) 55%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+html.interface-obsidian:not(.theme-silent-cherry) .or-downloads-view .pager-select:open,
+html.interface-obsidian:not(.theme-silent-cherry) .history-pager .pager-select:open {
+  background-image:
+    linear-gradient(135deg, transparent 50%, #F1F6FA 50%),
+    linear-gradient(45deg, #F1F6FA 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 45%,
+    calc(100% - 10px) 45%;
+}
+html.interface-obsidian.theme-silent-cherry .or-downloads-view .pager-select,
+html.interface-obsidian.theme-silent-cherry .history-pager .pager-select {
+  color: #171717;
+  background-color: var(--or-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #171717 50%),
+    linear-gradient(135deg, #171717 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 10px) 55%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+html.interface-obsidian.theme-silent-cherry .or-downloads-view .pager-select:open,
+html.interface-obsidian.theme-silent-cherry .history-pager .pager-select:open {
+  background-image:
+    linear-gradient(135deg, transparent 50%, #171717 50%),
+    linear-gradient(45deg, #171717 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 45%,
+    calc(100% - 10px) 45%;
+}
+
+
+/* Listener: tarjetas compactas en una cuadrícula adaptable. El mínimo de
+   anchura mantiene dos columnas en 1366px y tres en 1080p sin encoger controles. */
+.interface-obsidian .listener-chat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 8px;
+  align-items: start;
+  margin-top: 8px;
+}
+.interface-obsidian .listener-chat-grid > .chat-chip {
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 9px 10px;
+  gap: 6px;
+  border: 1px solid var(--or-line);
+  border-radius: 9px;
+  background: var(--or-surface);
+}
+.interface-obsidian .listener-chat-grid .chat-chip-main { gap: 8px; }
+.interface-obsidian .listener-chat-grid .chat-filters {
+  gap: 5px;
+  margin-top: 5px;
+  padding-top: 7px;
+}
+@media (max-width: 760px) {
+  .interface-obsidian .listener-chat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Colores de filtros por tipo: mismos tonos del panel Clásico. Se aplican
+   tanto a los filtros de cada chat como a los del Histórico/Scanner. */
+.interface-obsidian .obsidian-view-host .filter-tag.active,
+.interface-obsidian .obsidian-view-host .filter-tag.active:hover {
+  color: #101820;
+  border-color: transparent;
+}
+.interface-obsidian .obsidian-view-host .filter-tag.f-photos.active {
+  background: #38bdf8;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, .3);
+}
+.interface-obsidian .obsidian-view-host .filter-tag.f-videos.active {
+  background: #c084fc;
+  box-shadow: 0 4px 12px rgba(192, 132, 252, .3);
+}
+.interface-obsidian .obsidian-view-host .filter-tag.f-audios.active {
+  background: #4ade80;
+  box-shadow: 0 4px 12px rgba(74, 222, 128, .3);
+}
+.interface-obsidian .obsidian-view-host .filter-tag.f-docs.active {
+  background: #94a3b8;
+  box-shadow: 0 4px 12px rgba(148, 163, 184, .3);
+}
+.interface-obsidian .obsidian-view-host .filter-tag.f-stickers.active {
+  background: #f472b6;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, .3);
+}
+
+/* La barra de espacio libre reutiliza las texturas animadas de cada paleta. */
+.interface-obsidian .or-session-disk-track i {
+  position: relative;
+  overflow: hidden;
+}
+.interface-obsidian .or-session-disk-track i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: auto 100%;
+}
+html.theme-twilight-comet.interface-obsidian .or-session-disk-track i::before {
+  right: -24px;
+  background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 4px, rgba(0,0,0,.1) 4px 9px);
+  animation: tcRibbonAdvance 1.2s linear infinite;
+}
+html.theme-edge-runner.interface-obsidian .or-session-disk-track i::before {
+  left: -24px;
+  background-image: repeating-linear-gradient(90deg, rgba(10,10,12,.55) 0 3px, transparent 3px 10px);
+  animation: erSegments 1.1s linear infinite;
+}
+html.theme-rainy-garden.interface-obsidian .or-session-disk-track i::before {
+  right: -26px;
+  background-image: repeating-linear-gradient(105deg, rgba(255,255,255,.26) 0 2px, rgba(92,118,141,.16) 2px 11px);
+  animation: rgWater 1.5s linear infinite;
+}
+html.theme-silent-cherry.interface-obsidian .or-session-disk-track i::before {
+  right: -26px;
+  background-image: repeating-linear-gradient(100deg, rgba(255,255,255,.55) 0 3px, rgba(255,255,255,0) 3px 12px);
+  animation: scCurrent 1.8s linear infinite;
+}
+html.theme-herbal-apothecary.interface-obsidian .or-session-disk-track i::before {
+  right: -30px;
+  background-image: repeating-linear-gradient(110deg, rgba(232,239,233,.22) 0 4px, rgba(20,31,24,.12) 4px 13px);
+  animation: haLiquor 2s linear infinite;
+}
+html.theme-darling-red.interface-obsidian .or-session-disk-track i::before {
+  right: -28px;
+  background-image: repeating-linear-gradient(105deg, rgba(245,245,245,.26) 0 3px, rgba(18,18,22,.16) 3px 12px);
+  animation: drSweep 1.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .interface-obsidian .or-session-disk-track i::before { animation: none !important; }
+}
+
+
+/* Logs: each active level filter keeps the same semantic color as Classic. */
+.interface-obsidian .obsidian-view-host .level-chip.active.error {
+  color: #e58b91;
+  border-color: #4a2b2d;
+  background: #251415;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.warn {
+  color: #f2c14b;
+  border-color: #4a3c1b;
+  background: #221a08;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.success {
+  color: #76c859;
+  border-color: #234a1b;
+  background: #0d220d;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.info {
+  color: #5ebcff;
+  border-color: #1b3e5b;
+  background: #0a1926;
+}
+.interface-obsidian .obsidian-view-host .level-chip.active.debug {
+  color: #9aa7b4;
+  border-color: #2c3540;
+  background: #141a21;
+}
+
+
+/* Download URL field: derive a restrained surface from the active palette. */
+html.interface-obsidian .or-link-input {
+  background: color-mix(in srgb, var(--user-primary) 16%, var(--user-bg-base)) !important;
+  border: 1px solid color-mix(in srgb, var(--user-primary) 42%, var(--user-border)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--user-primary) 8%, transparent);
+}
+html.interface-obsidian .or-link-input input {
+  color: #fff !important;
+  background: transparent !important;
+}
+html.interface-obsidian .or-link-input input::placeholder {
+  color: color-mix(in srgb, #fff 68%, transparent) !important;
+}
+html.interface-obsidian.theme-silent-cherry .or-link-input {
+  background: #b03a56 !important;
+  border-color: #d45a78 !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+html.interface-obsidian.theme-silent-cherry .or-link-input input,
+html.interface-obsidian.theme-silent-cherry .or-link-input input::placeholder {
+  color: #fff !important;
+}
+
+/* Listener layout: inbox first, source/origin configuration underneath. */
+.interface-obsidian .listener-grid > .listener-feed { order: 0; }
+.interface-obsidian .listener-grid > .listener-config { order: 1; }
+
+
+/* Improve readability of the Scanner search card and Logs overview card. */
+.interface-obsidian .obsidian-view-host .scanner-search-panel .panel-heading h2 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.interface-obsidian .obsidian-view-host .scanner-search-panel .subtitle {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.interface-obsidian .obsidian-view-host .scanner-search-panel .flood-warning-text {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.interface-obsidian .obsidian-view-host .logs-hero-info > p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.interface-obsidian .obsidian-view-host .logs-hero-info .log-path {
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Unify the title size of the first card across Obsidian views. */
+.interface-obsidian .obsidian-view-host .view-container > .panel:first-child .panel-heading h2,
+.interface-obsidian .obsidian-view-host .scanner-search-panel .panel-heading h2,
+.interface-obsidian .obsidian-view-host .hero-copy h2,
+.interface-obsidian .obsidian-view-host .logs-hero-info h2,
+.interface-obsidian .obsidian-view-host .or-composer-copy h2 {
+  font-size: 18px !important;
+  line-height: 1.3;
+}
+.interface-obsidian .obsidian-view-host .view-container > .panel:first-child .panel-heading h2 svg,
+.interface-obsidian .obsidian-view-host .scanner-search-panel .panel-heading h2 svg,
+.interface-obsidian .obsidian-view-host .hero-copy h2 svg,
+.interface-obsidian .obsidian-view-host .logs-hero-info h2 svg,
+.interface-obsidian .obsidian-view-host .or-composer-copy h2 svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+/* Match the introductory typography of every Obsidian view to Scanner/History. */
+.interface-obsidian .obsidian-view-host .listener-hero .hero-kicker,
+.interface-obsidian .obsidian-view-host .logs-hero-info .hero-kicker,
+.interface-obsidian .obsidian-view-host .settings-panel-full > .panel-heading .eyebrow,
+.interface-obsidian .obsidian-view-host .or-composer-copy .or-kicker {
+  font-size: 9px !important;
+  line-height: 1.4;
+  letter-spacing: .14em;
+}
+.interface-obsidian .obsidian-view-host .listener-hero .hero-kicker svg,
+.interface-obsidian .obsidian-view-host .logs-hero-info .hero-kicker svg,
+.interface-obsidian .obsidian-view-host .settings-panel-full > .panel-heading .eyebrow svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+}
+.interface-obsidian .obsidian-view-host .listener-hero h2,
+.interface-obsidian .obsidian-view-host .logs-hero-info h2,
+.interface-obsidian .obsidian-view-host .settings-panel-full > .panel-heading h2,
+.interface-obsidian .obsidian-view-host .or-composer-copy h2 {
+  font-size: 18px !important;
+  line-height: 1.3;
+}
+.interface-obsidian .obsidian-view-host .listener-hero p,
+.interface-obsidian .obsidian-view-host .logs-hero-info > p,
+.interface-obsidian .obsidian-view-host .or-composer-copy > p {
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+.interface-obsidian .obsidian-view-host .logs-hero-info .log-path {
+  font-size: 12px !important;
+  line-height: 1.55;
+}
+.interface-obsidian .obsidian-view-host .or-composer-hint {
+  font-size: 12px !important;
+  line-height: 1.55;
+}
+
+/* Keep the download field in its original position and place the range note directly below it. */
+.interface-obsidian .obsidian-view-host .or-download-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, auto);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 3px;
+  padding: 14px 18px !important;
+}
+.interface-obsidian .obsidian-view-host .or-composer-copy {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+.interface-obsidian .obsidian-view-host .or-composer-copy > p {
+  margin-bottom: 0;
+}
+.interface-obsidian .obsidian-view-host .or-composer-controls {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+.interface-obsidian .obsidian-view-host .or-composer-hint {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  margin: 0 !important;
+  transform: none;
+}
+@media (max-width: 900px) {
+  .interface-obsidian .obsidian-view-host .or-download-composer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 8px;
+  }
+  .interface-obsidian .obsidian-view-host .or-composer-copy,
+  .interface-obsidian .obsidian-view-host .or-composer-controls,
+  .interface-obsidian .obsidian-view-host .or-composer-hint {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .interface-obsidian .obsidian-view-host .or-composer-controls {
+    width: 100%;
+  }
+}
+
+
+/* Silent Cherry — accessibility pass for the Obsidian interface.
+   Keep the rose palette, but switch every workstation surface to light-theme
+   contrast instead of carrying the dark-interface white text and black cards. */
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace {
+  --or-text: #38252D;
+  --or-muted: #705B64;
+  --or-faint: #806D75;
+  color: var(--or-text);
+  color-scheme: light;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-stage-heading h1,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-head h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-stats strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-empty strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item-top strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-user strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-total-speed,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-account,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h1,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h3,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host h4,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-copy h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-card strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-line strong {
+  color: #38252D !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-connection,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-toggle,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item-bottom,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-user small,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host small,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-copy p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-hero p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-line small,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .helper-text,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-card small {
+  color: #705B64 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-commandbar {
+  background: #fff9fb;
+  border-bottom-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-brand-copy strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-speed {
+  color: #38252D !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-navigation button:hover {
+  background: rgba(176,58,86,.08);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-icon-button,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-toggle,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-logout {
+  color: #62434F;
+  background: #fff8fa;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-quick-popover {
+  color: #38252D;
+  background: #fff9fb;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-popover-heading,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-quick-popover > button,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-shutdown-row {
+  color: #49313B;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-quick-popover > button:hover {
+  color: #38252D;
+  background: #f8e8ee;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-switch i {
+  background: #d9c4cc;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-switch i::after {
+  background: #fff;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-stage,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector {
+  background: var(--user-bg-base);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector {
+  border-left-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-inspector-stats > div,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-icon-button {
+  background: #fff9fb;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-queue-empty > span {
+  color: #806a73;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar {
+  background: #fff9fb;
+  border-top-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-version {
+  border-left-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .panel,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-hero,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-group,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-accordion > * {
+  color: #38252D;
+  background: #fff9fb;
+  border-color: #e6cbd4;
+  box-shadow: 0 3px 12px rgba(105,48,68,.045);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-hero,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-hero {
+  background: linear-gradient(115deg, #fff8fa, #f8eaf0);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stats-grid,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stats-grid .stat-card {
+  background: #fff8fa;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-chip,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-item,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .obsidian-scanner-filters,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-1 .scanner-input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-add input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-2 .compact-input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-2 .compact-number {
+  color: #38252D;
+  background: #fff9fb;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host textarea {
+  color: #38252D;
+  background-color: #fff9fb;
+  border-color: #dfc1cb;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host textarea::placeholder {
+  color: #927d85;
+  opacity: 1;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row .file-info strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-item .file-info strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .recent-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-message,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table td {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row .file-info span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .listener-item .file-info span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-time,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-category,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .log-detail,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table th,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-row-2 .compact-label,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-search-panel .subtitle,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-scanner-filters summary small {
+  color: #806a73 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .download-row .row-actions button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .level-chip,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-results-panel .btn-compact {
+  color: #62434F;
+  background: #fff5f8;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .level-chip.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.active {
+  color: #8f2948;
+  background: #f8dfe8;
+  border-color: #d99bad;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table th {
+  background: #f8eaf0;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-table tr:hover td,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .recent-row:hover {
+  background: #fbedf2;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-name,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-info strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-info > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-size,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-meta {
+  color: #62434F;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-download-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-download-composer,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip {
+  background: #fff9fb;
+  border-color: #e6cbd4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-visual,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-art {
+  color: #9b3656;
+  background: linear-gradient(135deg, #f8e5ec, #f2dce5);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-file-icon,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-drag-handle,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-actions button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-actions button {
+  color: #8f2948;
+  background: #fff5f8;
+  border-color: #e4c4cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-composer-copy h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-heading h2,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-title h3,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip strong {
+  color: #38252D !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-composer-copy p,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-composer-hint,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-strip span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-title > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-section-title > strong {
+  color: #705B64 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-link-input {
+  background: #f8e4eb !important;
+  border-color: #d99bad !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-link-input input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-link-input input::placeholder {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace svg,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host svg {
+  color: inherit;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .hero-kicker,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-kicker,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .obsidian-overline {
+  color: #963552 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-empty-glyph,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .stat-icon {
+  color: #963552;
+  background: #f8e4eb;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-toast.success {
+  color: #286746;
+  background: #e8f5ed;
+  border-color: #b8dec7;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-toast.error {
+  color: #9b2945;
+  background: #fbe9ed;
+  border-color: #e8b8c4;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-flood-banner {
+  color: #8f2948;
+  background: #f9e5ec;
+  border-bottom-color: #e6c3cf;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar i,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-connection i {
+  box-shadow: none;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-view-host {
+  scrollbar-color: #d4a9b8 transparent;
+}
+
+
+/* Silent Cherry follow-up: match the Classic panel's readable controls and accents. */
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-service,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-limit,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-speed-limit,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-total-speed,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-account,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar .status-version,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace .obsidian-statusbar svg {
+  color: #38252D !important;
+}
+
+/* File-type labels in the download history were inheriting a pale foreground. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-history-art > span,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-card-visual .or-file-kind {
+  color: #8F2948 !important;
+  background: #F8DDE7;
+  border-color: #D99BAD;
+}
+
+/* Both disk indicators use the same theme gradient as Classic's .disk-bar .fill. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .disk-bar .fill {
+  background: var(--user-gradient) !important;
+}
+
+/* The log viewport follows Classic: theme base surface, with distinct readable rows. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list {
+  background: var(--user-bg-base) !important;
+  border-color: var(--user-border) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-row {
+  color: #49313B;
+  background: transparent;
+  border-bottom-color: #EAD5DD;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-row:hover {
+  background: var(--user-surface) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-message {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-time,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-category,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-list .log-detail {
+  color: #806A73 !important;
+}
+
+/* Native selects and custom dropdown/popover menus must not fall back to gray OS surfaces. */
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select,
+html.theme-silent-cherry.interface-obsidian .obsidian-workspace select option,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select option {
+  color: #49313B !important;
+  background-color: #FFF9FB !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="menu"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="listbox"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .dropdown-menu,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .name-dropdown,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .bulk-name-dropdown,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-name-mode-dropdown,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .topic-picker,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-menu,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-dropdown {
+  color: #49313B !important;
+  background: #FFF9FB !important;
+  border-color: #E4C4CF !important;
+  box-shadow: 0 8px 24px rgba(105,48,68,.14);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="menu"] button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="option"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .dropdown-menu button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .name-dropdown button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .bulk-name-dropdown button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-name-mode-dropdown button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-menu button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-dropdown button {
+  color: #49313B !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="menu"] button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host [role="option"]:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .dropdown-menu button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .name-dropdown button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .bulk-name-dropdown button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .chat-name-mode-dropdown button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-menu button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-source-dropdown button:hover {
+  color: #38252D !important;
+  background: #F8E8EE !important;
+}
+
+
+/* Silent Cherry: make Logs search and every native selector match the Classic palette. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box {
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 8px;
+  color: #963552 !important;
+  background: #F8E4EB !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box:focus-within {
+  border-color: #B03A56 !important;
+  box-shadow: 0 0 0 3px rgba(176,58,86,.14) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box input {
+  min-height: 36px;
+  color: #49313B !important;
+  background: transparent !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .logs-toolbar .search-box input::placeholder {
+  color: #806A73 !important;
+  opacity: 1;
+}
+
+/* Sort, page-size, history filters and Settings unit selectors use the same
+   rose-tinted control surface as the Classic panel's Silent Cherry theme. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .history-pager .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view select {
+  color: #49313B !important;
+  background-color: #F8E4EB !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 8px;
+  box-shadow: none;
+  color-scheme: light;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select:focus,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select:focus,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select:focus {
+  border-color: #B03A56 !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(176,58,86,.14) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host select option,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .pager-select option,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select option {
+  color: #49313B !important;
+  background: #FFF9FB !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .cat-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+}
+
+/* Settings has several compact unit/mode selectors; keep their dimensions but
+   apply the exact same light rose surface and readable text as Classic. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-line select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .proxy-inline-fields select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .userbot-controls select {
+  color: #49313B !important;
+  background-color: #F8E4EB !important;
+  border-color: #D99BAD !important;
+}
+
+/* Ensure both disk-space indicators really render the Classic theme gradient. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-session-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-disk-track > i,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .disk-bar .fill {
+  /* Match the exact Silent Cherry gradient used by Classic.
+     Keep this explicit image after the background shorthand so it cannot be reset. */
+  background: transparent !important;
+  background-image: linear-gradient(
+    120deg,
+    #e05275 0%,
+    #b82d55 50%,
+    #21a096 100%
+  ) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, #b82d55, transparent 65%) !important;
+  opacity: 1 !important;
+}
+
+
+/* Silent Cherry — Settings finishing pass, aligned with the Classic theme. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .about-row a,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .about-version {
+  color: #A92F50 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button {
+  color: #FFFFFF !important;
+  background: #A92F50 !important;
+  border-color: #A92F50 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button svg {
+  color: #FFFFFF !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button:hover {
+  color: #FFFFFF !important;
+  background: #8F2948 !important;
+  border-color: #8F2948 !important;
+}
+
+/* Telegram notification credentials and proxy fields: dark placeholders. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row input::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .proxy-input::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .token-row input::placeholder {
+  color: #49313B !important;
+  opacity: .78 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .proxy-input {
+  color: #38252D !important;
+}
+
+/* Bot file naming selector: same surface, border and arrow treatment as Logs origins. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-input-row select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  padding-right: 30px !important;
+  background-color: #F8E4EB !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 9px !important;
+  color: #49313B !important;
+}
+
+/* Detected chat badge: stronger hierarchy and dark readable text. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-chat-badge,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-chat-badge small {
+  color: #38252D !important;
+  font-size: 13px !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .notif-chat-badge strong {
+  color: #38252D !important;
+  font-size: 14px !important;
+  font-weight: 700;
+}
+
+/* Remote access status/notice (enabled or disabled) should be easy to read. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .setting-note,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .remote-access-status,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .remote-status {
+  color: #38252D !important;
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+
+/* Remove the gray range-input slab and use the dark cherry accent for both sliders. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 100%;
+  height: 22px;
+  margin: 5px 0;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  accent-color: #A92F50;
+  cursor: pointer;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #E7C5D0;
+  border: 0;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -5px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #A92F50;
+  box-shadow: 0 0 0 1px #A92F50;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #E7C5D0;
+  border: 0;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: #A92F50;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #A92F50;
+  box-shadow: 0 0 0 1px #A92F50;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host input.range-input[type="range"]:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Speed limit and minimum free-space unit pickers match the Logs origins select. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .speed-row select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  min-width: 66px;
+  padding: 13px 28px 13px 15px !important;
+  background-color: #F8E4EB !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 9px !important;
+  color: #49313B !important;
+  font: inherit !important;
+}
+
+
+/* Silent Cherry Settings: match Classic's light-gray accordion surfaces and fields. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-block {
+  background: color-mix(in srgb, var(--user-surface), transparent 12%) !important;
+  border-color: var(--user-border) !important;
+  box-shadow: 0 10px 30px var(--sc-shadow) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-block.open {
+  background: color-mix(in srgb, var(--user-surface), transparent 12%) !important;
+  border-color: var(--user-border) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-header {
+  color: var(--light-ink) !important;
+  background: transparent !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-header:hover {
+  background: color-mix(in srgb, var(--user-surface-light), transparent 28%) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-title strong,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-title small,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-chevron {
+  color: var(--light-ink) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body {
+  background: transparent !important;
+  border-top-color: var(--user-border) !important;
+}
+
+/* Settings text fields, token boxes and numeric inputs use the same light
+   base surface and border variables as the Classic Silent Cherry controls. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view textarea,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .token-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .notif-input-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .speed-row input,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .proxy-input {
+  background: var(--user-bg-base) !important;
+  border: 1px solid var(--user-border-light) !important;
+  color: var(--light-ink) !important;
+  box-shadow: none !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view textarea::placeholder {
+  color: var(--light-ink-soft) !important;
+  opacity: 1 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view textarea:focus {
+  border-color: var(--user-primary) !important;
+  box-shadow: 0 0 0 3px var(--user-glow) !important;
+}
+
+
+/* Silent Cherry Settings: flatten nested white cards so each accordion reads
+   as one continuous light-gray surface, like the Classic settings panel. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body > *,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-columns,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-group,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .setting-group,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .setting-line,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .setting-row,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-section,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .settings-card,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .notif-section,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .proxy-section {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Remove white inset surfaces from generic wrappers while keeping actual
+   form controls, buttons, switches and status badges independently styled. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body div:not(.accordion-icon),
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body section,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body article {
+  background-color: transparent !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body textarea {
+  background-color: var(--user-bg-base) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body select {
+  background-color: #F8E4EB !important;
+}
+
+
+/* Silent Cherry Obsidian: keep the unit selector and numeric field on the
+   same outer height; remove vertical padding that can distort native selects. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > input[type="number"],
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > select {
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  font: inherit !important;
+  line-height: normal !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > input[type="number"] {
+  padding-left: 15px !important;
+  padding-right: 15px !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .settings-view .accordion-body .speed-row > select {
+  padding-left: 15px !important;
+  padding-right: 28px !important;
+}
+
+/* Keep the program version in the same deep cherry tone as the repository link. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .about-version {
+  color: #8F2948 !important;
+}
+
+/* Match the Classic Silent Cherry clear-history button colors in every state. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button:hover,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .clear-history-button:focus-visible {
+  color: var(--light-alert) !important;
+  background: var(--light-alert-bg) !important;
+  border-color: color-mix(in srgb, var(--light-alert), transparent 78%) !important;
+}
+
+
+/* Silent Cherry: preserve each media filter's own color in the Obsidian Listener.
+   The broad .filter-tag.active palette rule above must not flatten these types. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-photos.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-photos.active:hover {
+  color: #101820 !important;
+  background: #38bdf8 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-videos.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-videos.active:hover {
+  color: #101820 !important;
+  background: #c084fc !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(192, 132, 252, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-audios.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-audios.active:hover {
+  color: #101820 !important;
+  background: #4ade80 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(74, 222, 128, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-docs.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-docs.active:hover {
+  color: #101820 !important;
+  background: #94a3b8 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(148, 163, 184, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-stickers.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .filter-tag.f-stickers.active:hover {
+  color: #101820 !important;
+  background: #f472b6 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, .3) !important;
+}
+
+/* The history sort and page-size menus use the same rose selector treatment
+   as Logs' source-category (.cat-select) control. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .or-section-actions .pager-select,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .history-pager .pager-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  min-height: 34px;
+  padding: 7px 30px 7px 10px !important;
+  color: #49313B !important;
+  background-color: #F8E4EB !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  color-scheme: light;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .or-section-actions .pager-select:focus,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .history-pager .pager-select:focus {
+  border-color: #B03A56 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(176, 58, 86, .14) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .or-section-actions .pager-select option,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .or-downloads-view .history-pager .pager-select option {
+  color: #49313B !important;
+  background: #FFF9FB !important;
+}
+
+
+/* Silent Cherry: Scanner/History media filters must retain the same per-type
+   colors as the Listener, despite the generic active-filter theme override. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-photos.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-photos.active:hover {
+  color: #101820 !important;
+  background: #38bdf8 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-videos.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-videos.active:hover {
+  color: #101820 !important;
+  background: #c084fc !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(192, 132, 252, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-audios.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-audios.active:hover {
+  color: #101820 !important;
+  background: #4ade80 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(74, 222, 128, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-docs.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-docs.active:hover {
+  color: #101820 !important;
+  background: #94a3b8 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(148, 163, 184, .3) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-stickers.active,
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .filter-tag.f-stickers.active:hover {
+  color: #101820 !important;
+  background: #f472b6 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, .3) !important;
+}
+
+/* Scanner minimum/maximum size unit controls: match Logs' source selector. */
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select {
+  display: inline-flex !important;
+  flex: 0 0 68px !important;
+  min-width: 68px !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select__control {
+  width: 68px !important;
+  min-width: 68px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 25px 0 9px !important;
+  color: #49313B !important;
+  background-color: #F8E4EB !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F2948' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  border: 1px solid #D99BAD !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 10px !important;
+  color-scheme: light;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select__control:focus {
+  border-color: #B03A56 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(176, 58, 86, .14) !important;
+}
+html.theme-silent-cherry.interface-obsidian .obsidian-view-host .scanner-view .size-filters-group .app-select__control option {
+  color: #49313B !important;
+  background: #FFF9FB !important;
+}
+
+
+/* Silent Cherry Obsidian navigation: use the exact two pink surfaces from
+   the Classic sidebar (selected = sakura-deep, hover = sakura). */
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active,
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active:hover {
+  color: #a94a67 !important;
+  background: color-mix(in srgb, var(--sc-sakura-deep) 40%, transparent) !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active svg {
+  color: #a94a67 !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button.active .or-rail-indicator {
+  background: #a94a67 !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button:not(.active):hover {
+  color: #a94a67 !important;
+  background: color-mix(in srgb, var(--sc-sakura) 30%, transparent) !important;
+}
+html.theme-silent-cherry.interface-obsidian .or-rail > button:not(.active):hover svg {
+  color: #a94a67 !important;
+}
+
+/* Botón de miniaturas del historial: mismo lenguaje que los interruptores
+   de la barra lateral, con estado activo cuando las miniaturas están visibles. */
+.interface-obsidian .or-thumbnail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--or-line);
+  border-radius: 8px;
+  color: var(--or-muted);
+  background: var(--or-surface);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+/* Silent Cherry sube el selector de orden del historial a 34px para su
+   tipografía más grande; el botón acompaña esa altura solo en ese tema. */
+html.theme-silent-cherry.interface-obsidian .or-thumbnail-toggle {
+  height: 34px;
+}
+.interface-obsidian .or-thumbnail-toggle:hover,
+.interface-obsidian .or-thumbnail-toggle.active {
+  color: var(--or-electric);
+  border-color: var(--or-crimson);
+  background: color-mix(in srgb, var(--or-electric) 10%, var(--or-surface));
+}
+.interface-obsidian .or-thumbnail-toggle:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+@keyframes orThumbnailSpin {
+  to { transform: rotate(360deg); }
+}
+.interface-obsidian .or-thumbnail-toggle .or-thumbnail-spin {
+  animation: orThumbnailSpin .85s linear infinite;
+}
+
+/* Miniatura cacheada dentro del marco de arte del historial. */
+.interface-obsidian .or-history-art .or-history-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

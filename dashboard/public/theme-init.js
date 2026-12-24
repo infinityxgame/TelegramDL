@@ -15,6 +15,10 @@
 /* eslint-disable prettier/prettier, no-unused-vars, no-empty -- extracción verbatim de index.html (SEC-07) */
 ;(function () {
   try {
+    // Restore the selected interface layout before the first Vue render.
+    if (localStorage.getItem('tgdl_interface_variant') === 'obsidian') {
+      document.documentElement.classList.add('interface-obsidian')
+    }
     const user = JSON.parse(localStorage.getItem('tgdl_user') || 'null')
     if (user && user.color_id !== undefined) {
       const themeMap = {
@@ -361,6 +365,13 @@
           textDim: '#8e8e93',
           gradient:
             'linear-gradient(135deg, #007aff 0%, #0a84ff 50%, #5ac8fa 100%)'
+        },
+        24: {
+          primary: '#39C8F2', accent: '#55E0D0',
+          bgBase: '#091522', bgTop: '#102236', surface: '#102033', surfaceLight: '#172B40',
+          border: '#29445B', borderLight: '#355A72', iconBg: '#17364B',
+          glow: 'rgba(57, 200, 242, 0.18)', textDim: '#91AABD',
+          gradient: 'linear-gradient(120deg, #39C8F2 0%, #55E0D0 100%)'
         }
       }
       const theme = themeMap[user.color_id] || themeMap[5]
@@ -385,7 +396,8 @@
         20: 'theme-osx',
         21: 'theme-herbal-apothecary',
         22: 'theme-darling-red',
-        23: 'theme-udyat'
+        23: 'theme-udyat',
+        24: 'theme-obsidian-rose'
       }
       var lightThemeIds = [19]
       var themeId = themeMap[user.color_id] ? user.color_id : 5

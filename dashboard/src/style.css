@@ -1041,6 +1041,20 @@ html.theme-light select option {
 .recent-size {
   color: var(--user-text-dim);
 }
+/* Extensión del archivo junto al nombre: pastilla compacta con los colores
+   del tema para que se lea en fondos claros y oscuros. */
+.recent-ext {
+  flex: none;
+  padding: 2px 5px;
+  border: 1px solid var(--user-border);
+  border-radius: 5px;
+  background: var(--user-surface-light);
+  color: var(--user-text-dim);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
 .badge {
   font-size: 10px;
   padding: 4px 8px;
@@ -1968,4 +1982,16 @@ footer {
   .app-shell.sidebar-collapsed .sidebar-user-badge { justify-content: space-between; width: auto; padding: 8px 10px; }
   .app-shell.sidebar-collapsed .sidebar-user-badge .user-info { display: flex; }
   .app-shell.sidebar-collapsed .sidebar-status { display: none; }
+}
+
+/* Keep the download speed and minimum free-space unit selectors exactly as
+   tall as their adjacent numeric fields in every theme and interface. */
+.settings-view .speed-row > input[type="number"],
+.settings-view .speed-row > select {
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: normal !important;
 }

@@ -1106,6 +1106,7 @@ const sendTestNotification = async () => {
         </div>
 
         <div class="settings-accordion">
+
           <AppAccordion
             :title="t('settings.downloadsTitle')"
             :description="t('settings.downloadsSub')"
@@ -1292,7 +1293,7 @@ const sendTestNotification = async () => {
             </div>
           </AppAccordion>
 
-          <!-- 2. Temas -->
+          <!-- Temas: variantes de interfaz primero y todas las paletas debajo. -->
           <AppAccordion
             :title="t('settings.themesTitle')"
             :description="t('settings.themesSub')"
@@ -1302,6 +1303,33 @@ const sendTestNotification = async () => {
             <template #icon>
               <Palette :size="15" />
             </template>
+
+            <!-- Variantes de interfaz: primero, antes de las paletas. -->
+            <div class="settings-group color-group interface-variant-group">
+              <span class="setting-label">{{ t('settings.interfaceVariantLabel') }}</span>
+              <div class="themes-list interface-variant-list">
+                <button
+                  type="button"
+                  class="theme-chip interface-variant-chip"
+                  :class="{ active: (props.settings.interface_variant || 'classic') === 'classic' }"
+                  :aria-pressed="(props.settings.interface_variant || 'classic') === 'classic'"
+                  @click="patch({ interface_variant: 'classic' })"
+                >
+                  <span class="theme-name">{{ t('settings.interfaceClassic') }}</span>
+                  <small>{{ t('settings.interfaceClassicSub') }}</small>
+                </button>
+                <button
+                  type="button"
+                  class="theme-chip interface-variant-chip"
+                  :class="{ active: props.settings.interface_variant === 'obsidian' }"
+                  :aria-pressed="props.settings.interface_variant === 'obsidian'"
+                  @click="patch({ interface_variant: 'obsidian' })"
+                >
+                  <span class="theme-name">{{ t('settings.interfaceObsidian') }}</span>
+                  <small>{{ t('settings.interfaceObsidianSub') }}</small>
+                </button>
+              </div>
+            </div>
 
             <div class="settings-columns">
               <!-- Paleta de Color y Tema -->
@@ -1465,7 +1493,7 @@ const sendTestNotification = async () => {
             </div>
           </AppAccordion>
 
-          <!-- 3. Idioma -->
+          <!-- 4. Idioma -->
           <AppAccordion
             :title="t('settings.langTitle')"
             :description="t('settings.langSub')"

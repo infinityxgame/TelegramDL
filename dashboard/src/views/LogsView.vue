@@ -671,6 +671,36 @@ onUnmounted(() => {
   background: #141a21;
 }
 
+
+/* Keep every control in the Logs toolbar at one shared height in both shells
+   and every theme. The input's own vertical padding previously made the search
+   field taller than the adjacent select and action buttons. */
+.toolbar-right > .cat-select,
+.toolbar-right > .search-box,
+.toolbar-right > .tool-button {
+  box-sizing: border-box;
+  height: 34px !important;
+  min-height: 34px !important;
+  align-self: center;
+}
+.toolbar-right > .cat-select,
+.toolbar-right > .tool-button {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.toolbar-right > .search-box {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.toolbar-right > .search-box input {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: normal;
+}
+
 .toolbar-right {
   display: flex;
   align-items: center;

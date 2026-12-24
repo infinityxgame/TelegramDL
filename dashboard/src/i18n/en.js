@@ -98,6 +98,9 @@ export default {
     rangeHint:
       'For message or story ranges (e.g.: .../100-250 or .../s/1-10), the maximum allowed is 500 per task.',
     unlockCallbacksLabel: 'Unlock message buttons (ephemeral)',
+    thumbnailsLabel: 'History thumbnails (requires ffmpeg)',
+    thumbnailsShow: 'Show thumbnails',
+    thumbnailsHide: 'Hide thumbnails',
     statActive: 'ACTIVE',
     statActiveSub: 'of {n} allowed',
     statQueued: 'QUEUED',
@@ -136,6 +139,22 @@ export default {
       sizeDesc: 'Size (largest)',
       sizeAsc: 'Size (smallest)',
       status: 'Status'
+    },
+    ffmpeg: {
+      title: 'Thumbnails require ffmpeg',
+      intro:
+        'Thumbnails for photos, videos and audio with cover art are generated with ffmpeg on the computer running tgdown. Install it and turn the button on again; if it was already installed, restart the application so it is detected.',
+      copyCommand: 'Copy command',
+      commandCopied: 'Command copied',
+      windows: 'Windows',
+      windowsCommand: 'winget install Gyan.FFmpeg',
+      macos: 'macOS',
+      macosCommand: 'brew install ffmpeg',
+      linux: 'Linux',
+      linuxNote:
+        'Each distribution uses a different package manager. Examples:',
+      linuxCommands:
+        'sudo apt install ffmpeg\nsudo dnf install ffmpeg\nsudo pacman -S ffmpeg'
     },
     openFolder: 'Open folder',
     openFile: 'Open file',
@@ -427,6 +446,14 @@ export default {
       "Whatever comes from a watched chat goes into a subfolder with its name; if the name can't be written to disk, its ID is used.",
     minimizeToTrayTitle: 'Minimize to System Tray',
     minimizeToTraySub: 'Hides the window into the system tray when minimized',
+    interfaceVariantTitle: 'Interface variants',
+    interfaceVariantSub:
+      'Choose the dashboard layout independently from its color theme.',
+    interfaceVariantLabel: 'Dashboard layout',
+    interfaceClassic: 'Classic',
+    interfaceClassicSub: 'TelegramDL’s traditional layout.',
+    interfaceObsidian: 'Obsidian',
+    interfaceObsidianSub: 'Workspace with panels, cards and a live inspector.',
     themesTitle: 'Themes and color',
     themesSub: 'Accent color, panel themes and loader color',
     accentTitle: 'Accent Color and Theme',
@@ -743,6 +770,38 @@ export default {
     downloadItemError: 'Error downloading {id}:',
     updateNameError: 'Error updating name for {id}:',
     audioBlocked: 'Audio blocked by browser:'
+  },
+
+  obsidian: {
+    channelsSources: 'CHANNELS & SOURCES',
+    sourcesWatching: 'configured sources',
+    noSources: 'No chats configured yet',
+    manageSources: 'Manage sources',
+    totalDownloadSpeed: 'Total download speed',
+    activeConnections: 'Active and queued tasks',
+    diskSpace: 'Disk space',
+
+    quickControls: 'Quick controls',
+    close: 'Close',
+    workspace: 'WORKSPACE',
+    liveInspector: 'LIVE INSPECTOR',
+    downloadQueue: 'Download queue',
+    activeLimit: 'Active limit',
+    transferRate: 'Transfer rate',
+    queueClear: 'Queue is clear',
+    queueHint: 'New downloads will appear here.',
+    viewAllQueue: 'View all {n} active downloads',
+    hideInspector: 'Hide inspector',
+    showQueue: 'Show queue',
+    downloading: 'Downloading',
+    paused: 'Paused',
+    queued: 'Queued',
+    systemTray: 'System tray',
+    telegramMedia: 'Telegram media',
+    telegramAccount: 'Telegram account',
+    trayEnabled: 'Tray enabled',
+    trayDisabled: 'Tray disabled',
+    filters: 'Media, dates and file sizes'
   },
 
   tray: {
