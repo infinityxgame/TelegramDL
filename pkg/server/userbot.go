@@ -51,7 +51,9 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
+	case "storage":
+		response = userbotPlainStatusText(s.buildStorageMessageText())
 	case "status":
 		// Usa el mismo contenido del /status del Bot API, sin estadísticas históricas.
 		response = userbotPlainStatusText(s.buildStatusMessageText())

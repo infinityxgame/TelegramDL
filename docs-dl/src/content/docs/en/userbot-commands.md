@@ -50,6 +50,7 @@ Userbot uses your own Telegram account. Commands must be sent from that account,
 | `-start` | Displays help and the command list. |
 | `-help` | Displays the same help as `-start`. |
 | `-status` | Shows a snapshot of the current download status. |
+| `-storage` | Shows total and available space on the downloads drive, with a usage progress bar. |
 | `-speed` | Checks or changes the global speed limit. |
 | `-skip` | Skips the active download or, if none exists, the first queued task. |
 | `-pause` | Pauses or resumes the download queue. |
@@ -74,6 +75,10 @@ Shows a snapshot of the queue at that moment, using the same status summary as t
 - Number of active or pending tasks.
 
 If downloads are in progress, active tasks are shown first; otherwise, queued or paused tasks are displayed. This is a one-time snapshot: **it does not update periodically**. It does not include historical totals for completed, failed, or cancelled downloads.
+
+### `-storage` — Disk storage
+
+Shows the usage of the drive containing the configured downloads folder. The 20-segment progress bar represents the percentage of disk space occupied; below it, TelegramDL displays the drive's total capacity and currently available space. The reported free space is the actual value and does not subtract queued or active downloads. The reply is automatically deleted according to the Userbot message-deletion setting.
 
 ### `-speed` — Check or change speed
 

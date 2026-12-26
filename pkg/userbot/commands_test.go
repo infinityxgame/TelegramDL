@@ -10,6 +10,7 @@ func TestParseCommand(t *testing.T) {
 		ok bool
 	}{
 		{"basic", "-status", "status", true},
+		{"storage", "-storage", "storage", true},
 		{"speed args", "-speed 5MB", "speed", true},
 		{"speed multiple args parsed for validation", "-speed 5 MB", "speed", true},
 		{"skip", "-skip", "skip", true},
