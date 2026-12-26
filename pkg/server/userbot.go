@@ -51,10 +51,28 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
 	case "status":
 		// Usa el mismo contenido del /status del Bot API, sin estadísticas históricas.
 		response = userbotPlainStatusText(s.buildStatusMessageText())
+	case "history":
+		page := 1
+		if len(command.Args) > 1 {
+			response = "Uso: -history [página]. Ejemplo: -history 2."
+			break
+		}
+		if len(command.Args) == 1 {
+			parsed, err := strconv.Atoi(command.Args[0])
+			if err != nil || parsed < 1 {
+				response = "La página debe ser un número entero mayor que cero. Ejemplo: -history 2."
+				break
+			}
+			page = parsed
+		}
+		historyStarted := time.Now()
+		historyItems := s.botHistoryItems()
+		response = userbotHistoryText(historyItems, page)
+		log.Printf("[USERBOT] history page=%d items=%d build_time=%s", page, len(historyItems), time.Since(historyStarted))
 	case "speed":
 		s.mu.RLock()
 		current := s.config.SpeedLimit
@@ -168,17 +186,28 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	if replyTo > 0 {
 		responseReplyToID = replyTo
 	}
-	responseID, err := s.clientMgr.SendMessageToPeerWithID(ctx, msg.PeerID, responseReplyToID, response)
-	if err != nil { return err }
-	// Remove the command as soon as it has been handled. The reply remains
-	// visible for the configured lifetime.
-	deleteCtx, cancelDelete := context.WithTimeout(context.Background(), 8*time.Second)
-	if err := s.clientMgr.DeleteMessageFromPeer(deleteCtx, msg.PeerID, msg.ID); err != nil {
-		// Deletion failure must not hide an otherwise successful command.
-		log.Printf("[USERBOT] could not delete command message %d: %v", msg.ID, err)
+	historySendStarted := time.Now()
+	sendCtx, cancelSend := context.WithTimeout(ctx, 15*time.Second)
+	responseID, err := s.clientMgr.SendMessageToPeerWithID(sendCtx, msg.PeerID, responseReplyToID, response)
+	cancelSend()
+	if err != nil {
+		if command.Name == "history" {
+			log.Printf("[USERBOT] history response send failed after %s: %v", time.Since(historySendStarted), err)
+		}
+		return err
 	}
-	cancelDelete()
-	if responseID > 0 {
+	// El borrado del comando no debe bloquear el dispatcher de Telegram ni
+	// retrasar el procesamiento de los siguientes comandos.
+	commandPeer := msg.PeerID
+	commandMessageID := msg.ID
+	go func() {
+		deleteCtx, cancelDelete := context.WithTimeout(context.Background(), 8*time.Second)
+		defer cancelDelete()
+		if err := s.clientMgr.DeleteMessageFromPeer(deleteCtx, commandPeer, commandMessageID); err != nil {
+			log.Printf("[USERBOT] could not delete command message %d: %v", commandMessageID, err)
+		}
+	}()
+	if command.Name != "history" && responseID > 0 {
 		time.AfterFunc(time.Duration(ttlSeconds)*time.Second, func() {
 			cleanupCtx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 			defer cancel()
@@ -188,6 +217,65 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		})
 	}
 	return nil
+}
+
+
+const userbotHistoryPageSize = 10
+const userbotHistoryMaxNameRunes = 120
+
+// userbotHistoryText genera una página compacta de texto plano. Los nombres se
+// normalizan y limitan para que una entrada anómala no haga superar el límite
+// de longitud de mensajes de Telegram.
+func userbotHistoryText(items []storage.DownloadItem, page int) string {
+	if len(items) == 0 {
+		return "Historial de descargas\n\nTodavía no hay descargas completadas, canceladas o fallidas."
+	}
+	pageCount := (len(items) + userbotHistoryPageSize - 1) / userbotHistoryPageSize
+	if page < 1 {
+		page = 1
+	}
+	if page > pageCount {
+		return fmt.Sprintf("Esa página no existe. El historial tiene %d páginas. Usa -history %d para ver la última.", pageCount, pageCount)
+	}
+	start := (page - 1) * userbotHistoryPageSize
+	end := start + userbotHistoryPageSize
+	if end > len(items) {
+		end = len(items)
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "Historial de descargas — Página %d/%d\n", page, pageCount)
+	fmt.Fprintf(&b, "Mostrando %d–%d de %d\n\n", start+1, end, len(items))
+	for i := start; i < end; i++ {
+		item := items[i]
+		name := strings.TrimSpace(item.FileName)
+		if name == "" {
+			name = strings.TrimSpace(item.OriginalFileName)
+		}
+		if name == "" {
+			name = fmt.Sprintf("Mensaje %d", item.MessageID)
+		}
+		name = strings.NewReplacer("\r", " ", "\n", " ").Replace(name)
+		runes := []rune(name)
+		if len(runes) > userbotHistoryMaxNameRunes {
+			name = string(runes[:userbotHistoryMaxNameRunes-1]) + "…"
+		}
+		status := "Cancelada"
+		switch item.Status {
+		case "completed":
+			status = "Completada"
+		case "failed":
+			status = "Fallida"
+		}
+		size := strings.TrimSpace(item.TotalStr)
+		if size == "" && item.TotalBytes > 0 {
+			size = config.FormatBytes(float64(item.TotalBytes))
+		}
+		if size == "" {
+			size = "tamaño desconocido"
+		}
+		fmt.Fprintf(&b, "%d. %s\n   %s · %s\n", i+1, name, status, size)
+	}
+	return b.String()
 }
 
 // userbotPlainStatusText adapta el texto HTML del Bot API a texto plano MTProto.
