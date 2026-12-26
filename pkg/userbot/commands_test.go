@@ -10,6 +10,7 @@ func TestParseCommand(t *testing.T) {
 		ok bool
 	}{
 		{"basic", "-status", "status", true},
+		{"storage", "-storage", "storage", true},
 		{"speed args", "-speed 5MB", "speed", true},
 		{"speed multiple args parsed for validation", "-speed 5 MB", "speed", true},
 		{"skip", "-skip", "skip", true},
@@ -18,7 +19,9 @@ func TestParseCommand(t *testing.T) {
 		{"arguments disallowed", "-status now", "", false},
 		{"embedded mention", "yo descargo usando -download", "", false},
 		{"unknown", "-cualquiercosa", "", false},
-		{"history removed", "-history", "", false},
+		{"history default page", "-history", "history", true},
+		{"history page two", "-history 2", "history", true},
+		{"history invalid argument still parsed", "-history abc", "history", true},
 		{"punctuation", "-download,", "", false},
 		{"empty", "   ", "", false},
 		{"not a command", "status", "", false},

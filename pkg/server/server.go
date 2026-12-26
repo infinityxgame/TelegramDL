@@ -5422,6 +5422,11 @@ func (s *Server) runBotListener(ctx context.Context, token string, authorizedCha
 				continue
 			}
 
+			if cmd == "/storage" {
+				n.SendMessage(ctx, s.buildStorageMessageText())
+				continue
+			}
+
 			if cmd == "/status" {
 				initialText := s.buildStatusMessageText()
 				msgID, err := n.SendMessageGetIDSync(ctx, initialText)
@@ -5757,6 +5762,58 @@ func (s *Server) resolveBotMediaMsg(ctx context.Context, botUserID int64) (*tg.M
 	}
 
 	return nil, errors.New("no media message found in recent history")
+}
+
+func (s *Server) buildStorageMessageText() string {
+	s.mu.RLock()
+	folder := strings.TrimSpace(s.config.DownloadFolder)
+	s.mu.RUnlock()
+	if folder == "" {
+		return "No se pudo determinar la carpeta de descargas configurada."
+	}
+
+	// Sin pasar tareas activas, GetDiskUsage informa el espacio libre real
+	// del volumen, no una proyección que reste las descargas pendientes.
+	disk, err := downloader.GetDiskUsage(folder)
+	if err != nil {
+		log.Printf("[STORAGE] no se pudo consultar el espacio del disco: %v", err)
+		return "No se pudo consultar el espacio del disco de descargas."
+	}
+	return storageUsageMessageText(disk)
+}
+
+// storageUsageMessageText mantiene el mismo diseño de barra de 20 segmentos
+// que /status. El porcentaje representa el espacio ocupado del volumen.
+func storageUsageMessageText(disk *downloader.DiskInfo) string {
+	if disk == nil || disk.Total <= 0 {
+		return "No se pudo obtener información válida del disco de descargas."
+	}
+
+	pct := disk.Percent
+	if pct < 0 {
+		pct = 0
+	} else if pct > 100 {
+		pct = 100
+	}
+	filled := int((pct / 100.0) * 20.0)
+	if filled < 0 {
+		filled = 0
+	} else if filled > 20 {
+		filled = 20
+	}
+	bar := strings.Repeat("⬢", filled) + strings.Repeat("⬡", 20-filled)
+
+	total := disk.TotalStr
+	if total == "" {
+		total = config.FormatBytes(float64(disk.Total))
+	}
+	free := disk.FreeStr
+	if free == "" {
+		free = config.FormatBytes(float64(disk.Free))
+	}
+
+	return fmt.Sprintf("<b>Almacenamiento</b>\n\n<code>%s %.1f%%</code>\n\n<b>Espacio total:</b> %s\n<b>Espacio disponible:</b> %s",
+		bar, pct, html.EscapeString(total), html.EscapeString(free))
 }
 
 func (s *Server) buildStatusMessageText() string {

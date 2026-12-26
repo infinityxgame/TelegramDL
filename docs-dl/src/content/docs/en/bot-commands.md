@@ -13,6 +13,7 @@ To use these commands, open the private chat with the bot configured under **Set
 | :--- | :--- |
 | `/start` | Displays the welcome message, explains how to add downloads, and lists the available commands. |
 | `/status` | Shows the current download progress and status. |
+| `/storage` | Shows disk usage for the configured downloads drive, including total and available space. |
 | `/skip` | Skips the file currently being processed or, if none is active, the first queued file. |
 | `/pause` | Pauses the active queue or resumes paused downloads, depending on the queue state. |
 | `/speed` | Checks or changes the global download speed limit. |
@@ -39,6 +40,10 @@ Builds a download summary containing:
 - The total number of active or pending tasks.
 
 When downloads are in progress, up to three are displayed. If none are currently downloading, the bot displays queued or paused tasks instead. The message is refreshed every 5 seconds for one minute and then automatically deleted.
+
+### `/storage` — Disk storage
+
+Shows the usage of the drive containing the configured downloads folder. The message starts with a 20-segment progress bar showing the percentage of disk space occupied, followed by the total capacity and currently available space. It reports actual free space and does not subtract queued or active downloads.
 
 ### `/skip` — Skip the current file
 
