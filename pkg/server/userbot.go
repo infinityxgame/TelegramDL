@@ -207,7 +207,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 			log.Printf("[USERBOT] could not delete command message %d: %v", commandMessageID, err)
 		}
 	}()
-	if command.Name != "history" && responseID > 0 {
+	if responseID > 0 {
 		time.AfterFunc(time.Duration(ttlSeconds)*time.Second, func() {
 			cleanupCtx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 			defer cancel()
