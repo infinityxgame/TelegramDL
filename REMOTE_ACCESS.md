@@ -17,12 +17,15 @@ tus credenciales de Telegram sin ese token; el WebSocket lo pide igualmente
   frecuencia) más `/api/ipc/download` (solo desde el propio equipo, con las
   cabeceras `X-TGDL-Request: 1` y `Content-Type: application/json`);
 - la primera configuración de Telegram (`/api/auth/status`, `credentials`,
-  `send-code`, `verify-code`, `verify-2fa` y `logout`), que responde sin
-  token **solo mientras no exista ninguna sesión de Telegram guardada** y
-  exige además `POST` (`status` admite `GET`), cabecera `X-TGDL-Request: 1`,
-  `Content-Type: application/json` y un límite de 5 peticiones/minuto por
-  origen y 30/min global (el `429` lleva `Retry-After`). Con sesión guardada,
-  responde `401`.
+  `send-code`, `resend-code`, `verify-code`, `verify-2fa`, `qr/*` y `logout`),
+  que responde sin token **solo desde el propio equipo (`127.0.0.1` o
+  `localhost`) y mientras no exista ninguna sesión de Telegram autorizada**
+  (un fichero de sesión con el login a medias no cuenta como sesión), y exige
+  además `POST` (`status` y `qr/status` admiten `GET`), cabecera
+  `X-TGDL-Request: 1`, `Content-Type: application/json` y un límite de 5
+  peticiones/minuto por origen y 30/min global (el `429` lleva
+  `Retry-After`). Con sesión autorizada o desde una dirección no local,
+  responde `401`/`403`.
 
 ## Acceso desde tu propia red (WiFi de casa)
 

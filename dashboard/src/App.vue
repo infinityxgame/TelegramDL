@@ -18,7 +18,11 @@ import SettingsView from './views/SettingsView.vue'
 import ConfirmModal from './components/ConfirmModal.vue'
 import AuthWizard from './components/AuthWizard.vue'
 import RemoteLogin from './components/RemoteLogin.vue'
-import { hasStoredToken, useAuthToken } from './composables/useAuthToken'
+import {
+  hasStoredToken,
+  isLocalView,
+  useAuthToken
+} from './composables/useAuthToken'
 import { useConfirmModal } from './composables/useConfirmModal'
 import { Events, Window } from '@wailsio/runtime'
 import { useI18n } from './i18n'
@@ -71,6 +75,17 @@ const remoteLoginError = computed(() =>
   remoteLoginErrorKey.value ? t(remoteLoginErrorKey.value) : ''
 )
 const hasTelegramCredentials = ref(false)
+const telegramSessionActive = ref(false)
+
+// En un navegador local y sin sesión autorizada la API de configuración
+// inicial responde sin token (el servidor solo lo permite desde 127.0.0.1 o
+// localhost). En cuanto exista sesión, o si el acceso es remoto, se pide token.
+const localSetupWithoutToken = () =>
+  isLocalView() && !telegramSessionActive.value
+
+const updateRemoteLoginRequirement = () => {
+  needsRemoteLogin.value = !localSetupWithoutToken()
+}
 
 const downloads = ref([])
 const listenerItems = ref([])
@@ -90,7 +105,9 @@ const hydrated = ref(false)
 const logoUrl = `${import.meta.env.BASE_URL}telegramdl-android-icon.svg`
 const activeView = ref('downloads')
 const mobileMenuOpen = ref(false)
-const sidebarCollapsed = ref(localStorage.getItem('tgdl_sidebar_collapsed') === 'true')
+const sidebarCollapsed = ref(
+  localStorage.getItem('tgdl_sidebar_collapsed') === 'true'
+)
 const toggleSidebarCollapsed = () => {
   sidebarCollapsed.value = !sidebarCollapsed.value
   localStorage.setItem('tgdl_sidebar_collapsed', String(sidebarCollapsed.value))
@@ -114,10 +131,13 @@ const checkTelegramCredentials = async () => {
     // autenticación por token en navegadores.
     hasTelegramCredentials.value =
       data.has_credentials === true || data.is_configured === true
+    telegramSessionActive.value =
+      data.has_active_session === true || data.is_configured === true
     return hasTelegramCredentials.value
   } catch {
     // Si falla, asumimos que no hay credenciales por seguridad
     hasTelegramCredentials.value = false
+    telegramSessionActive.value = false
     return false
   }
 }
@@ -137,7 +157,10 @@ const settings = reactive({
   speed_limit: { value: 0, unit: 'MB' },
   min_free_space: { value: 0, unit: 'GB' },
   color_id: getStoredThemeId() ?? 5,
-  interface_variant: localStorage.getItem('tgdl_interface_variant') === 'obsidian' ? 'obsidian' : 'classic',
+  interface_variant:
+    localStorage.getItem('tgdl_interface_variant') === 'obsidian'
+      ? 'obsidian'
+      : 'classic',
   loader_color_id: 5,
   download_folder: '',
   organize_by_chat: true,
@@ -239,10 +262,13 @@ if (!startsAuthenticated) {
   ]).finally(async () => {
     bootstrapping.value = false
     // Verificar si hay credenciales de Telegram configuradas antes de decidir
-    // qué pantalla mostrar. Si no hay credenciales, se debe mostrar el AuthWizard
-    // para configurar Telegram primero. Si hay credenciales, se muestra RemoteLogin.
-    const hasCreds = await checkTelegramCredentials()
-    needsRemoteLogin.value = hasCreds
+    // qué pantalla mostrar. En local y sin sesión se muestra el AuthWizard
+    // (configuración inicial sin token); en el resto, RemoteLogin.
+    await checkTelegramCredentials()
+    updateRemoteLoginRequirement()
+    if (!needsRemoteLogin.value) {
+      await fetchAuthStatus()
+    }
   })
 }
 const resolvedFileNames = new Map()
@@ -419,9 +445,13 @@ const returnToLogin = async () => {
     socket?.close()
     socket = undefined
     websocketConnected.value = false
-    // Con credenciales se pide el token; sin ellas toca configurar Telegram.
-    const hasCreds = await checkTelegramCredentials()
-    needsRemoteLogin.value = hasCreds
+    // Con credenciales se pide el token; si es local y no hay sesión
+    // autorizada toca configurar Telegram sin token.
+    await checkTelegramCredentials()
+    updateRemoteLoginRequirement()
+    if (!needsRemoteLogin.value) {
+      await fetchAuthStatus()
+    }
     bootstrapping.value = false
     await loadPublicTheme()
   } finally {
@@ -504,11 +534,11 @@ const logoutTelegram = async () => {
           // sesión de panel queda cerrada. Réplica mínima del handler del 401
           // de api(): se limpia el token y se decide la pantalla con las
           // credenciales/sesión reales de Telegram (tras el logout ya no hay
-          // sesión → AuthWizard, la misma pantalla que vería un token
-          // inválido).
+          // sesión: en local se vuelve al AuthWizard sin token; en remoto se
+          // pide el token).
           clearToken()
-          const hasCreds = await checkTelegramCredentials()
-          needsRemoteLogin.value = hasCreds
+          await checkTelegramCredentials()
+          updateRemoteLoginRequirement()
           loadPublicTheme()
         }
         await fetchAuthStatus()
@@ -527,9 +557,17 @@ const onAuthSuccess = async (newStatus) => {
     (newStatus.authenticated || newStatus.state === 'LOGGED_IN')
   ) {
     localStorage.setItem('tgdl_auth', 'true')
-    localStorage.setItem('tgdl_user', JSON.stringify(newStatus.user))
+    localStorage.setItem('tgdl_user', JSON.stringify(newStatus.user || null))
     if (newStatus.user && newStatus.user.color_id !== undefined)
       applyTheme(newStatus.user.color_id)
+    // La sesión ya está autorizada: la puerta de configuración local sin token
+    // se cierra, así que en un navegador local sin token toca pedir el acceso.
+    telegramSessionActive.value = true
+    updateRemoteLoginRequirement()
+    if (!token.value) {
+      await loadPublicTheme()
+      return
+    }
     await fetchAuthStatus()
     await fetchSettings()
     await fetchDownloads()
@@ -1446,10 +1484,13 @@ onMounted(async () => {
     // desconectado» en lugar de la pantalla de acceso.
     clearStoredSession()
     // Verificar si hay credenciales de Telegram configuradas antes de decidir
-    // qué pantalla mostrar. Si no hay credenciales, se debe mostrar el AuthWizard
-    // para configurar Telegram primero. Si hay credenciales, se muestra RemoteLogin.
-    const hasCreds = await checkTelegramCredentials()
-    needsRemoteLogin.value = hasCreds
+    // qué pantalla mostrar. En local sin sesión el AuthWizard puede configurar
+    // Telegram sin token; en remoto o con sesión activa se pide el token.
+    await checkTelegramCredentials()
+    updateRemoteLoginRequirement()
+    if (!needsRemoteLogin.value) {
+      await fetchAuthStatus()
+    }
     // Solo si creíamos tener token y resultó no haberlo: en el otro caso el
     // color ya se pidió antes de pintar nada.
     if (startsAuthenticated) {
@@ -1614,90 +1655,97 @@ onUnmounted(() => {
       @shutdown-toggle="onShutdownToggle"
       @logout="logoutTelegram"
     >
-              <div class="view-container">
-                <DownloadsView
-                  v-show="activeView === 'downloads'"
-                  :downloads="downloads"
-                  :disk="disk"
-                  :settings="settings"
-                  :loading="loading"
-                  :flood-wait-countdown="floodWaitCountdown"
-                  :session-completed="sessionStats.completed"
-                  :session-skipped="sessionStats.skipped"
-                  @start-download="startDownload"
-                  @update:settings="updateDownloadsSettings"
-                  @pause-download="(id) => setDownloadPause(id, true)"
-                  @resume-download="(id) => setDownloadPause(id, false)"
-                  @cancel-download="cancelDownload"
-                  @retry-download="retryDownload"
-                  @delete-download="deleteDownload"
-                  @open-file="openFile"
-                  @open-folder="openFolder"
-                  @pause-all="pauseAllDownloads"
-                  @resume-all="resumeAllDownloads"
-                  @cancel-all="cancelAllDownloads"
-                  @reorder-downloads="reorderDownloads"
-                />
+      <div class="view-container">
+        <DownloadsView
+          v-show="activeView === 'downloads'"
+          :downloads="downloads"
+          :disk="disk"
+          :settings="settings"
+          :loading="loading"
+          :flood-wait-countdown="floodWaitCountdown"
+          :session-completed="sessionStats.completed"
+          :session-skipped="sessionStats.skipped"
+          @start-download="startDownload"
+          @update:settings="updateDownloadsSettings"
+          @pause-download="(id) => setDownloadPause(id, true)"
+          @resume-download="(id) => setDownloadPause(id, false)"
+          @cancel-download="cancelDownload"
+          @retry-download="retryDownload"
+          @delete-download="deleteDownload"
+          @open-file="openFile"
+          @open-folder="openFolder"
+          @pause-all="pauseAllDownloads"
+          @resume-all="resumeAllDownloads"
+          @cancel-all="cancelAllDownloads"
+          @reorder-downloads="reorderDownloads"
+        />
 
-                <ListenerView
-                  v-show="activeView === 'listener'"
-                  :active="activeView === 'listener'"
-                  :notify="showMessage"
-                  :disk="disk"
-                  :initialItems="listenerItems"
-                  :settings="settings"
-                />
+        <ListenerView
+          v-show="activeView === 'listener'"
+          :active="activeView === 'listener'"
+          :notify="showMessage"
+          :disk="disk"
+          :initialItems="listenerItems"
+          :settings="settings"
+        />
 
-                <KeepAlive>
-                  <ScannerView
-                    v-show="activeView === 'scanner'"
-                    :active="activeView === 'scanner'"
-                    :notify="showMessage"
-                    :disk="disk"
-                    :settings="settings"
-                  />
-                </KeepAlive>
+        <KeepAlive>
+          <ScannerView
+            v-show="activeView === 'scanner'"
+            :active="activeView === 'scanner'"
+            :notify="showMessage"
+            :disk="disk"
+            :settings="settings"
+          />
+        </KeepAlive>
 
-                <LogsView
-                  v-show="activeView === 'logs'"
-                  :notify="showMessage"
-                  :logsSeq="logsSeq"
-                  :active="activeView === 'logs'"
-                />
+        <LogsView
+          v-show="activeView === 'logs'"
+          :notify="showMessage"
+          :logsSeq="logsSeq"
+          :active="activeView === 'logs'"
+        />
 
-                <SettingsView
-                  v-show="activeView === 'settings'"
-                  :release-notes="releaseNotes"
-                  :version="version"
-                  :settings="settings"
-                  :saving="saving"
-                  :themeMap="themeMap"
-                  :api-token="token"
-                  :notify="showMessage"
-                  @update:settings="(partial) => Object.assign(settings, partial)"
-                  @save-settings="saveSettings"
-                  @clear-history="clearDownloadHistory"
-                  @reset-color="resetColor"
-                  @reset-loader-color="resetLoaderColor"
-                  @regenerate-token="regenerateToken"
-                />
-              </div>
+        <SettingsView
+          v-show="activeView === 'settings'"
+          :release-notes="releaseNotes"
+          :version="version"
+          :settings="settings"
+          :saving="saving"
+          :themeMap="themeMap"
+          :api-token="token"
+          :notify="showMessage"
+          @update:settings="(partial) => Object.assign(settings, partial)"
+          @save-settings="saveSettings"
+          @clear-history="clearDownloadHistory"
+          @reset-color="resetColor"
+          @reset-loader-color="resetLoaderColor"
+          @regenerate-token="regenerateToken"
+        />
+      </div>
 
-              <ConfirmModal
-                :show="modal.show"
-                :title="modal.title"
-                :message="modal.message"
-                :confirmText="modal.confirmText"
-                :cancelText="modal.cancelText"
-                :type="modal.type"
-                @confirm="handleConfirm"
-                @cancel="handleCancel"
-              />
+      <ConfirmModal
+        :show="modal.show"
+        :title="modal.title"
+        :message="modal.message"
+        :confirmText="modal.confirmText"
+        :cancelText="modal.cancelText"
+        :type="modal.type"
+        @confirm="handleConfirm"
+        @cancel="handleCancel"
+      />
     </ObsidianRoseShell>
 
     <!-- El shell clásico se conserva para los temas anteriores. -->
-    <div v-else class="app-shell" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
-      <aside class="sidebar" :class="{ 'mobile-open': mobileMenuOpen, collapsed: sidebarCollapsed }">
+    <div
+      v-else
+      class="app-shell"
+      :class="{ 'sidebar-collapsed': sidebarCollapsed }"
+    >
+      <aside
+        class="sidebar"
+        :class="{ 'mobile-open': mobileMenuOpen, collapsed: sidebarCollapsed }"
+      >
         <div class="sidebar-main">
           <div class="brand">
             <span class="brand-mark"><img :src="logoUrl" alt="" /></span>
@@ -1848,8 +1896,15 @@ onUnmounted(() => {
               v-if="sidebarCollapsed"
               type="button"
               class="sidebar-toggle sidebar-shutdown-icon"
-              :class="{ armed: settings.shutdown_when_done, pending: shutdownCountdown > 0 }"
-              :title="settings.shutdown_when_done ? t('sidebar.shutdownTipArmed') : t('sidebar.shutdownTipIdle')"
+              :class="{
+                armed: settings.shutdown_when_done,
+                pending: shutdownCountdown > 0
+              }"
+              :title="
+                settings.shutdown_when_done
+                  ? t('sidebar.shutdownTipArmed')
+                  : t('sidebar.shutdownTipIdle')
+              "
               :aria-label="t('sidebar.shutdownLabel')"
               :aria-pressed="settings.shutdown_when_done"
               @click="onShutdownButtonClick"
@@ -1959,8 +2014,12 @@ onUnmounted(() => {
       <button
         type="button"
         class="sidebar-collapse-toggle"
-        :title="sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
-        :aria-label="sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+        :title="
+          sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')
+        "
+        :aria-label="
+          sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')
+        "
         :aria-expanded="!sidebarCollapsed"
         @click="toggleSidebarCollapsed"
       >

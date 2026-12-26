@@ -75,10 +75,11 @@ type Server struct {
 	// usuario a razón de uno por minuto, día y noche.
 	tokenSendByIP map[string]time.Time
 
-	// haySesion informa si hay una sesión de Telegram guardada en disco. Es
-	// una costura para las pruebas: NewServer lo conecta a
-	// ClientManager.HaySesionGuardada, y un servidor de test puede sustituirlo
-	// para probar la puerta de setup sin una sesión real de Telegram.
+	// haySesion informa si hay una sesión de Telegram autorizada (no basta con
+	// que exista el fichero de sesión, que gotd crea en cuanto conecta antes de
+	// completar el login). Es una costura para las pruebas: NewServer lo conecta
+	// a ClientManager.HasAuthorizedSession, y un servidor de test puede
+	// sustituirlo para probar la puerta de setup sin una sesión real.
 	haySesion func() bool
 
 	// Límites de frecuencia de la puerta de setup (SEC-09): 5 intentos por
@@ -90,7 +91,7 @@ type Server struct {
 	setupRateGlobal   rateWindow
 
 	// setupStatusRate acota /api/auth/status cuando la puerta la deja pasar
-	// sin token (solo sin sesión guardada): 30 por minuto y origen, en un mapa
+	// sin token (solo sin sesión autorizada): 30 por minuto y origen, en un mapa
 	// aparte para que quien martillee status no se coma la cuota de mutaciones
 	// que necesita el asistente de login (SEC-09).
 	setupStatusRate map[string]rateWindow
@@ -197,7 +198,7 @@ func NewServer(
 		authLogByOrigin:   make(map[string]rateWindow),
 		setupStatusRate:   make(map[string]rateWindow),
 		// Costura para tests: aquí se conecta con la sesión real de Telegram.
-		haySesion: func() bool { return cm != nil && cm.HaySesionGuardada() },
+		haySesion: func() bool { return cm != nil && cm.HasAuthorizedSession() },
 	}
 
 	s.apiToken = s.loadOrCreateToken()
@@ -322,12 +323,13 @@ var publicAPIPaths = map[string]bool{
 }
 
 // rutasSetup son los endpoints de configuración de Telegram que pueden
-// responder sin token SOLO mientras no haya sesión guardada y cumpliendo
-// las condiciones de setupSinToken.
+// responder sin token SOLO mientras no haya sesión autorizada, desde loopback
+// y cumpliendo las condiciones de setupSinToken.
 var rutasSetup = map[string]bool{
 	"/api/auth/status":      true,
 	"/api/auth/credentials": true,
 	"/api/auth/send-code":   true,
+	"/api/auth/resend-code": true,
 	"/api/auth/verify-code": true,
 	"/api/auth/verify-2fa":  true,
 	"/api/auth/qr/start":    true,
@@ -356,7 +358,8 @@ func isPublicAPIPath(path string) bool {
 //  2. quien trae token válido: exactamente el mismo camino de siempre, para
 //     que quien se autentica no vea ninguna regresión;
 //  3. la puerta de setup: los endpoints de rutasSetup sin token, solo cuando
-//     setupSinToken lo permite (sin sesión guardada y con la forma exigida);
+//     setupSinToken lo permite (sin sesión autorizada, desde loopback y con la
+//     forma exigida);
 //  4. cualquier otro caso: el 401 estándar de authMiddleware.
 func (s *Server) handlerDeAPI(r *http.Request) http.Handler {
 	if isPublicAPIPath(r.URL.Path) {
@@ -372,7 +375,7 @@ func (s *Server) handlerDeAPI(r *http.Request) http.Handler {
 }
 
 // setupHandler aplica la puerta de setup a una ruta de rutasSetup. Si
-// setupSinToken devuelve codigo 0 es porque hay sesión guardada: sin responder
+// setupSinToken devuelve codigo 0 es porque hay sesión autorizada: sin responder
 // aquí, el paso siguiente resuelve el 401 estándar con authMiddleware.
 func (s *Server) setupHandler(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -461,7 +464,7 @@ func (s *Server) consumeSetupQuota(origin string) (bool, int) {
 }
 
 // consumeStatusQuota gasta un intento de la cuota propia de /api/auth/status
-// cuando la puerta la deja pasar sin token (solo sin sesión guardada):
+// cuando la puerta la deja pasar sin token (solo sin sesión autorizada):
 // setupStatusMax por minuto y origen, sin cuota global para que el desgaste
 // de status no recorte la de las mutaciones del asistente de login.
 //
@@ -516,11 +519,10 @@ func (s *Server) consumeIPCQuota(origin string) (bool, int) {
 	return ok, retry
 }
 
-// haySesionGuardada informa si hay una sesión de Telegram guardada en disco.
-// Es la costura que permite probar la puerta de setup en tests sin una sesión
-// real: NewServer conecta el campo con ClientManager.HaySesionGuardada, y si
-// nadie lo asignó (construcción directa de &Server{}) se responde «sin
-// sesión».
+// haySesionGuardada informa si hay una sesión de Telegram autorizada. Es la
+// costura que permite probar la puerta de setup en tests sin una sesión real:
+// NewServer conecta el campo con ClientManager.HasAuthorizedSession, y si nadie
+// lo asignó (construcción directa de &Server{}) se responde «sin sesión».
 func (s *Server) haySesionGuardada() bool {
 	if s.haySesion == nil {
 		return false
@@ -530,11 +532,11 @@ func (s *Server) haySesionGuardada() bool {
 
 // setupSinToken decide si una petición sin token puede pasar por la puerta de
 // configuración de /api/auth/. Solo se admite mientras NO exista sesión de
-// Telegram guardada: es el único momento en que configurar la cuenta no
-// expone ni destruye nada ajeno (cierre de SEC-01: logout destructivo, fuga de
-// PII y sobrescritura de credenciales sin token).
+// Telegram autorizada y la petición venga de loopback: es el único momento en
+// que configurar la cuenta no expone ni destruye nada ajeno (cierre de SEC-01:
+// logout destructivo, fuga de PII y sobrescritura de credenciales sin token).
 //
-// Con sesión guardada devuelve codigo 0 sin responder, para que el enrutado
+// Con sesión autorizada devuelve codigo 0 sin responder, para que el enrutado
 // deje que authMiddleware emita el 401 estándar. Si no se permite el paso,
 // codigo y detalle indican la respuesta exacta (429/405/403/415) y retryAfter
 // los segundos de la cabecera Retry-After (0 fuera del 429).
@@ -542,10 +544,21 @@ func (s *Server) setupSinToken(r *http.Request) (ok bool, codigo int, detalle st
 	esMutacion := r.URL.Path != "/api/auth/status" && r.URL.Path != "/api/auth/qr/status"
 	origin := requestOrigin(r)
 
-	// 1) Con sesión guardada, configuración solo con token: aquí ni se mira
+	// 1) Con sesión autorizada, configuración solo con token: aquí ni se mira
 	// el resto de condiciones, el 401 lo resuelve authMiddleware.
 	if s.haySesionGuardada() {
 		return false, 0, "", 0
+	}
+
+	// 1.b) La configuración inicial sin token solo se permite desde el propio
+	// equipo (127.0.0.1/localhost, sin cabeceras de proxy): así el navegador
+	// local puede completar el primer login en modo --server, pero esa puerta
+	// no queda abierta a otros equipos de la red ni a túneles.
+	if !isLocalRequest(r) {
+		logbus.Warn(logbus.CatServer,
+			i18n.T("server.setupLocalOnly"),
+			i18n.T("server.requestOriginDetail", origin))
+		return false, http.StatusForbidden, i18n.T("server.setupLocalOnly"), 0
 	}
 
 	// 2) Frecuencia: las mutaciones gastan su cuota (5 por origen y 30 en
@@ -1770,11 +1783,15 @@ func (s *Server) handleHasCredentials(w http.ResponseWriter, r *http.Request) {
 	apiID, apiHash, _ := s.storage.GetCredentials()
 	hasCreds := apiID != "" && apiHash != ""
 
-	// Verificar si hay una sesión activa de Telegram
+	// Verificar si hay una sesión activa de Telegram. Además del estado en
+	// vivo, cuenta la evidencia persistida de sesión autorizada: si el cliente
+	// aún no conectó, la puerta de setup ya exige token y el panel debe pedirlo.
 	var hasActiveSession bool
-	if hasCreds {
+	if hasCreds && s.clientMgr != nil {
 		st := s.clientMgr.GetAuthStatus(r.Context())
-		hasActiveSession = st.Authenticated || st.State == "LOGGED_IN"
+		hasActiveSession = st.Authenticated ||
+			st.State == "LOGGED_IN" ||
+			s.clientMgr.HasAuthorizedSession()
 	}
 
 	s.mu.RLock()

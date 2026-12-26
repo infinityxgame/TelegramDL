@@ -26,7 +26,8 @@ func nuevoServidorDePrueba() *Server {
 }
 
 // peticionSetup manda una petición de la forma exacta que manda el panel:
-// POST con cuerpo JSON y la cabecera propia, sin token.
+// POST con cuerpo JSON y la cabecera propia, sin token, desde loopback
+// (la puerta de setup sin token solo admite 127.0.0.1/localhost).
 func peticionSetup(s *Server, metodo, destino, cuerpo string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(metodo, destino, strings.NewReader(cuerpo))
 	// Host permitido: httptest.NewRequest deja r.Host = "example.com" en las
@@ -34,6 +35,7 @@ func peticionSetup(s *Server, metodo, destino, cuerpo string) *httptest.Response
 	// cualquier dominio punteado que no sea este servidor. Sin esta línea,
 	// ninguna petición de este helper llegaría a la puerta de setup.
 	req.Host = "localhost:8000"
+	req.RemoteAddr = "127.0.0.1:41000"
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set(ownRequestHeader, "1")
 	w := httptest.NewRecorder()
@@ -89,8 +91,10 @@ func TestSetupSinTokenExigeCabeceraPropia(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/api/auth/credentials",
 		strings.NewReader(`{"api_id":"1","api_hash":"x"}`))
 	req.Header.Set("Content-Type", "application/json")
-	// Host permitido: sin él, el 421 de SEC-08 llegaría antes que el 403.
+	// Host local y RemoteAddr de loopback: sin ellos el 421 de SEC-08 o el 403
+	// de la puerta local llegarían antes que el 403 que se comprueba.
 	req.Host = "localhost:8000"
+	req.RemoteAddr = "127.0.0.1:41001"
 	// Sin req.Header.Set(ownRequestHeader, ...): es lo que se comprueba.
 	w := httptest.NewRecorder()
 	s.Handler().ServeHTTP(w, req)
@@ -106,9 +110,10 @@ func TestSetupSinTokenExigePOST(t *testing.T) {
 	s := nuevoServidorDePrueba()
 
 	req := httptest.NewRequest(http.MethodGet, "/api/auth/logout", nil)
-	// Host permitido: con el example.com por defecto mandaría el 421 de SEC-08
-	// en lugar del 405 que se comprueba aquí.
+	// Host local y RemoteAddr de loopback: sin ellos mandaría antes el 421 de
+	// SEC-08 o el 403 de la puerta local en lugar del 405 que se comprueba aquí.
 	req.Host = "localhost:8000"
+	req.RemoteAddr = "127.0.0.1:41006"
 	w := httptest.NewRecorder()
 	s.Handler().ServeHTTP(w, req)
 
@@ -126,8 +131,10 @@ func TestSetupSinTokenExigeContentTypeJSON(t *testing.T) {
 		strings.NewReader(`{"api_id":"1","api_hash":"x"}`))
 	req.Header.Set("Content-Type", "text/plain")
 	req.Header.Set(ownRequestHeader, "1")
-	// Host permitido: el 421 de SEC-08 entraría antes que el 415.
+	// Host y RemoteAddr locales: sin ellos, el 421 de SEC-08 o el 403 de la
+	// puerta local entrarían antes que el 415.
 	req.Host = "localhost:8000"
+	req.RemoteAddr = "127.0.0.1:41002"
 	w := httptest.NewRecorder()
 	s.Handler().ServeHTTP(w, req)
 
@@ -136,7 +143,7 @@ func TestSetupSinTokenExigeContentTypeJSON(t *testing.T) {
 	}
 }
 
-// SEC-01: en cuanto hay sesión guardada, hasta una petición bien formada de
+// SEC-01: en cuanto hay sesión autorizada, hasta una petición bien formada de
 // la puerta exige token (401 estándar de authMiddleware).
 func TestSetupRequiereTokenCuandoHaySesion(t *testing.T) {
 	s := nuevoServidorDePrueba()
@@ -145,7 +152,49 @@ func TestSetupRequiereTokenCuandoHaySesion(t *testing.T) {
 	w := peticionSetup(s, http.MethodPost, "/api/auth/credentials", `{"api_id":"1","api_hash":"x"}`)
 
 	if w.Code != http.StatusUnauthorized {
-		t.Fatalf("con sesión guardada se esperaba 401, got %d", w.Code)
+		t.Fatalf("con sesión autorizada se esperaba 401, got %d", w.Code)
+	}
+}
+
+// La configuración inicial sin token solo se admite desde loopback: una
+// petición remota, aunque no haya sesión, debe recibir 403.
+func TestSetupSinTokenRechazaOrigenRemoto(t *testing.T) {
+	s := nuevoServidorDePrueba()
+
+	req := httptest.NewRequest(http.MethodPost, "/api/auth/send-code", strings.NewReader(`{}`))
+	req.Host = "localhost:8000"
+	req.RemoteAddr = "198.51.100.42:60000"
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(ownRequestHeader, "1")
+	w := httptest.NewRecorder()
+	s.Handler().ServeHTTP(w, req)
+
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("origen remoto sin token debe recibir 403, got %d", w.Code)
+	}
+
+	// Tampoco con Host no local aunque el RemoteAddr sea loopback (túnel o
+	// proxy local).
+	req2 := httptest.NewRequest(http.MethodPost, "/api/auth/send-code", strings.NewReader(`{}`))
+	req2.Host = "192.168.1.40:8000"
+	req2.RemoteAddr = "127.0.0.1:41010"
+	req2.Header.Set("Content-Type", "application/json")
+	req2.Header.Set(ownRequestHeader, "1")
+	w2 := httptest.NewRecorder()
+	s.Handler().ServeHTTP(w2, req2)
+
+	if w2.Code != http.StatusForbidden {
+		t.Fatalf("Host no local sin token debe recibir 403, got %d", w2.Code)
+	}
+}
+
+// El reenvío de código también forma parte de la puerta de setup local.
+func TestSetupSinTokenAdmiteResendCode(t *testing.T) {
+	s := nuevoServidorDePrueba()
+
+	w := peticionSetup(s, http.MethodPost, "/api/auth/resend-code", `{}`)
+	if w.Code == http.StatusUnauthorized || w.Code == http.StatusForbidden {
+		t.Fatalf("resend-code sin sesión y en local debe pasar la puerta, got %d", w.Code)
 	}
 }
 
@@ -181,15 +230,16 @@ func TestSetupLimitaLaFrecuencia(t *testing.T) {
 		t.Fatalf("estado inesperado: %q", cuerpo.Status)
 	}
 
-	// Otro origen distinto sigue pasando.
-	req := httptest.NewRequest(http.MethodPost, "/api/auth/send-code", strings.NewReader(`{}`))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set(ownRequestHeader, "1")
-	// Host permitido: el 421 de SEC-08 cortaría la petición antes de la cuota.
-	req.Host = "localhost:8000"
-	req.RemoteAddr = "198.51.100.42:60000"
+	// Otro origen distinto sigue pasando: la cuota es por origen.
+	req2 := httptest.NewRequest(http.MethodPost, "/api/auth/send-code", strings.NewReader(`{}`))
+	req2.Header.Set("Content-Type", "application/json")
+	req2.Header.Set(ownRequestHeader, "1")
+	// Host permitido: sin él, el 421 de SEC-08 cortaría la petición antes de la cuota.
+	req2.Host = "localhost:8000"
+	// Loopback por IPv6: sigue siendo dirección local y cuenta como origen distinto.
+	req2.RemoteAddr = "[::1]:60000"
 	w2 := httptest.NewRecorder()
-	s.Handler().ServeHTTP(w2, req)
+	s.Handler().ServeHTTP(w2, req2)
 
 	if w2.Code == http.StatusTooManyRequests {
 		t.Fatal("el límite de un origen no debe aplicarse a otro distinto")
@@ -199,7 +249,7 @@ func TestSetupLimitaLaFrecuencia(t *testing.T) {
 	}
 }
 
-// Primera arrancada: sin sesión guardada, una petición bien formada de la
+// Primera arrancada: sin sesión autorizada, una petición bien formada de la
 // puerta llega al handler. Se usa logout porque su handler no necesita
 // storage (el de /api/auth/status sí, y construirlo obligaría a disco en este
 // test); el estado de status se comprueba aparte, directo sobre la puerta.
@@ -223,6 +273,8 @@ func TestSetupSinTokenAdmiteLaPrimeraConfiguracion(t *testing.T) {
 	// de inmediato el estado «UNCONFIGURED».
 	for i := 0; i < 10; i++ {
 		req := httptest.NewRequest(http.MethodGet, "/api/auth/status", nil)
+		req.Host = "localhost:8000"
+		req.RemoteAddr = "127.0.0.1:41004"
 		ok, codigo, _, _ := s.setupSinToken(req)
 		if !ok || codigo != 0 {
 			t.Fatalf("status sin token debe pasar la puerta (intento %d): ok=%v codigo=%d", i+1, ok, codigo)
@@ -239,8 +291,11 @@ func TestSetupLimitaStatusSinSesion(t *testing.T) {
 
 	status := func(origen string) *http.Request {
 		req := httptest.NewRequest(http.MethodGet, "/api/auth/status", nil)
+		req.Host = "localhost:8000"
 		if origen != "" {
 			req.RemoteAddr = origen
+		} else {
+			req.RemoteAddr = "127.0.0.1:41003"
 		}
 		return req
 	}
@@ -262,10 +317,10 @@ func TestSetupLimitaStatusSinSesion(t *testing.T) {
 		t.Fatalf("faltan los segundos de espera para reintentar, got %d", retry)
 	}
 
-	// Otro origen distinto sigue pasando: la cuota es por origen.
-	req2 := status("198.51.100.77:60000")
+	// Otro origen local distinto sigue pasando: la cuota es por origen.
+	req2 := status("[::1]:60000")
 	if ok, codigo, _, _ := s.setupSinToken(req2); !ok || codigo != 0 {
-		t.Fatalf("otro origen debe seguir pasando la puerta: ok=%v codigo=%d", ok, codigo)
+		t.Fatalf("otro origen local debe seguir pasando la puerta: ok=%v codigo=%d", ok, codigo)
 	}
 
 	// Las mutaciones no heredan el desgaste de status: el asistente de login
@@ -405,4 +460,3 @@ func TestExitAndInstallUpdateRequirePOST(t *testing.T) {
 		}
 	}
 }
-

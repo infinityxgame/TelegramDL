@@ -85,6 +85,7 @@ var messagesEN = map[string]string{
 	"server.rateLimitedDetail":       "Wait %d seconds before trying again.",
 	"server.setupRateLimited":        "Telegram setup gate rate-limited: too many attempts without a token",
 	"server.setupWithoutToken":       "Tokenless access to the Telegram setup gate",
+	"server.setupLocalOnly":          "Initial tokenless setup is only available from 127.0.0.1 or localhost",
 	"server.ipcLocalOnly":            "This download is only accepted from this machine",
 	"server.ipcRemoteRejected":       "IPC download rejected: the origin is not this machine",
 	"server.logoutFailed":            "Could not close the Telegram session",

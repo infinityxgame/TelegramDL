@@ -86,6 +86,7 @@ var messagesES = map[string]string{
 	"server.rateLimitedDetail":       "Espera %d segundos antes de volver a intentarlo.",
 	"server.setupRateLimited":        "Puerta de configuración de Telegram limitada por exceso de intentos sin token",
 	"server.setupWithoutToken":       "Acceso sin token a la puerta de configuración de Telegram",
+	"server.setupLocalOnly":          "La configuración inicial sin token solo está disponible desde 127.0.0.1 o localhost",
 	"server.ipcLocalOnly":            "Esta descarga solo se admite desde el propio equipo",
 	"server.ipcRemoteRejected":       "Descarga IPC rechazada: el origen no es este equipo",
 	"server.logoutFailed":            "No se pudo cerrar la sesión de Telegram",

@@ -16,8 +16,10 @@ import (
 func peticionLogout(s *Server, body io.Reader, token string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(http.MethodPost, "/api/auth/logout", body)
 	// Host permitido: httptest.NewRequest deja r.Host = "example.com" y
-	// hostValidationMiddleware (SEC-08) respondería 421.
+	// hostValidationMiddleware (SEC-08) respondería 421. RemoteAddr de loopback
+	// porque la puerta de setup sin token solo acepta direcciones locales.
 	req.Host = "localhost:8000"
+	req.RemoteAddr = "127.0.0.1:41005"
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set(ownRequestHeader, "1")
 	if token != "" {

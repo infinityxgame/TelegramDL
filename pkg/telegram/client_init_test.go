@@ -67,6 +67,61 @@ func TestHaySesionGuardada(t *testing.T) {
 	}
 }
 
+// TestHasAuthorizedSession cubre la diferencia entre un fichero de sesión
+// creado por gotd al conectar (auth pendiente) y una sesión realmente
+// autorizada. La puerta de setup debe seguir abierta mientras el login no ha
+// terminado.
+func TestHasAuthorizedSession(t *testing.T) {
+	dir := t.TempDir()
+	sessionFile := filepath.Join(dir, "tg_session.json")
+	if err := os.WriteFile(sessionFile, []byte(`{"dc_id":2}`), 0o600); err != nil {
+		t.Fatalf("no se pudo crear el fichero de sesión de prueba: %v", err)
+	}
+
+	// Sin fichero de sesión no hay sesión autorizada, aunque la evidencia diga
+	// otra cosa.
+	store := &mockEvidenceStore{}
+	cmSinFichero := &ClientManager{
+		sessionPath:  filepath.Join(dir, "no-existe.json"),
+		sessionStore: store,
+	}
+	if cmSinFichero.HasAuthorizedSession() {
+		t.Error("sin fichero de sesión no debe considerarse autorizada")
+	}
+
+	// Fichero recién creado con autenticación pendiente → false. Es el caso
+	// que rompía el primer login (send-code/QR).
+	pending := &mockEvidenceStore{pending: true}
+	cmPending := &ClientManager{sessionPath: sessionFile, sessionStore: pending}
+	if cmPending.HasAuthorizedSession() {
+		t.Error("con autenticación pendiente no debe considerarse sesión autorizada")
+	}
+
+	// Evidencia de sesión autorizada → true.
+	authorized := &mockEvidenceStore{
+		sessionID: "user_123",
+		user:      &UserInfo{ID: 123, Phone: "+34600112233"},
+	}
+	cmAuthorized := &ClientManager{sessionPath: sessionFile, sessionStore: authorized}
+	if !cmAuthorized.HasAuthorizedSession() {
+		t.Error("con evidencia autorizada debe devolver true")
+	}
+
+	// Sin evidencia guardada (instalación anterior) pero con fichero de sesión
+	// existente → true por seguridad para no abrir la puerta de setup.
+	legacy := &mockEvidenceStore{}
+	cmLegacy := &ClientManager{sessionPath: sessionFile, sessionStore: legacy}
+	if !cmLegacy.HasAuthorizedSession() {
+		t.Error("con fichero existente y sin evidencia debe conservar el criterio conservador")
+	}
+
+	// Nil-safe.
+	var cmNil *ClientManager
+	if cmNil.HasAuthorizedSession() {
+		t.Error("un ClientManager nil debe devolver false")
+	}
+}
+
 // TestRegisterUpdateHandlersDispatchesMessages cubre la regresión que dejó la
 // escucha muda: el dispatcher se pasaba al manager de updates, pero sin
 // handlers registrados los mensajes se descartaban sin llegar al callback.

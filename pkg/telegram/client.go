@@ -808,6 +808,46 @@ func (cm *ClientManager) HaySesionGuardada() bool {
 	return err == nil
 }
 
+// HasAuthorizedSession informa si hay una sesión de Telegram realmente
+// autorizada. HaySesionGuardada solo mira si el fichero existe, y gotd lo crea
+// en cuanto conecta con las credenciales recién guardadas, antes de que el
+// usuario complete el código, el 2FA o el QR. La puerta de setup debe seguir
+// abierta durante ese login pendiente: por eso aquí se exige que la evidencia
+// guardada no marque la autenticación como pendiente.
+func (cm *ClientManager) HasAuthorizedSession() bool {
+	if cm == nil || !cm.HaySesionGuardada() {
+		return false
+	}
+
+	cm.mu.RLock()
+	store := cm.sessionStore
+	cm.mu.RUnlock()
+	if store == nil {
+		// Sin almacén de evidencia (instancias antiguas o de prueba), un
+		// fichero de sesión existente se sigue tratando como sesión autorizada.
+		return true
+	}
+
+	sessionID, user, pending, err := store.GetTelegramAuthEvidence()
+	if err != nil {
+		// Ante un error de lectura se conserva el criterio conservador: si el
+		// fichero existe, se exige token hasta poder verificar la evidencia.
+		log.Printf("[TG CLIENT] error al leer la evidencia de sesión autorizada: %v", err)
+		return true
+	}
+	if pending {
+		return false
+	}
+	// Evidencia completa de una sesión autorizada.
+	if sessionID != "" || user != nil {
+		return true
+	}
+	// Sin evidencia registrada (instalación anterior a la evidencia): el
+	// fichero de sesión existente se considera autorizado para no abrir la
+	// puerta de setup de una cuenta ya configurada.
+	return true
+}
+
 func sessionFingerprint(path string) string {
 	data, err := os.ReadFile(path)
 	if err != nil || len(data) == 0 {
@@ -1651,66 +1691,141 @@ func (cm *ClientManager) SendMessageToPeer(ctx context.Context, peer tg.PeerClas
 
 // SendMessageToPeerWithID sends a message and returns its Telegram message ID.
 func (cm *ClientManager) SendMessageToPeerWithID(ctx context.Context, peer tg.PeerClass, replyToID int, text string) (int, error) {
-	if strings.TrimSpace(text) == "" { return 0, errors.New("empty message") }
-	if err := cm.WaitReady(ctx); err != nil { return 0, err }
+	if strings.TrimSpace(text) == "" {
+		return 0, errors.New("empty message")
+	}
+	if err := cm.WaitReady(ctx); err != nil {
+		return 0, err
+	}
 	cm.mu.RLock()
 	raw := cm.rawClient
 	var inputPeer tg.InputPeerClass
 	switch p := peer.(type) {
 	case *tg.PeerUser:
-		if cm.knownUser != nil && cm.knownUser.ID == p.UserID { inputPeer = &tg.InputPeerSelf{}; break }
-		hash, ok := cm.userAccessHashes[p.UserID]; if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for user %d", p.UserID) }
-		inputPeer = &tg.InputPeerUser{UserID:p.UserID, AccessHash:hash}
+		if cm.knownUser != nil && cm.knownUser.ID == p.UserID {
+			inputPeer = &tg.InputPeerSelf{}
+			break
+		}
+		hash, ok := cm.userAccessHashes[p.UserID]
+		if !ok {
+			cm.mu.RUnlock()
+			return 0, fmt.Errorf("missing access hash for user %d", p.UserID)
+		}
+		inputPeer = &tg.InputPeerUser{UserID: p.UserID, AccessHash: hash}
 	case *tg.PeerChannel:
-		hash, ok := cm.channelAccessHashes[p.ChannelID]; if !ok { cm.mu.RUnlock(); return 0, fmt.Errorf("missing access hash for channel %d", p.ChannelID) }
-		inputPeer = &tg.InputPeerChannel{ChannelID:p.ChannelID, AccessHash:hash}
-	case *tg.PeerChat: inputPeer = &tg.InputPeerChat{ChatID:p.ChatID}
-	default: cm.mu.RUnlock(); return 0, errors.New("unsupported Telegram peer")
+		hash, ok := cm.channelAccessHashes[p.ChannelID]
+		if !ok {
+			cm.mu.RUnlock()
+			return 0, fmt.Errorf("missing access hash for channel %d", p.ChannelID)
+		}
+		inputPeer = &tg.InputPeerChannel{ChannelID: p.ChannelID, AccessHash: hash}
+	case *tg.PeerChat:
+		inputPeer = &tg.InputPeerChat{ChatID: p.ChatID}
+	default:
+		cm.mu.RUnlock()
+		return 0, errors.New("unsupported Telegram peer")
 	}
 	cm.mu.RUnlock()
-	if raw == nil { return 0, errors.New("Telegram is not connected") }
-	randomID, err := messageRandomID(); if err != nil { return 0, err }
-	req := &tg.MessagesSendMessageRequest{Peer:inputPeer, Message:text, RandomID:randomID, NoWebpage:true}
-	if replyToID > 0 { req.SetReplyTo(&tg.InputReplyToMessage{ReplyToMsgID:replyToID}) }
-	result, err := raw.MessagesSendMessage(ctx, req); if err != nil { return 0, err }
+	if raw == nil {
+		return 0, errors.New("Telegram is not connected")
+	}
+	randomID, err := messageRandomID()
+	if err != nil {
+		return 0, err
+	}
+	req := &tg.MessagesSendMessageRequest{Peer: inputPeer, Message: text, RandomID: randomID, NoWebpage: true}
+	if replyToID > 0 {
+		req.SetReplyTo(&tg.InputReplyToMessage{ReplyToMsgID: replyToID})
+	}
+	result, err := raw.MessagesSendMessage(ctx, req)
+	if err != nil {
+		return 0, err
+	}
 	switch updates := result.(type) {
 	case *tg.Updates:
-		for _, update := range updates.Updates { if u, ok := update.(*tg.UpdateNewMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } }; if u, ok := update.(*tg.UpdateNewChannelMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } } }
+		for _, update := range updates.Updates {
+			if u, ok := update.(*tg.UpdateNewMessage); ok {
+				if m, ok := u.Message.(*tg.Message); ok {
+					return m.ID, nil
+				}
+			}
+			if u, ok := update.(*tg.UpdateNewChannelMessage); ok {
+				if m, ok := u.Message.(*tg.Message); ok {
+					return m.ID, nil
+				}
+			}
+		}
 	case *tg.UpdatesCombined:
-		for _, update := range updates.Updates { if u, ok := update.(*tg.UpdateNewMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } }; if u, ok := update.(*tg.UpdateNewChannelMessage); ok { if m, ok := u.Message.(*tg.Message); ok { return m.ID, nil } } }
-	case *tg.UpdateShortSentMessage: return updates.ID, nil
+		for _, update := range updates.Updates {
+			if u, ok := update.(*tg.UpdateNewMessage); ok {
+				if m, ok := u.Message.(*tg.Message); ok {
+					return m.ID, nil
+				}
+			}
+			if u, ok := update.(*tg.UpdateNewChannelMessage); ok {
+				if m, ok := u.Message.(*tg.Message); ok {
+					return m.ID, nil
+				}
+			}
+		}
+	case *tg.UpdateShortSentMessage:
+		return updates.ID, nil
 	}
 	return 0, errors.New("Telegram sent the message but did not return its ID")
 }
 
 // SendMessageToSelf sends a message to the authenticated account's Saved Messages.
 func (cm *ClientManager) SendMessageToSelf(ctx context.Context, text string) error {
-	if strings.TrimSpace(text) == "" { return errors.New("empty message") }
-	if err := cm.WaitReady(ctx); err != nil { return err }
-	cm.mu.RLock(); raw := cm.rawClient; cm.mu.RUnlock()
-	if raw == nil { return errors.New("Telegram is not connected") }
-	randomID, err := messageRandomID(); if err != nil { return err }
-	_, err = raw.MessagesSendMessage(ctx, &tg.MessagesSendMessageRequest{Peer:&tg.InputPeerSelf{}, Message:text, RandomID:randomID, NoWebpage:true})
+	if strings.TrimSpace(text) == "" {
+		return errors.New("empty message")
+	}
+	if err := cm.WaitReady(ctx); err != nil {
+		return err
+	}
+	cm.mu.RLock()
+	raw := cm.rawClient
+	cm.mu.RUnlock()
+	if raw == nil {
+		return errors.New("Telegram is not connected")
+	}
+	randomID, err := messageRandomID()
+	if err != nil {
+		return err
+	}
+	_, err = raw.MessagesSendMessage(ctx, &tg.MessagesSendMessageRequest{Peer: &tg.InputPeerSelf{}, Message: text, RandomID: randomID, NoWebpage: true})
 	return err
 }
 
 // DeleteMessageFromPeer deletes one message sent by this account in the given peer.
 func (cm *ClientManager) DeleteMessageFromPeer(ctx context.Context, peer tg.PeerClass, messageID int) error {
-	if messageID <= 0 { return errors.New("invalid message id") }
-	if err := cm.WaitReady(ctx); err != nil { return err }
+	if messageID <= 0 {
+		return errors.New("invalid message id")
+	}
+	if err := cm.WaitReady(ctx); err != nil {
+		return err
+	}
 	cm.mu.RLock()
 	raw := cm.rawClient
 	var channel tg.InputChannelClass
 	isChannel := false
 	if p, ok := peer.(*tg.PeerChannel); ok {
 		hash, exists := cm.channelAccessHashes[p.ChannelID]
-		if !exists { cm.mu.RUnlock(); return fmt.Errorf("missing access hash for channel %d", p.ChannelID) }
-		channel = &tg.InputChannel{ChannelID:p.ChannelID, AccessHash:hash}; isChannel = true
+		if !exists {
+			cm.mu.RUnlock()
+			return fmt.Errorf("missing access hash for channel %d", p.ChannelID)
+		}
+		channel = &tg.InputChannel{ChannelID: p.ChannelID, AccessHash: hash}
+		isChannel = true
 	}
 	cm.mu.RUnlock()
-	if raw == nil { return errors.New("Telegram is not connected") }
-	if isChannel { _, err := raw.ChannelsDeleteMessages(ctx, &tg.ChannelsDeleteMessagesRequest{Channel:channel, ID:[]int{messageID}}); return err }
-	_, err := raw.MessagesDeleteMessages(ctx, &tg.MessagesDeleteMessagesRequest{ID:[]int{messageID}, Revoke:true})
+	if raw == nil {
+		return errors.New("Telegram is not connected")
+	}
+	if isChannel {
+		_, err := raw.ChannelsDeleteMessages(ctx, &tg.ChannelsDeleteMessagesRequest{Channel: channel, ID: []int{messageID}})
+		return err
+	}
+	_, err := raw.MessagesDeleteMessages(ctx, &tg.MessagesDeleteMessagesRequest{ID: []int{messageID}, Revoke: true})
 	return err
 }
 

@@ -42,7 +42,16 @@ export function useQRLogin({ authHeaders, t, emit, apiCall }) {
         const statusRes = await fetch('/api/auth/status', {
           headers: authHeaders()
         })
-        const authData = await statusRes.json()
+        // Al completarse el QR la sesión ya está autorizada y la puerta de
+        // configuración sin token se cierra: en un navegador local sin token
+        // este GET responde 401. Basta el estado que ya conocemos.
+        let authData = {}
+        if (statusRes.ok) {
+          authData = await statusRes.json()
+        } else if (statusRes.status !== 401) {
+          const errorData = await statusRes.json().catch(() => ({}))
+          throw new Error(errorData.detail || t('auth.errProcess'))
+        }
         emit('auth-success', {
           ...authData,
           authenticated: true,
