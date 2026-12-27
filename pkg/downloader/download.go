@@ -547,7 +547,7 @@ func (e *Engine) getInputPeer(ctx context.Context, chatID int64) (tg.InputPeerCl
 }
 
 // FetchMessagesWindow obtiene los mensajes existentes a partir de startID,
-// hasta completar count posiciones de ID consecutivas. Devuelve los mensajes
+// hasta completar count mensajes (incluido el respondido). Devuelve los mensajes
 // en orden ascendente de ID para conservar el orden cronológico al encolarlos.
 // Se usa principalmente para expandir comandos como -download N.
 func (e *Engine) FetchMessagesWindow(ctx context.Context, chatID int64, startID, count int) ([]*tg.Message, error) {
@@ -569,11 +569,12 @@ func (e *Engine) FetchMessagesWindow(ctx context.Context, chatID int64, startID,
 
 	// Patrón oficial para mensajes más recientes que startID: offset_id apunta
 	// al mensaje respondido y add_offset negativo retrocede hacia los más nuevos.
-	// MinID evita devolver mensajes anteriores al respondido.
+	// El desplazamiento cuenta startID inclusive, por lo que se resta count
+	// completo para incluir el respondido y los count-1 mensajes siguientes.
 	res, err := raw.MessagesGetHistory(ctx, &tg.MessagesGetHistoryRequest{
 		Peer:      peer,
 		OffsetID:  startID,
-		AddOffset: -(count - 1),
+		AddOffset: -count,
 		Limit:     count,
 		MinID:     startID - 1,
 	})
@@ -594,9 +595,11 @@ func (e *Engine) FetchMessagesWindow(ctx context.Context, chatID int64, startID,
 
 	messages := make([]*tg.Message, 0, len(rawMessages))
 	seen := make(map[int]struct{}, len(rawMessages))
+	// La API ya devuelve la ventana de count mensajes desde startID; no se
+	// filtra por ID máximo porque los IDs pueden tener huecos sin mensajes.
 	for _, mc := range rawMessages {
 		msg, ok := mc.(*tg.Message)
-		if !ok || msg.ID < startID || msg.ID >= startID+count {
+		if !ok || msg.ID < startID {
 			continue
 		}
 		if _, dup := seen[msg.ID]; dup {
