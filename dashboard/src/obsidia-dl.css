@@ -396,7 +396,7 @@
 .obsidian-workspace .obsidian-view-host .log-time,
 .obsidian-workspace .obsidian-view-host .log-category{color:#809CAF}
 
-.or-pipeline-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.or-pipeline-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .or-card-visual{height:112px}
 .or-progress-ring{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:conic-gradient(var(--or-crimson) var(--progress),var(--or-line) 0);filter:drop-shadow(0 0 10px rgba(65,199,231,.18))}
 .or-progress-ring:before{content:'';position:absolute;inset:7px;border:1px solid #31556C;border-radius:50%;background:radial-gradient(circle at 50% 25%,#1A344A,#0B1C2B 78%)}
