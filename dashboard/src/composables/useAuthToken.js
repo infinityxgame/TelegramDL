@@ -18,12 +18,16 @@ const ready = ref(false)
 //
 // No sirve mirar `window._wails` ni `window.go` a secas: @wailsio/runtime crea
 // `window._wails` en cualquier navegador y main.js publica `window.go.main.App`
-// siempre, así que ambos existen también en web. Solo la app nativa inyecta el
-// objeto `environment` (internal/runtime de Wails) y solo su webview sirve el
-// panel desde wails.localhost.
+// siempre, así que ambos existen también en web. En Windows la ventana nativa
+// sirve el panel desde wails.localhost; Linux y macOS usan el esquema propio
+// wails://localhost (también en modo dev), y el objeto `environment` lo inyecta
+// Wails después de cargar la página. Por eso se comprueban primero el esquema
+// y el host, que están disponibles de forma síncrona desde el primer instante.
 export const isWailsRuntime = () =>
   typeof window !== 'undefined' &&
-  (window.location.host.includes('wails') || !!window._wails?.environment?.OS)
+  (window.location.protocol === 'wails:' ||
+    window.location.host.includes('wails') ||
+    !!window._wails?.environment?.OS)
 
 export const isLocalView = () => {
   if (typeof window === 'undefined') return false

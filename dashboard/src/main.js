@@ -24,5 +24,6 @@ const markNative = () => {
 }
 markNative()
 window.addEventListener('load', markNative, { once: true })
+window.addEventListener('wails:runtime-config-ready', markNative)
 
 createApp(App).mount('#app')

@@ -84,7 +84,10 @@ const localSetupWithoutToken = () =>
   isLocalView() && !telegramSessionActive.value
 
 const updateRemoteLoginRequirement = () => {
-  needsRemoteLogin.value = !localSetupWithoutToken()
+  // La ventana nativa obtiene el token por el binding de Wails y nunca debe
+  // mostrar la pantalla de acceso por token, ni siquiera al completar el
+  // asistente de Telegram.
+  needsRemoteLogin.value = !isWailsRuntime() && !localSetupWithoutToken()
 }
 
 const downloads = ref([])
