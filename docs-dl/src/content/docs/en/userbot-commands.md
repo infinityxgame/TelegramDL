@@ -57,7 +57,7 @@ Userbot uses your own Telegram account. Commands must be sent from that account,
 | `-pause` | Pauses or resumes the download queue. |
 | `-cancel` | Cancels all active, queued, or paused downloads. |
 | `-cancelall` / `-cancel_all` | Aliases for `-cancel`. |
-| `-download` | Queues the file from the message you are replying to. |
+| `-download [count]` | Queues the file from the message you are replying to. If you pass a count (for example `-download 5`), it checks that message and the following ones and queues only those with media. |
 
 ## Command details
 
@@ -138,13 +138,21 @@ Acts as a toggle for the global queue:
 
 Cancels all downloads that are in progress, queued, or paused. All three commands perform the same action. Completed files are not deleted.
 
-### `-download` — Download a message
+### `-download [count]` - Download a message or several
 
 Reply to the message containing the file with:
 
 ```text
 -download
 ```
+
+You can also specify how many messages to check, starting from the replied-to message:
+
+```text
+-download 5
+```
+
+In that case TelegramDL checks the replied-to message and the following ones up to the requested count; only messages containing downloadable media are added to the queue. The maximum is 100 messages per command.
 
 TelegramDL adds the download from the replied-to message to the queue. If you do not reply to a message, Userbot explains how to use the command. The task is added to TelegramDL's global queue.
 

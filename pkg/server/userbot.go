@@ -2,8 +2,8 @@ package server
 
 import (
 	"context"
-	"html"
 	"fmt"
+	"html"
 	"log"
 	"strconv"
 	"strings"
@@ -12,6 +12,7 @@ import (
 	"github.com/gotd/td/tg"
 
 	"tgdown/pkg/config"
+	"tgdown/pkg/downloader"
 	"tgdown/pkg/storage"
 	"tgdown/pkg/userbot"
 )
@@ -44,14 +45,16 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	replyTo := 0
 	if msg.ReplyTo != nil {
 		if header, ok := msg.ReplyTo.(*tg.MessageReplyHeader); ok {
-			if id, ok := header.GetReplyToMsgID(); ok { replyTo = id }
+			if id, ok := header.GetReplyToMsgID(); ok {
+				replyTo = id
+			}
 		}
 	}
 
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download — responder a un archivo con este comando para descargarlo"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download [cantidad] — responder a un mensaje para descargarlo; con cantidad (ej. -download 5) revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia"
 	case "storage":
 		response = userbotPlainStatusText(s.buildStorageMessageText())
 	case "status":
@@ -96,7 +99,9 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		next := s.config
 		if requested.Value == 0 {
 			requested.Unit = next.SpeedLimit.Unit
-			if requested.Unit == "" { requested.Unit = "MB" }
+			if requested.Unit == "" {
+				requested.Unit = "MB"
+			}
 		}
 		next.SpeedLimit = requested
 		next = config.NormalizeConfig(next)
@@ -114,11 +119,17 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		items := s.downloader.GetDownloads()
 		var target *storage.DownloadItem
 		for i := range items {
-			if items[i].Status == "downloading" { target = &items[i]; break }
+			if items[i].Status == "downloading" {
+				target = &items[i]
+				break
+			}
 		}
 		if target == nil {
 			for i := range items {
-				if items[i].Status == "queued" { target = &items[i]; break }
+				if items[i].Status == "queued" {
+					target = &items[i]
+					break
+				}
 			}
 		}
 		if target == nil || s.downloader.CancelDownload(target.ID) != nil {
@@ -131,8 +142,12 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		items := s.downloader.GetDownloads()
 		active, paused := false, false
 		for _, item := range items {
-			if item.Status == "downloading" || item.Status == "queued" { active = true }
-			if item.Status == "paused" { paused = true }
+			if item.Status == "downloading" || item.Status == "queued" {
+				active = true
+			}
+			if item.Status == "paused" {
+				paused = true
+			}
 		}
 		if active {
 			s.downloader.PauseAll()
@@ -148,7 +163,10 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		items := s.downloader.GetDownloads()
 		active := false
 		for _, item := range items {
-			if item.Status == "downloading" || item.Status == "queued" || item.Status == "paused" { active = true; break }
+			if item.Status == "downloading" || item.Status == "queued" || item.Status == "paused" {
+				active = true
+				break
+			}
 		}
 		if active {
 			s.downloader.CancelAll()
@@ -162,17 +180,71 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 			response = "Responde al mensaje que contiene el archivo y vuelve a enviar -download."
 			break
 		}
-		jobID := config.NewID()
-		item := storage.DownloadItem{
-			ID: config.NewID(), JobID: jobID, MessageID: int64(replyTo),
-			ChatID: chatID, Status: "queued", Source: "userbot",
-			FileName: fmt.Sprintf("mensaje_%d", replyTo),
+		if len(command.Args) == 0 {
+			jobID := config.NewID()
+			item := storage.DownloadItem{
+				ID: config.NewID(), JobID: jobID, MessageID: int64(replyTo),
+				ChatID: chatID, Status: "queued", Source: "userbot",
+				FileName: fmt.Sprintf("mensaje_%d", replyTo),
+			}
+			if s.downloader.QueueItem(item) == "" {
+				response = "No se pudo añadir la descarga: la cola está llena."
+			} else {
+				s.broadcastState()
+				response = fmt.Sprintf("Descarga del mensaje %d añadida a la cola.", replyTo)
+			}
+			break
 		}
-		if s.downloader.QueueItem(item) == "" {
-			response = "No se pudo añadir la descarga: la cola está llena."
-		} else {
+		count, err := parseUserbotDownloadCount(command.Args)
+		if err != nil {
+			response = "Uso: -download [cantidad]. Ejemplo: -download 5 (revisa el mensaje respondido y los 4 siguientes y descarga los que tengan multimedia)."
+			break
+		}
+		fetchCtx, cancelFetch := context.WithTimeout(ctx, 20*time.Second)
+		messages, err := s.downloader.FetchMessagesWindow(fetchCtx, chatID, replyTo, count)
+		cancelFetch()
+		if err != nil {
+			log.Printf("[USERBOT] download fetch failed chat=%d reply=%d count=%d: %v", chatID, replyTo, count, err)
+			response = "No se pudieron consultar los mensajes en Telegram. Inténtalo de nuevo."
+			break
+		}
+		queued := 0
+		rejected := 0
+		for _, m := range messages {
+			media := downloader.ExtractMediaInfo(m)
+			if media == nil {
+				continue
+			}
+			item := storage.DownloadItem{
+				ID: config.NewID(), JobID: config.NewID(), MessageID: int64(m.ID),
+				ChatID: chatID, Status: "queued", Source: "userbot",
+				FileName:         media.FileName,
+				CaptionFileName:  media.CaptionFileName,
+				OriginalFileName: media.OriginalFileName,
+				Kind:             string(media.Kind),
+				TotalStr:         config.FormatBytes(float64(media.FileSize)),
+				TotalBytes:       media.FileSize,
+			}
+			if s.downloader.QueueItem(item) == "" {
+				rejected++
+				continue
+			}
+			queued++
+		}
+		if queued > 0 {
 			s.broadcastState()
+		}
+		switch {
+		case queued == 0 && rejected > 0:
+			response = "No se pudo añadir la descarga: la cola está llena."
+		case queued == 0:
+			response = fmt.Sprintf("No se encontró multimedia descargable en los %d mensajes indicados.", len(messages))
+		case queued == 1 && count == 1:
 			response = fmt.Sprintf("Descarga del mensaje %d añadida a la cola.", replyTo)
+		case rejected > 0:
+			response = fmt.Sprintf("%d descargas con multimedia añadidas a la cola. %d no se pudieron añadir porque la cola está llena.", queued, rejected)
+		default:
+			response = fmt.Sprintf("%d descargas con multimedia añadidas a la cola.", queued)
 		}
 	}
 
@@ -182,7 +254,9 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	s.mu.RLock()
 	ttlSeconds := s.config.UserbotMessageTTLSeconds
 	s.mu.RUnlock()
-	if ttlSeconds < 1 { ttlSeconds = 10 }
+	if ttlSeconds < 1 {
+		ttlSeconds = 10
+	}
 	// Si el comando responde a un mensaje, ancla la respuesta al mensaje original.
 	responseReplyToID := msg.ID
 	if replyTo > 0 {
@@ -221,9 +295,29 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	return nil
 }
 
+const (
+	userbotHistoryPageSize     = 10
+	userbotHistoryMaxNameRunes = 120
+	userbotDownloadMaxRange    = 100
+)
 
-const userbotHistoryPageSize = 10
-const userbotHistoryMaxNameRunes = 120
+// parseUserbotDownloadCount interpreta el argumento opcional de -download.
+// Sin argumentos mantiene el comportamiento clásico de descargar solo el
+// mensaje respondido; con un entero positivo revisa esa cantidad de mensajes
+// incluyendo el respondido.
+func parseUserbotDownloadCount(args []string) (int, error) {
+	if len(args) == 0 {
+		return 1, nil
+	}
+	if len(args) > 1 {
+		return 0, fmt.Errorf("too many arguments")
+	}
+	count, err := strconv.Atoi(args[0])
+	if err != nil || count < 1 || count > userbotDownloadMaxRange {
+		return 0, fmt.Errorf("invalid download count")
+	}
+	return count, nil
+}
 
 // userbotHistoryText genera una página compacta de texto plano. Los nombres se
 // normalizan y limitan para que una entrada anómala no haga superar el límite

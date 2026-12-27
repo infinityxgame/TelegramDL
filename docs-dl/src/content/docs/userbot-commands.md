@@ -55,7 +55,7 @@ El Userbot utiliza tu propia cuenta. Los comandos deben enviarse desde esa cuent
 | `-pause` | Pausa o reanuda la cola de descargas. |
 | `-cancel` | Cancela todas las descargas activas, en espera o pausadas. |
 | `-cancelall` / `-cancel_all` | Alias de `-cancel`. |
-| `-download` | Añade a la cola el archivo del mensaje al que estás respondiendo. |
+| `-download [cantidad]` | Añade a la cola el archivo del mensaje al que estás respondiendo. Si indicas una cantidad (por ejemplo `-download 5`), revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia. |
 
 ## Detalles de cada comando
 
@@ -116,13 +116,21 @@ Actúa como un interruptor sobre la cola global:
 
 Cancela todas las descargas que estén descargándose, en espera o pausadas. Los tres comandos realizan la misma acción. No elimina los archivos completados.
 
-### `-download` — Descargar un mensaje
+### `-download [cantidad]` — Descargar un mensaje o varios
 
 Para utilizarlo, responde al mensaje que contiene el archivo con:
 
 ```text
 -download
 ```
+
+También puedes indicar cuántos mensajes revisar empezando por el respondido:
+
+```text
+-download 5
+```
+
+En ese caso se revisan el mensaje respondido y los siguientes hasta completar la cantidad indicada; solo los que tengan multimedia se añaden a la cola de descargas. El máximo es 100 mensajes por comando.
 
 TelegramDL añade a la cola la descarga del mensaje al que respondiste. Si no respondes a un mensaje, el Userbot te indicará cómo utilizar el comando. La tarea se incorpora a la misma cola global de TelegramDL.
 

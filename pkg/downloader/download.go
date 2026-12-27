@@ -11,6 +11,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -543,6 +544,69 @@ func (e *Engine) getInputPeer(ctx context.Context, chatID int64) (tg.InputPeerCl
 	}
 
 	return &tg.InputPeerChat{ChatID: -chatID}, nil
+}
+
+// FetchMessagesWindow obtiene los mensajes existentes a partir de startID,
+// hasta completar count posiciones de ID consecutivas. Devuelve los mensajes
+// en orden ascendente de ID para conservar el orden cronológico al encolarlos.
+// Se usa principalmente para expandir comandos como -download N.
+func (e *Engine) FetchMessagesWindow(ctx context.Context, chatID int64, startID, count int) ([]*tg.Message, error) {
+	raw := e.clientMgr.RawClient()
+	if raw == nil {
+		return nil, errors.New("client not connected")
+	}
+	if startID <= 0 || count <= 0 {
+		return nil, errors.New("invalid message window")
+	}
+	if count > 100 {
+		count = 100
+	}
+
+	peer, err := e.getInputPeer(ctx, chatID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Patrón oficial para mensajes más recientes que startID: offset_id apunta
+	// al mensaje respondido y add_offset negativo retrocede hacia los más nuevos.
+	// MinID evita devolver mensajes anteriores al respondido.
+	res, err := raw.MessagesGetHistory(ctx, &tg.MessagesGetHistoryRequest{
+		Peer:      peer,
+		OffsetID:  startID,
+		AddOffset: -(count - 1),
+		Limit:     count,
+		MinID:     startID - 1,
+	})
+	if err != nil {
+		log.Printf("[USERBOT FETCH] chat=%d start=%d: %v", chatID, startID, err)
+		return nil, fmt.Errorf("MessagesGetHistory error: %w", err)
+	}
+
+	var rawMessages []tg.MessageClass
+	switch m := res.(type) {
+	case *tg.MessagesMessages:
+		rawMessages = m.Messages
+	case *tg.MessagesMessagesSlice:
+		rawMessages = m.Messages
+	case *tg.MessagesChannelMessages:
+		rawMessages = m.Messages
+	}
+
+	messages := make([]*tg.Message, 0, len(rawMessages))
+	seen := make(map[int]struct{}, len(rawMessages))
+	for _, mc := range rawMessages {
+		msg, ok := mc.(*tg.Message)
+		if !ok || msg.ID < startID || msg.ID >= startID+count {
+			continue
+		}
+		if _, dup := seen[msg.ID]; dup {
+			continue
+		}
+		seen[msg.ID] = struct{}{}
+		messages = append(messages, msg)
+	}
+	sort.Slice(messages, func(i, j int) bool { return messages[i].ID < messages[j].ID })
+	return messages, nil
 }
 
 // FetchStory obtiene una historia de Telegram mediante MTProto.

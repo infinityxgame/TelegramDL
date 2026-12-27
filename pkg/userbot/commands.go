@@ -16,18 +16,18 @@ type Command struct {
 // commandSpecs is the allow-list. Commands are matched as complete first
 // tokens; adding a command here is an explicit opt-in.
 var commandSpecs = map[string]bool{
-	"start":    false,
-	"help":     false,
-	"status":   false,
-	"storage":  false,
-	"history":  true,
-	"speed":    true,
-	"skip":     false,
-	"pause":    false,
-	"cancel":   false,
-	"cancelall": false,
+	"start":      false,
+	"help":       false,
+	"status":     false,
+	"storage":    false,
+	"history":    true,
+	"speed":      true,
+	"skip":       false,
+	"pause":      false,
+	"cancel":     false,
+	"cancelall":  false,
 	"cancel_all": false,
-	"download": false,
+	"download":   true,
 }
 
 // ParseCommand recognizes only an allow-listed command at the beginning of a

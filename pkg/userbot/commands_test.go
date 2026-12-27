@@ -5,9 +5,9 @@ import "testing"
 func TestParseCommand(t *testing.T) {
 	tests := []struct {
 		name string
-		in string
+		in   string
 		want string
-		ok bool
+		ok   bool
 	}{
 		{"basic", "-status", "status", true},
 		{"storage", "-storage", "storage", true},
@@ -22,6 +22,9 @@ func TestParseCommand(t *testing.T) {
 		{"history default page", "-history", "history", true},
 		{"history page two", "-history 2", "history", true},
 		{"history invalid argument still parsed", "-history abc", "history", true},
+		{"download without args", "-download", "download", true},
+		{"download count", "-download 5", "download", true},
+		{"download invalid argument still parsed", "-download abc", "download", true},
 		{"punctuation", "-download,", "", false},
 		{"empty", "   ", "", false},
 		{"not a command", "status", "", false},
