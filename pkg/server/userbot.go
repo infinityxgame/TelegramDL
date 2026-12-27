@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"log"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -54,7 +55,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download [cantidad] [-o] — responder a un mensaje para descargarlo; con cantidad (ej. -download 5) revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia; con -o usa el nombre original en lugar del caption"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download [cantidad] [-o] [-n nombre] — responder a un mensaje para descargarlo; con cantidad (ej. -download 5) revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia; -o usa el nombre original y -n asigna un nombre personalizado\n-info — responder a un mensaje para ver su ID, tipo, tamaño, nombre original y nombre por caption"
 	case "storage":
 		response = userbotPlainStatusText(s.buildStorageMessageText())
 	case "status":
@@ -175,6 +176,50 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		} else {
 			response = "No hay descargas pendientes para cancelar."
 		}
+	case "info":
+		if replyTo <= 0 {
+			response = "Responde al mensaje que quieres consultar y vuelve a enviar -info."
+			break
+		}
+		fetchCtx, cancelFetch := context.WithTimeout(ctx, 20*time.Second)
+		messages, err := s.downloader.FetchMessagesWindow(fetchCtx, chatID, replyTo, 1)
+		cancelFetch()
+		if err != nil {
+			log.Printf("[USERBOT] info fetch failed chat=%d reply=%d: %v", chatID, replyTo, err)
+			response = "No se pudo consultar el mensaje en Telegram. Inténtalo de nuevo."
+			break
+		}
+		if len(messages) == 0 {
+			response = fmt.Sprintf("No se encontró el mensaje %d.", replyTo)
+			break
+		}
+		target := messages[0]
+		media := downloader.ExtractMediaInfo(target)
+		if media == nil {
+			response = fmt.Sprintf("Mensaje %d (%d)\nSin multimedia descargable.", target.ID, chatID)
+			break
+		}
+		originalName := strings.TrimSpace(media.OriginalFileName)
+		if originalName == "" {
+			originalName = "—"
+		}
+		captionName := strings.TrimSpace(media.CaptionFileName)
+		if captionName == "" {
+			captionName = "—"
+		}
+		defaultName := strings.TrimSpace(media.FileName)
+		if defaultName == "" {
+			defaultName = "—"
+		}
+		response = strings.Join([]string{
+			fmt.Sprintf("Mensaje: %d", target.ID),
+			fmt.Sprintf("Chat: %d", chatID),
+			fmt.Sprintf("Tipo: %s", userbotMediaKindLabel(media.Kind)),
+			fmt.Sprintf("Tamaño: %s", config.FormatBytes(float64(media.FileSize))),
+			"Nombre original: " + originalName,
+			"Nombre por caption: " + captionName,
+			"Nombre por defecto: " + defaultName,
+		}, "\n")
 	case "download":
 		if replyTo <= 0 {
 			response = "Responde al mensaje que contiene el archivo y vuelve a enviar -download."
@@ -197,7 +242,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		}
 		options, err := parseUserbotDownloadOptions(command.Args)
 		if err != nil {
-			response = "Uso: -download [cantidad] [-o]. Ejemplo: -download 5 (revisa el mensaje respondido y los 4 siguientes y descarga los que tengan multimedia); añade -o para usar el nombre original en lugar del caption."
+			response = "Uso: -download [cantidad] [-o] [-n nombre]. Ejemplo: -download 5 (revisa el mensaje respondido y los 4 siguientes y descarga los que tengan multimedia); -o usa el nombre original y -n asigna un nombre personalizado (usa comillas si tiene espacios)."
 			break
 		}
 		count := options.Count
@@ -209,16 +254,27 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 			response = "No se pudieron consultar los mensajes en Telegram. Inténtalo de nuevo."
 			break
 		}
+		type userbotDownloadMedia struct {
+			message *tg.Message
+			media   *downloader.MediaInfo
+		}
+		mediaItems := make([]userbotDownloadMedia, 0, len(messages))
+		for _, m := range messages {
+			if media := downloader.ExtractMediaInfo(m); media != nil {
+				mediaItems = append(mediaItems, userbotDownloadMedia{message: m, media: media})
+			}
+		}
 		queued := 0
 		rejected := 0
-		for _, m := range messages {
-			media := downloader.ExtractMediaInfo(m)
-			if media == nil {
-				continue
-			}
+		for index, entry := range mediaItems {
+			m := entry.message
+			media := entry.media
 			fileName := media.FileName
 			if options.OriginalNames && strings.TrimSpace(media.OriginalFileName) != "" {
 				fileName = media.OriginalFileName
+			}
+			if options.CustomName != "" {
+				fileName = buildUserbotCustomFileName(options.CustomName, fileName, index+1, len(mediaItems))
 			}
 			item := storage.DownloadItem{
 				ID: config.NewID(), JobID: config.NewID(), MessageID: int64(m.ID),
@@ -309,18 +365,61 @@ const (
 type userbotDownloadOptions struct {
 	Count         int
 	OriginalNames bool
+	CustomName    string
 }
 
 // parseUserbotDownloadOptions interpreta los argumentos opcionales de
-// -download: una cantidad positiva y/o el indicador -o para conservar el
-// nombre original del archivo en lugar del caption. La cantidad por defecto es 1.
+// -download: una cantidad positiva, el indicador -o para conservar el nombre
+// original del archivo y -n para asignar un nombre personalizado. La cantidad
+// por defecto es 1.
 func parseUserbotDownloadOptions(args []string) (userbotDownloadOptions, error) {
 	options := userbotDownloadOptions{Count: 1}
 	countSet := false
-	for _, arg := range args {
-		switch strings.ToLower(strings.TrimSpace(arg)) {
-		case "-o", "o", "--original", "-original", "original":
+	for i := 0; i < len(args); i++ {
+		arg := strings.TrimSpace(args[i])
+		lower := strings.ToLower(arg)
+		switch {
+		case isUserbotOriginalFlag(lower):
 			options.OriginalNames = true
+		case lower == "-n" || lower == "--name" || lower == "-name":
+			if options.CustomName != "" {
+				return userbotDownloadOptions{}, fmt.Errorf("duplicate custom name")
+			}
+			if i+1 >= len(args) {
+				return userbotDownloadOptions{}, fmt.Errorf("missing custom name")
+			}
+			first := strings.TrimSpace(args[i+1])
+			if first == "" || isUserbotDownloadOption(strings.ToLower(first)) {
+				return userbotDownloadOptions{}, fmt.Errorf("missing custom name")
+			}
+			i++
+			parts := []string{first}
+			// Une palabras sin comillas hasta la siguiente opción o la cantidad.
+			for i+1 < len(args) {
+				candidate := strings.TrimSpace(args[i+1])
+				candidateLower := strings.ToLower(candidate)
+				if candidate == "" || isUserbotDownloadOption(candidateLower) {
+					break
+				}
+				if !countSet {
+					if _, err := strconv.Atoi(candidate); err == nil {
+						break
+					}
+				}
+				i++
+				parts = append(parts, candidate)
+			}
+			options.CustomName = strings.Join(parts, " ")
+		case strings.HasPrefix(lower, "-n=") || strings.HasPrefix(lower, "--name=") || strings.HasPrefix(lower, "-name="):
+			if options.CustomName != "" {
+				return userbotDownloadOptions{}, fmt.Errorf("duplicate custom name")
+			}
+			idx := strings.Index(arg, "=")
+			name := strings.TrimSpace(arg[idx+1:])
+			if name == "" {
+				return userbotDownloadOptions{}, fmt.Errorf("missing custom name")
+			}
+			options.CustomName = name
 		default:
 			if countSet {
 				return userbotDownloadOptions{}, fmt.Errorf("too many arguments")
@@ -334,6 +433,60 @@ func parseUserbotDownloadOptions(args []string) (userbotDownloadOptions, error) 
 		}
 	}
 	return options, nil
+}
+
+func isUserbotOriginalFlag(lower string) bool {
+	switch lower {
+	case "-o", "o", "--original", "-original", "original":
+		return true
+	default:
+		return false
+	}
+}
+
+func isUserbotDownloadOption(lower string) bool {
+	if isUserbotOriginalFlag(lower) {
+		return true
+	}
+	switch lower {
+	case "-n", "--name", "-name":
+		return true
+	}
+	return strings.HasPrefix(lower, "-n=") || strings.HasPrefix(lower, "--name=") || strings.HasPrefix(lower, "-name=")
+}
+
+// buildUserbotCustomFileName conserva la extensión del archivo original y
+// numera automáticamente cuando la descarga incluye varios archivos.
+func buildUserbotCustomFileName(customName, sourceName string, index, total int) string {
+	base := downloader.SanitizeFileName(strings.TrimSpace(customName))
+	ext := filepath.Ext(strings.TrimSpace(sourceName))
+	if ext != "" && len(base) >= len(ext) && strings.EqualFold(base[len(base)-len(ext):], ext) {
+		base = strings.TrimRight(base[:len(base)-len(ext)], ". ")
+		if base == "" {
+			base = "file"
+		}
+	}
+	if total > 1 {
+		base = fmt.Sprintf("%s (%d)", base, index)
+	}
+	return downloader.SanitizeFileName(base + ext)
+}
+
+func userbotMediaKindLabel(kind downloader.MediaKind) string {
+	switch kind {
+	case downloader.KindVideo:
+		return "Video"
+	case downloader.KindPhoto:
+		return "Foto"
+	case downloader.KindSong:
+		return "Audio"
+	case downloader.KindSticker:
+		return "Sticker"
+	case downloader.KindFile:
+		return "Archivo"
+	default:
+		return string(kind)
+	}
 }
 
 // userbotHistoryText genera una página compacta de texto plano. Los nombres se

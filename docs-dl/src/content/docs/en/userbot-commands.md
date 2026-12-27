@@ -57,7 +57,8 @@ Userbot uses your own Telegram account. Commands must be sent from that account,
 | `-pause` | Pauses or resumes the download queue. |
 | `-cancel` | Cancels all active, queued, or paused downloads. |
 | `-cancelall` / `-cancel_all` | Aliases for `-cancel`. |
-| `-download [count]` | Queues the file from the message you are replying to. If you pass a count (for example `-download 5`), it checks that message and the following ones and queues only those with media. |
+| `-info` | Reply to a message to inspect its ID, chat, type, size, original filename, caption filename, and default filename without downloading it. |
+| `-download [count] [-o] [-n name]` | Queues the file from the message you are replying to. If you pass a count (for example `-download 5`), it checks that message and the following ones and queues only those with media. Use `-o` for the original filename or `-n` to assign a custom name. |
 
 ## Command details
 
@@ -138,7 +139,26 @@ Acts as a toggle for the global queue:
 
 Cancels all downloads that are in progress, queued, or paused. All three commands perform the same action. Completed files are not deleted.
 
-### `-download [count]` - Download a message or several
+### `-info` — Inspect a message
+
+Reply to the message you want to inspect with:
+
+```text
+-info
+```
+
+The Userbot displays the message details without adding it to the queue or downloading the file:
+
+- Message and chat IDs.
+- Media type.
+- Size.
+- Original filename.
+- Filename generated from the caption.
+- Default filename that would be used.
+
+If the message has no downloadable media, it says so. If you do not reply to a message, it explains how to use the command.
+
+### `-download [count] [-o] [-n name]` - Download a message or several
 
 Reply to the message containing the file with:
 
@@ -155,6 +175,23 @@ You can also specify how many messages to check, starting from the replied-to me
 In that case TelegramDL checks the replied-to message and the following ones up to the requested count; only messages containing downloadable media are added to the queue. The maximum is 100 messages per command.
 
 TelegramDL adds the download from the replied-to message to the queue. If you do not reply to a message, Userbot explains how to use the command. The task is added to TelegramDL's global queue.
+
+To keep the file's original filename instead of the caption-based name, add `-o`:
+
+```text
+-download -o
+-download 5 -o
+```
+
+To assign a custom name, use `-n` followed by the name. If it contains spaces, enclose it in quotes:
+
+```text
+-download -n "My movie"
+-download 2 -n "Season 1"
+-download 2 -o -n "Season 1"
+```
+
+The custom name applies to every queued file. If there are several media files, they are numbered automatically as `Season 1 (1).mp4`, `Season 1 (2).mp4`, and so on. Each file's extension is preserved automatically and is not duplicated if you already included it in the name. `-n` takes precedence over `-o` and over the caption. Options can be written in any order.
 
 ## Bot vs. Userbot
 

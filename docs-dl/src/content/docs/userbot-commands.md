@@ -55,7 +55,8 @@ El Userbot utiliza tu propia cuenta. Los comandos deben enviarse desde esa cuent
 | `-pause` | Pausa o reanuda la cola de descargas. |
 | `-cancel` | Cancela todas las descargas activas, en espera o pausadas. |
 | `-cancelall` / `-cancel_all` | Alias de `-cancel`. |
-| `-download [cantidad]` | Añade a la cola el archivo del mensaje al que estás respondiendo. Si indicas una cantidad (por ejemplo `-download 5`), revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia. |
+| `-info` | Responde a un mensaje para consultar su ID, chat, tipo, tamaño, nombre original, nombre por caption y nombre por defecto sin descargarlo. |
+| `-download [cantidad] [-o] [-n nombre]` | Añade a la cola el archivo del mensaje al que estás respondiendo. Si indicas una cantidad (por ejemplo `-download 5`), revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia. Usa `-o` para el nombre original o `-n` para asignar un nombre personalizado. |
 
 ## Detalles de cada comando
 
@@ -116,7 +117,26 @@ Actúa como un interruptor sobre la cola global:
 
 Cancela todas las descargas que estén descargándose, en espera o pausadas. Los tres comandos realizan la misma acción. No elimina los archivos completados.
 
-### `-download [cantidad]` — Descargar un mensaje o varios
+### `-info` — Consultar un mensaje
+
+Responde al mensaje que quieres inspeccionar con:
+
+```text
+-info
+```
+
+El Userbot muestra los datos del mensaje sin añadirlo a la cola ni descargar el archivo:
+
+- ID del mensaje y del chat.
+- Tipo de multimedia.
+- Tamaño.
+- Nombre original del archivo.
+- Nombre generado a partir del caption.
+- Nombre que se usaría por defecto.
+
+Si el mensaje no contiene multimedia descargable, lo indica. Si no respondes a un mensaje, explica cómo utilizarlo.
+
+### `-download [cantidad] [-o] [-n nombre]` — Descargar un mensaje o varios
 
 Para utilizarlo, responde al mensaje que contiene el archivo con:
 
@@ -133,6 +153,23 @@ También puedes indicar cuántos mensajes revisar empezando por el respondido:
 En ese caso se revisan el mensaje respondido y los siguientes hasta completar la cantidad indicada; solo los que tengan multimedia se añaden a la cola de descargas. El máximo es 100 mensajes por comando.
 
 TelegramDL añade a la cola la descarga del mensaje al que respondiste. Si no respondes a un mensaje, el Userbot te indicará cómo utilizar el comando. La tarea se incorpora a la misma cola global de TelegramDL.
+
+Para conservar el nombre original del archivo en lugar del nombre basado en el caption, añade `-o`:
+
+```text
+-download -o
+-download 5 -o
+```
+
+Para asignar un nombre personalizado, usa `-n` seguido del nombre. Si contiene espacios, enciérralo entre comillas:
+
+```text
+-download -n "Mi pelicula"
+-download 2 -n "Temporada 1"
+-download 2 -o -n "Temporada 1"
+```
+
+El nombre personalizado se aplica a todos los archivos encolados. Si hay varios archivos con multimedia, se numeran automáticamente como `Temporada 1 (1).mp4`, `Temporada 1 (2).mp4`, etc. La extensión de cada archivo se conserva automáticamente y no se duplica si ya la incluiste en el nombre. `-n` tiene prioridad sobre `-o` y sobre el caption. Las opciones pueden escribirse en cualquier orden.
 
 ## Diferencias entre el Bot y el Userbot
 
