@@ -54,7 +54,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download [cantidad] — responder a un mensaje para descargarlo; con cantidad (ej. -download 5) revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia"
+		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download [cantidad] [-o] — responder a un mensaje para descargarlo; con cantidad (ej. -download 5) revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia; con -o usa el nombre original en lugar del caption"
 	case "storage":
 		response = userbotPlainStatusText(s.buildStorageMessageText())
 	case "status":
@@ -195,11 +195,12 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 			}
 			break
 		}
-		count, err := parseUserbotDownloadCount(command.Args)
+		options, err := parseUserbotDownloadOptions(command.Args)
 		if err != nil {
-			response = "Uso: -download [cantidad]. Ejemplo: -download 5 (revisa el mensaje respondido y los 4 siguientes y descarga los que tengan multimedia)."
+			response = "Uso: -download [cantidad] [-o]. Ejemplo: -download 5 (revisa el mensaje respondido y los 4 siguientes y descarga los que tengan multimedia); añade -o para usar el nombre original en lugar del caption."
 			break
 		}
+		count := options.Count
 		fetchCtx, cancelFetch := context.WithTimeout(ctx, 20*time.Second)
 		messages, err := s.downloader.FetchMessagesWindow(fetchCtx, chatID, replyTo, count)
 		cancelFetch()
@@ -215,10 +216,14 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 			if media == nil {
 				continue
 			}
+			fileName := media.FileName
+			if options.OriginalNames && strings.TrimSpace(media.OriginalFileName) != "" {
+				fileName = media.OriginalFileName
+			}
 			item := storage.DownloadItem{
 				ID: config.NewID(), JobID: config.NewID(), MessageID: int64(m.ID),
 				ChatID: chatID, Status: "queued", Source: "userbot",
-				FileName:         media.FileName,
+				FileName:         fileName,
 				CaptionFileName:  media.CaptionFileName,
 				OriginalFileName: media.OriginalFileName,
 				Kind:             string(media.Kind),
@@ -301,22 +306,34 @@ const (
 	userbotDownloadMaxRange    = 100
 )
 
-// parseUserbotDownloadCount interpreta el argumento opcional de -download.
-// Sin argumentos mantiene el comportamiento clásico de descargar solo el
-// mensaje respondido; con un entero positivo revisa esa cantidad de mensajes
-// incluyendo el respondido.
-func parseUserbotDownloadCount(args []string) (int, error) {
-	if len(args) == 0 {
-		return 1, nil
+type userbotDownloadOptions struct {
+	Count         int
+	OriginalNames bool
+}
+
+// parseUserbotDownloadOptions interpreta los argumentos opcionales de
+// -download: una cantidad positiva y/o el indicador -o para conservar el
+// nombre original del archivo en lugar del caption. La cantidad por defecto es 1.
+func parseUserbotDownloadOptions(args []string) (userbotDownloadOptions, error) {
+	options := userbotDownloadOptions{Count: 1}
+	countSet := false
+	for _, arg := range args {
+		switch strings.ToLower(strings.TrimSpace(arg)) {
+		case "-o", "o", "--original", "-original", "original":
+			options.OriginalNames = true
+		default:
+			if countSet {
+				return userbotDownloadOptions{}, fmt.Errorf("too many arguments")
+			}
+			count, err := strconv.Atoi(arg)
+			if err != nil || count < 1 || count > userbotDownloadMaxRange {
+				return userbotDownloadOptions{}, fmt.Errorf("invalid download count")
+			}
+			options.Count = count
+			countSet = true
+		}
 	}
-	if len(args) > 1 {
-		return 0, fmt.Errorf("too many arguments")
-	}
-	count, err := strconv.Atoi(args[0])
-	if err != nil || count < 1 || count > userbotDownloadMaxRange {
-		return 0, fmt.Errorf("invalid download count")
-	}
-	return count, nil
+	return options, nil
 }
 
 // userbotHistoryText genera una página compacta de texto plano. Los nombres se
