@@ -14,6 +14,7 @@ import (
 
 	"tgdown/pkg/config"
 	"tgdown/pkg/downloader"
+	"tgdown/pkg/i18n"
 	"tgdown/pkg/storage"
 	"tgdown/pkg/userbot"
 )
@@ -55,7 +56,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 	response := ""
 	switch command.Name {
 	case "start", "help":
-		response = "TelegramDL Userbot\n\n-start / -help — mostrar esta ayuda\n-status — estado de las descargas\n-storage — espacio total y disponible del disco de descargas\n-history [página] — historial de descargas (10 por página; ej. -history 2)\n-speed [límite] — consultar o cambiar la velocidad (ej. -speed 5MB; -speed 0 ilimitado)\n-skip — omitir la descarga activa o la siguiente en cola\n-pause — pausar o reanudar la cola\n-cancel / -cancelall — cancelar las descargas pendientes\n-download [cantidad] [-o] [-n nombre] — responder a un mensaje para descargarlo; con cantidad (ej. -download 5) revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia; -o usa el nombre original y -n asigna un nombre personalizado\n-info — responder a un mensaje para ver su ID, tipo, tamaño, nombre original y nombre por caption"
+		response = i18n.T("userbot.help")
 	case "storage":
 		response = userbotPlainStatusText(s.buildStorageMessageText())
 	case "status":
@@ -178,7 +179,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		}
 	case "info":
 		if replyTo <= 0 {
-			response = "Responde al mensaje que quieres consultar y vuelve a enviar -info."
+			response = i18n.T("userbot.infoReplyRequired")
 			break
 		}
 		fetchCtx, cancelFetch := context.WithTimeout(ctx, 20*time.Second)
@@ -186,43 +187,23 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		cancelFetch()
 		if err != nil {
 			log.Printf("[USERBOT] info fetch failed chat=%d reply=%d: %v", chatID, replyTo, err)
-			response = "No se pudo consultar el mensaje en Telegram. Inténtalo de nuevo."
+			response = i18n.T("userbot.infoFetchFailed")
 			break
 		}
 		if len(messages) == 0 {
-			response = fmt.Sprintf("No se encontró el mensaje %d.", replyTo)
+			response = i18n.T("userbot.infoNotFound", replyTo)
 			break
 		}
 		target := messages[0]
 		media := downloader.ExtractMediaInfo(target)
 		if media == nil {
-			response = fmt.Sprintf("Mensaje %d (%d)\nSin multimedia descargable.", target.ID, chatID)
+			response = i18n.T("userbot.infoNoMedia", target.ID, chatID)
 			break
 		}
-		originalName := strings.TrimSpace(media.OriginalFileName)
-		if originalName == "" {
-			originalName = "—"
-		}
-		captionName := strings.TrimSpace(media.CaptionFileName)
-		if captionName == "" {
-			captionName = "—"
-		}
-		defaultName := strings.TrimSpace(media.FileName)
-		if defaultName == "" {
-			defaultName = "—"
-		}
-		response = strings.Join([]string{
-			fmt.Sprintf("Mensaje: %d", target.ID),
-			fmt.Sprintf("Chat: %d", chatID),
-			fmt.Sprintf("Tipo: %s", userbotMediaKindLabel(media.Kind)),
-			fmt.Sprintf("Tamaño: %s", config.FormatBytes(float64(media.FileSize))),
-			"Nombre original: " + originalName,
-			"Nombre por caption: " + captionName,
-			"Nombre por defecto: " + defaultName,
-		}, "\n")
+		response = userbotMediaInfoText(target.ID, chatID, media)
 	case "download":
 		if replyTo <= 0 {
-			response = "Responde al mensaje que contiene el archivo y vuelve a enviar -download."
+			response = i18n.T("userbot.downloadReplyRequired")
 			break
 		}
 		if len(command.Args) == 0 {
@@ -233,16 +214,16 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 				FileName: fmt.Sprintf("mensaje_%d", replyTo),
 			}
 			if s.downloader.QueueItem(item) == "" {
-				response = "No se pudo añadir la descarga: la cola está llena."
+				response = i18n.T("userbot.downloadQueueFull")
 			} else {
 				s.broadcastState()
-				response = fmt.Sprintf("Descarga del mensaje %d añadida a la cola.", replyTo)
+				response = i18n.T("userbot.downloadQueued", replyTo)
 			}
 			break
 		}
 		options, err := parseUserbotDownloadOptions(command.Args)
 		if err != nil {
-			response = "Uso: -download [cantidad] [-o] [-n nombre]. Ejemplo: -download 5 (revisa el mensaje respondido y los 4 siguientes y descarga los que tengan multimedia); -o usa el nombre original y -n asigna un nombre personalizado (usa comillas si tiene espacios)."
+			response = i18n.T("userbot.downloadUsage")
 			break
 		}
 		count := options.Count
@@ -251,7 +232,7 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		cancelFetch()
 		if err != nil {
 			log.Printf("[USERBOT] download fetch failed chat=%d reply=%d count=%d: %v", chatID, replyTo, count, err)
-			response = "No se pudieron consultar los mensajes en Telegram. Inténtalo de nuevo."
+			response = i18n.T("userbot.downloadFetchFailed")
 			break
 		}
 		type userbotDownloadMedia struct {
@@ -297,15 +278,15 @@ func (s *Server) handleUserbotMessage(ctx context.Context, _ tg.Entities, msg *t
 		}
 		switch {
 		case queued == 0 && rejected > 0:
-			response = "No se pudo añadir la descarga: la cola está llena."
+			response = i18n.T("userbot.downloadQueueFull")
 		case queued == 0:
-			response = fmt.Sprintf("No se encontró multimedia descargable en los %d mensajes indicados.", len(messages))
+			response = i18n.T("userbot.downloadNoMedia", len(messages))
 		case queued == 1 && count == 1:
-			response = fmt.Sprintf("Descarga del mensaje %d añadida a la cola.", replyTo)
+			response = i18n.T("userbot.downloadQueued", replyTo)
 		case rejected > 0:
-			response = fmt.Sprintf("%d descargas con multimedia añadidas a la cola. %d no se pudieron añadir porque la cola está llena.", queued, rejected)
+			response = i18n.T("userbot.downloadAddedPartial", queued, rejected)
 		default:
-			response = fmt.Sprintf("%d descargas con multimedia añadidas a la cola.", queued)
+			response = i18n.T("userbot.downloadAdded", queued)
 		}
 	}
 
@@ -472,18 +453,39 @@ func buildUserbotCustomFileName(customName, sourceName string, index, total int)
 	return downloader.SanitizeFileName(base + ext)
 }
 
+// userbotMediaInfoText construye la ficha de -info con el nombre por defecto
+// como archivo principal y el nombre original como dato aparte.
+func userbotMediaInfoText(messageID int, chatID int64, media *downloader.MediaInfo) string {
+	defaultName := strings.TrimSpace(media.FileName)
+	if defaultName == "" {
+		defaultName = "—"
+	}
+	originalName := strings.TrimSpace(media.OriginalFileName)
+	if originalName == "" {
+		originalName = "—"
+	}
+	return strings.Join([]string{
+		i18n.T("userbot.infoHeader", userbotMediaKindLabel(media.Kind)),
+		"",
+		i18n.T("userbot.infoIdChat", messageID, chatID),
+		i18n.T("userbot.infoSize", config.FormatBytes(float64(media.FileSize))),
+		i18n.T("userbot.infoFile", defaultName),
+		i18n.T("userbot.infoOriginal", originalName),
+	}, "\n")
+}
+
 func userbotMediaKindLabel(kind downloader.MediaKind) string {
 	switch kind {
 	case downloader.KindVideo:
-		return "Video"
+		return i18n.T("userbot.mediaKindVideo")
 	case downloader.KindPhoto:
-		return "Foto"
+		return i18n.T("userbot.mediaKindPhoto")
 	case downloader.KindSong:
-		return "Audio"
+		return i18n.T("userbot.mediaKindSong")
 	case downloader.KindSticker:
-		return "Sticker"
+		return i18n.T("userbot.mediaKindSticker")
 	case downloader.KindFile:
-		return "Archivo"
+		return i18n.T("userbot.mediaKindFile")
 	default:
 		return string(kind)
 	}

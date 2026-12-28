@@ -57,7 +57,7 @@ Userbot uses your own Telegram account. Commands must be sent from that account,
 | `-pause` | Pauses or resumes the download queue. |
 | `-cancel` | Cancels all active, queued, or paused downloads. |
 | `-cancelall` / `-cancel_all` | Aliases for `-cancel`. |
-| `-info` | Reply to a message to inspect its ID, chat, type, size, original filename, caption filename, and default filename without downloading it. |
+| `-info` | Reply to a message to inspect its ID, chat, type, size, default filename, and original filename without downloading it. |
 | `-download [count] [-o] [-n name]` | Queues the file from the message you are replying to. If you pass a count (for example `-download 5`), it checks that message and the following ones and queues only those with media. Use `-o` for the original filename or `-n` to assign a custom name. |
 
 ## Command details
@@ -150,11 +150,10 @@ Reply to the message you want to inspect with:
 The Userbot displays the message details without adding it to the queue or downloading the file:
 
 - Message and chat IDs.
-- Media type.
+- Media type in the heading.
 - Size.
-- Original filename.
-- Filename generated from the caption.
-- Default filename that would be used.
+- Default filename that would be used for the download.
+- Original filename, or `—` if unavailable.
 
 If the message has no downloadable media, it says so. If you do not reply to a message, it explains how to use the command.
 

@@ -55,7 +55,7 @@ El Userbot utiliza tu propia cuenta. Los comandos deben enviarse desde esa cuent
 | `-pause` | Pausa o reanuda la cola de descargas. |
 | `-cancel` | Cancela todas las descargas activas, en espera o pausadas. |
 | `-cancelall` / `-cancel_all` | Alias de `-cancel`. |
-| `-info` | Responde a un mensaje para consultar su ID, chat, tipo, tamaño, nombre original, nombre por caption y nombre por defecto sin descargarlo. |
+| `-info` | Responde a un mensaje para consultar su ID, chat, tipo, tamaño, nombre por defecto y nombre original sin descargarlo. |
 | `-download [cantidad] [-o] [-n nombre]` | Añade a la cola el archivo del mensaje al que estás respondiendo. Si indicas una cantidad (por ejemplo `-download 5`), revisa ese mensaje y los siguientes y descarga solo los que tengan multimedia. Usa `-o` para el nombre original o `-n` para asignar un nombre personalizado. |
 
 ## Detalles de cada comando
@@ -128,11 +128,10 @@ Responde al mensaje que quieres inspeccionar con:
 El Userbot muestra los datos del mensaje sin añadirlo a la cola ni descargar el archivo:
 
 - ID del mensaje y del chat.
-- Tipo de multimedia.
+- Tipo de multimedia en el encabezado.
 - Tamaño.
-- Nombre original del archivo.
-- Nombre generado a partir del caption.
-- Nombre que se usaría por defecto.
+- Nombre por defecto que se usaría al descargar.
+- Nombre original del archivo, o `—` si no está disponible.
 
 Si el mensaje no contiene multimedia descargable, lo indica. Si no respondes a un mensaje, explica cómo utilizarlo.
 
