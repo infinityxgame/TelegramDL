@@ -1130,6 +1130,9 @@ html.interface-obsidian .obsidian-workspace .obsidian-view-host > .view-containe
   margin: 0;
   padding: 11px 15px;
   border-radius: 9px;
+  /* Fondo opaco para que el toast tape la velocidad del encabezado y no se
+     transparente el contenido que queda debajo. */
+  background: var(--or-surface);
   font-size: 12px;
   line-height: 1.45;
   white-space: normal;
