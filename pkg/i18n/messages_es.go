@@ -297,6 +297,7 @@ var messagesES = map[string]string{
 	"downloader.saveChunksError":     "error guardando chunks en BD: %v",
 	"downloader.reduceConcurrency":   "Reduciendo concurrencia: deteniendo %d tareas en exceso",
 	"downloader.pauseExcess":         "Pausando tarea en exceso %s para respetar nuevo límite",
+	"downloader.resumeError":         "error reanudando la descarga %s: %v",
 	"downloader.entryKeptFile":       "Entrada %s eliminada sin borrar %s: el archivo pertenece a otra descarga",
 	"downloader.importEntryRejected": "Entrada %s de la importación descartada: la ruta no es segura",
 	"downloader.unsafePathSkipped":   "Entrada %s: no se toca el archivo porque la ruta guardada no es segura",

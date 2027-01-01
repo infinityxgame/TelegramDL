@@ -296,6 +296,7 @@ var messagesEN = map[string]string{
 	"downloader.saveChunksError":     "error saving chunks to the DB: %v",
 	"downloader.reduceConcurrency":   "Reducing concurrency: stopping %d excess tasks",
 	"downloader.pauseExcess":         "Pausing excess task %s to respect the new limit",
+	"downloader.resumeError":         "error resuming download %s: %v",
 	"downloader.entryKeptFile":       "Entry %s removed without deleting %s: the file belongs to another download",
 	"downloader.importEntryRejected": "Imported entry %s skipped: unsafe path",
 	"downloader.unsafePathSkipped":   "Entry %s: file left untouched because the stored path is unsafe",

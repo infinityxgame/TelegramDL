@@ -995,12 +995,28 @@ func (e *Engine) ResumeDownload(ctx context.Context, id string) error {
 	return nil
 }
 
+// ResumePaused reanuda solo las descargas en pausa, sin reintentar las
+// fallidas. Se usa al recibir un archivo por el protocolo telegramdl://file=
+// para que la cola vuelva a avanzar aunque estuviera pausada.
+func (e *Engine) ResumePaused(ctx context.Context) {
+	e.resumeByStatuses(ctx, "paused")
+}
+
 func (e *Engine) ResumeAll(ctx context.Context) {
+	// No reanudamos automáticamente lo que fue cancelado
+	e.resumeByStatuses(ctx, "paused", "failed")
+}
+
+func (e *Engine) resumeByStatuses(ctx context.Context, statuses ...string) {
+	allowed := make(map[string]struct{}, len(statuses))
+	for _, status := range statuses {
+		allowed[status] = struct{}{}
+	}
+
 	e.mu.Lock()
 	items := make([]*storage.DownloadItem, 0, len(e.downloads))
 	for _, item := range e.downloads {
-		// No reanudamos automáticamente lo que fue cancelado
-		if item.Status == "paused" || item.Status == "failed" {
+		if _, ok := allowed[item.Status]; ok {
 			items = append(items, item)
 		}
 	}
@@ -1018,7 +1034,9 @@ func (e *Engine) ResumeAll(ctx context.Context) {
 	e.mu.Unlock()
 
 	for _, item := range items {
-		_ = e.ResumeDownload(ctx, item.ID)
+		if err := e.ResumeDownload(ctx, item.ID); err != nil {
+			log.Printf("[DOWNLOADER] %s", i18n.T("downloader.resumeError", item.ID, err))
+		}
 	}
 }
 

@@ -120,7 +120,7 @@ func getTelegramURLArgument() string {
 		if strings.HasPrefix(arg, "-") {
 			continue
 		}
-		if strings.Contains(arg, "t.me/") || strings.Contains(arg, "telegram.org/") || strings.Contains(arg, "telegram.me/") || strings.HasPrefix(arg, "telegramdl://") {
+		if strings.Contains(arg, "t.me/") || strings.Contains(arg, "telegram.org/") || strings.Contains(arg, "telegram.me/") || strings.HasPrefix(strings.ToLower(arg), "telegramdl://") {
 			return arg
 		}
 	}
