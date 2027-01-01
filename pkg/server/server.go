@@ -2338,24 +2338,26 @@ func (s *Server) respondQueueFull(w http.ResponseWriter) {
 	})
 }
 
-// parseFileProtocolURL extrae el enlace de Telegram de una URL con el formato
-// telegramdl://file=<enlace>. Devuelve ok=true también cuando el destino falta
-// o no es válido, para que el llamador responda con error en vez de tratar la
-// URL como proxy. Acepta el enlace literal o codificado con percent-encoding,
-// la variante telegramdl://file?url=... y telegramdl://file/<enlace>.
-func parseFileProtocolURL(rawURL string) (string, bool) {
+// parseFileProtocolURLs extrae todos los enlaces de Telegram de una URL con el
+// formato telegramdl://file=<enlace>[,<enlace>...]. Devuelve ok=true también
+// cuando el destino falta o no es válido, para que el llamador responda con
+// error en vez de tratar la URL como proxy. Acepta enlaces literales o
+// codificados con percent-encoding, la variante telegramdl://file?url=... y
+// telegramdl://file/<enlace>.
+func parseFileProtocolURLs(rawURL string) ([]string, bool) {
 	trimmed := strings.TrimSpace(rawURL)
 	const prefix = "telegramdl://file"
 	if len(trimmed) < len(prefix) || !strings.EqualFold(trimmed[:len(prefix)], prefix) {
-		return "", false
+		return nil, false
 	}
 
 	rest := trimmed[len(prefix):]
-	var target string
+	var rawTarget string
+	var queryTargets []string
 	if strings.HasPrefix(rest, "/") {
 		rest = rest[1:]
 		if !strings.HasPrefix(rest, "?") {
-			target = rest
+			rawTarget = rest
 			rest = ""
 		}
 	}
@@ -2365,38 +2367,57 @@ func parseFileProtocolURL(rawURL string) (string, bool) {
 		case strings.HasPrefix(rest, "?"):
 			u, err := url.Parse("telegramdl://file" + rest)
 			if err != nil {
-				return "", true
+				return nil, true
 			}
 			q := u.Query()
 			for _, key := range []string{"url", "link", "file", "target"} {
-				if value := strings.TrimSpace(q.Get(key)); value != "" {
-					target = value
+				if values := q[key]; len(values) > 0 {
+					queryTargets = append(queryTargets, values...)
 					break
 				}
 			}
 		case strings.HasPrefix(rest, "="):
-			target = rest[1:]
+			rawTarget = rest[1:]
 		default:
-			return "", false
+			return nil, false
 		}
-	} else if target == "" {
-		return "", true
+	} else if rawTarget == "" {
+		return nil, true
 	}
 
-	target = strings.TrimSpace(target)
-	if len(target) >= 2 && strings.HasPrefix(target, "<") && strings.HasSuffix(target, ">") {
-		target = strings.TrimSpace(target[1 : len(target)-1])
+	fromQuery := len(queryTargets) > 0
+	rawSegments := queryTargets
+	if !fromQuery {
+		rawTarget = strings.TrimSpace(rawTarget)
+		if len(rawTarget) >= 2 && strings.HasPrefix(rawTarget, "<") && strings.HasSuffix(rawTarget, ">") {
+			rawTarget = strings.TrimSpace(rawTarget[1 : len(rawTarget)-1])
+		}
+		if rawTarget == "" {
+			return nil, true
+		}
+		rawSegments = strings.Split(rawTarget, ",")
 	}
-	if target == "" {
-		return "", true
+
+	targets := make([]string, 0, len(rawSegments))
+	for _, segment := range rawSegments {
+		target := strings.TrimSpace(segment)
+		if len(target) >= 2 && strings.HasPrefix(target, "<") && strings.HasSuffix(target, ">") {
+			target = strings.TrimSpace(target[1 : len(target)-1])
+		}
+		if target == "" {
+			continue
+		}
+		if !fromQuery {
+			if decoded, err := url.PathUnescape(target); err == nil {
+				target = strings.TrimSpace(decoded)
+			}
+		}
+		if target == "" || strings.HasPrefix(strings.ToLower(target), "telegramdl://") {
+			return nil, true
+		}
+		targets = append(targets, target)
 	}
-	if decoded, err := url.PathUnescape(target); err == nil {
-		target = strings.TrimSpace(decoded)
-	}
-	if target == "" || strings.HasPrefix(strings.ToLower(target), "telegramdl://") {
-		return "", true
-	}
-	return target, true
+	return targets, true
 }
 
 func parseProxyURL(rawURL string) (config.SavedProxy, bool) {
@@ -2467,12 +2488,14 @@ func (s *Server) enqueueURL(ctx context.Context, rawURL string, unlockCallbacks 
 	}
 
 	if strings.HasPrefix(strings.ToLower(clean), "telegramdl://") {
-		if target, isFile := parseFileProtocolURL(clean); isFile {
-			if target == "" {
+		if targets, isFile := parseFileProtocolURLs(clean); isFile {
+			if len(targets) == 0 {
 				return errors.New("invalid file URL")
 			}
-			if err := s.enqueueURL(ctx, target, unlockCallbacks); err != nil {
-				return err
+			for _, target := range targets {
+				if err := s.enqueueURL(ctx, target, unlockCallbacks); err != nil {
+					return err
+				}
 			}
 			if s.downloader != nil {
 				s.downloader.ResumePaused(ctx)
